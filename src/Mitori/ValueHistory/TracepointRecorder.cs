@@ -11,6 +11,7 @@ using Mitori.Debugging;
 using Mitori.Protocol;
 using Mitori.Protocol.Symbols;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ValueHistory
 {
@@ -99,7 +100,7 @@ namespace Mitori.ValueHistory
 
             if (candidates.Count == 0)
             {
-                return "この対象を変更している行が見つかりませんでした。";
+                return L("この対象を変更している行が見つかりませんでした。");
             }
 
             var skipped = new List<string>();
@@ -111,7 +112,7 @@ namespace Mitori.ValueHistory
                 {
                     // 同じ行に Add すると、既存のブレークポイントが返ってくることがある。
                     // それを書き換えたり、記録停止で消したりしないように、その行には置かない。
-                    skipped.Add($"{System.IO.Path.GetFileName(group.Key.Path)}({group.Key.Line}): すでにブレークポイントがある行なので置きません（あなたのブレークポイントを書き換えないため）");
+                    skipped.Add(F($"{System.IO.Path.GetFileName(group.Key.Path)}({group.Key.Line}): すでにブレークポイントがある行なので置きません（あなたのブレークポイントを書き換えないため）"));
                     continue;
                 }
 
@@ -126,14 +127,14 @@ namespace Mitori.ValueHistory
                 if (expressions.Count == 0)
                 {
                     // 例: getPlayer().hp … 評価のたびに関数が呼ばれ、ゲームの動きが変わってしまう。
-                    skipped.Add($"{where}: 式に関数呼び出しや ++ などがあり、評価すると動きが変わるため");
+                    skipped.Add(F($"{where}: 式に関数呼び出しや ++ などがあり、評価すると動きが変わるため"));
                     continue;
                 }
 
                 var site = new Site(nextId++, first.Location, first.ContainerName, expressions);
 
                 // どの段階で失敗したかを、理由に出す。
-                var step = "ブレークポイントの追加";
+                var step = L("ブレークポイントの追加");
                 try
                 {
                     var created = dte.Debugger.Breakpoints.Add(File: group.Key.Path, Line: group.Key.Line);
@@ -143,21 +144,21 @@ namespace Mitori.ValueHistory
                         {
                             // 先に一覧へ入れておく（設定の途中で失敗しても、catch で消せるように）。
                             site.Breakpoints.Add(tracepoint);
-                            step = "Tag の設定";
+                            step = L("Tag の設定");
                             tracepoint.Tag = Tag;
 
                             // 順番が大事。「止まらない」は、出力するメッセージがあるときにしか設定できない
                             // （何も出さず止まりもしないブレークポイントは意味がないため。VS の画面でも同じ制限がある）。
-                            step = "Message の設定";
+                            step = L("Message の設定");
                             tracepoint.Message = site.CreateMessage();
-                            step = "BreakWhenHit の設定";
+                            step = L("BreakWhenHit の設定");
                             tracepoint.BreakWhenHit = false;
                         }
                     }
 
                     if (site.Breakpoints.Count == 0)
                     {
-                        skipped.Add($"{where}: ブレークポイントを置けない行でした（VS が何も作らなかった）");
+                        skipped.Add(F($"{where}: ブレークポイントを置けない行でした（VS が何も作らなかった）"));
                     }
                 }
                 catch (Exception e) when (e is COMException or NotImplementedException or ArgumentException)
@@ -169,8 +170,7 @@ namespace Mitori.ValueHistory
                     }
 
                     site.Breakpoints.Clear();
-                    skipped.Add($"{where}: トレースポイントを置けませんでした（{step}で失敗 / 0x{e.HResult:X8} / {e.Message}）"
-                        + $" ファイル={group.Key.Path} 行={group.Key.Line}");
+                    skipped.Add(F($"{where}: トレースポイントを置けませんでした（{step}で失敗 / 0x{e.HResult:X8} / {e.Message}） ファイル={group.Key.Path} 行={group.Key.Line}"));
                 }
 
                 if (site.Breakpoints.Count > 0)
@@ -181,12 +181,12 @@ namespace Mitori.ValueHistory
 
             foreach (var reason in skipped)
             {
-                history.AddNote("記録しない行: " + reason);
+                history.AddNote(F($"記録しない行: {reason}"));
             }
 
             if (sites.Count == 0)
             {
-                return "トレースポイントを 1 つも置けませんでした。";
+                return L("トレースポイントを 1 つも置けませんでした。");
             }
 
             // 記録開始より前に出ていた行は読まない。
@@ -194,10 +194,8 @@ namespace Mitori.ValueHistory
             timer.Start();
 
             history.AddNote(
-                $"{target.Name} の変更箇所 {sites.Count} 行で記録を開始。"
-                + "「前」はその行を実行する前の値、「後」は次に同じ変数が記録されたときの値です。"
-                + "範囲はこのファイルと #include しているヘッダだけなので、ほかのファイルで変わった分も「後」に含まれます。");
-            SetStatus($"記録中: {target.Name} の変更箇所 {sites.Count} 行");
+                F($"{target.Name} の変更箇所 {sites.Count} 行で記録を開始。「前」はその行を実行する前の値、「後」は次に同じ変数が記録されたときの値です。範囲はこのファイルと #include しているヘッダだけなので、ほかのファイルで変わった分も「後」に含まれます。"));
+            SetStatus(F($"記録中: {target.Name} の変更箇所 {sites.Count} 行"));
             return null;
         }
 
@@ -263,11 +261,11 @@ namespace Mitori.ValueHistory
             }
 
             sites.Clear();
-            history.CloseSiteChain("（記録終了）");
+            history.CloseSiteChain(L("（記録終了）"));
 
             if (!silent)
             {
-                history.AddNote("変更箇所の記録を止めて、トレースポイントを消しました。");
+                history.AddNote(L("変更箇所の記録を止めて、トレースポイントを消しました。"));
             }
 
             SetStatus("");
@@ -281,7 +279,7 @@ namespace Mitori.ValueHistory
             if (IsRecording)
             {
                 Poll();
-                history.CloseSiteChain("（デバッグ終了）");
+                history.CloseSiteChain(L("（デバッグ終了）"));
             }
         }
 
@@ -329,7 +327,7 @@ namespace Mitori.ValueHistory
                 if (history.IsFull)
                 {
                     Stop(silent: true);
-                    SetStatus("記録が上限に達したので止めました。");
+                    SetStatus(L("記録が上限に達したので止めました。"));
                     return;
                 }
             }
@@ -372,12 +370,11 @@ namespace Mitori.ValueHistory
             }
 
             // この行を通った分が記録されなくなるので、「後」の値は分からなくなる。
-            history.CloseSiteChain("（不明: 記録を止めた行あり）");
+            history.CloseSiteChain(L("（不明: 記録を止めた行あり）"));
             history.AddNote(
-                $"{System.IO.Path.GetFileName(site.Location.FilePath)}({site.Location.Line}) は 1 秒に {MaxHitsPerSecond} 回より多く通るため、"
-                + "この行の記録を止めました（毎フレーム実行される処理の可能性）。値を見たいときは、ここに普通のブレークポイントを置いて監視リストを使ってください。",
+                F($"{System.IO.Path.GetFileName(site.Location.FilePath)}({site.Location.Line}) は 1 秒に {MaxHitsPerSecond} 回より多く通るため、この行の記録を止めました（毎フレーム実行される処理の可能性）。値を見たいときは、ここに普通のブレークポイントを置いて監視リストを使ってください。"),
                 site.Location);
-            SetStatus($"記録中: {sites.Values.Count(s => !s.IsThrottled)} 行（{sites.Values.Count(s => s.IsThrottled)} 行は通る回数が多いので停止）");
+            SetStatus(F($"記録中: {sites.Values.Count(s => !s.IsThrottled)} 行（{sites.Values.Count(s => s.IsThrottled)} 行は通る回数が多いので停止）"));
         }
 
         private bool TryParse(string line, out Site site, out IReadOnlyList<string> values)

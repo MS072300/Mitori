@@ -1,4 +1,5 @@
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analysis
 {
@@ -7,15 +8,15 @@ namespace Mitori.Analysis
     {
         public static string Get(ReferenceKind kind) => kind switch
         {
-            ReferenceKind.Declaration => "宣言",
-            ReferenceKind.Definition => "定義",
-            ReferenceKind.Read => "読み取り",
-            ReferenceKind.Write => "書き込み",
-            ReferenceKind.ReadWrite => "読み書き",
-            ReferenceKind.Call => "呼び出し",
-            ReferenceKind.AddressOf => "アドレス取得",
-            ReferenceKind.TypeUsage => "型として使用",
-            ReferenceKind.Override => "継承",
+            ReferenceKind.Declaration => L("宣言"),
+            ReferenceKind.Definition => L("定義"),
+            ReferenceKind.Read => L("読み取り"),
+            ReferenceKind.Write => L("書き込み"),
+            ReferenceKind.ReadWrite => L("読み書き"),
+            ReferenceKind.Call => L("呼び出し"),
+            ReferenceKind.AddressOf => L("アドレス取得"),
+            ReferenceKind.TypeUsage => L("型として使用"),
+            ReferenceKind.Override => L("継承"),
             _ => kind.ToString(),
         };
 

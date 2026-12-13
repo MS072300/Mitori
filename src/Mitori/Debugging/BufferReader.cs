@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -42,7 +43,7 @@ namespace Mitori.Debugging
             var root = Eval(expression);
             if (!root.IsValidValue)
             {
-                throw new BufferReadException($"{expression} を読めませんでした: {root.Value}");
+                throw new BufferReadException(F($"{expression} を読めませんでした: {root.Value}"));
             }
 
             var type = Clean(root.Type ?? "");
@@ -68,7 +69,7 @@ namespace Mitori.Debugging
             {
                 if (Regex.IsMatch(type, @"^void\s*\*$"))
                 {
-                    throw new BufferReadException($"{expression} は void* なので、中の型が分かりません。(VertexData*){expression} のように型を付けて入れてください。");
+                    throw new BufferReadException(F($"{expression} は void* なので、中の型が分かりません。(VertexData*){expression} のように型を付けて入れてください。"));
                 }
 
                 elementExpression = $"({expression})[0]";
@@ -84,7 +85,7 @@ namespace Mitori.Debugging
             var address = ParseAddress(Eval(addressExpression).Value);
             if (address is null or 0)
             {
-                throw new BufferReadException($"{expression} の指す先が nullptr です（まだ Map していない・作っていない）。");
+                throw new BufferReadException(F($"{expression} の指す先が nullptr です（まだ Map していない・作っていない）。"));
             }
 
             data.Address = address.Value;
@@ -93,7 +94,7 @@ namespace Mitori.Debugging
             data.ElementSize = (int)(ParseInteger(Eval($"sizeof({elementExpression})").Value) ?? 0);
             if (data.ElementSize <= 0)
             {
-                throw new BufferReadException($"{data.ElementType} の大きさを読めませんでした。");
+                throw new BufferReadException(F($"{data.ElementType} の大きさを読めませんでした。"));
             }
 
             // 要素の中の数の並び（メンバの位置はデバッガに計算させる）。
@@ -108,11 +109,11 @@ namespace Mitori.Debugging
                 var offset = depth == 0 ? 0 : (int)(ParseInteger(Eval($"(char*)&({itemExpression}) - (char*)&({elementExpression})").Value) ?? -1);
                 if (offset < 0)
                 {
-                    data.Notes.Add($"{name} の位置を読めなかったので飛ばした");
+                    data.Notes.Add(F($"{name} の位置を読めなかったので飛ばした"));
                     return;
                 }
 
-                if (AddLeaves(data, itemType, name.Length == 0 ? "値" : name, group, offset))
+                if (AddLeaves(data, itemType, name.Length == 0 ? L("値") : name, group, offset))
                 {
                     return;
                 }
@@ -121,7 +122,7 @@ namespace Mitori.Debugging
                 {
                     if (depth > 0)
                     {
-                        data.Notes.Add($"{name}（{itemType}）は数ではないので飛ばした");
+                        data.Notes.Add(F($"{name}（{itemType}）は数ではないので飛ばした"));
                     }
 
                     return;
@@ -146,7 +147,7 @@ namespace Mitori.Debugging
             Layout(element, elementExpression, "", "", 0);
             if (data.Columns.Count == 0)
             {
-                throw new BufferReadException($"{data.ElementType} の中に、読める数（float・int など）がありませんでした。");
+                throw new BufferReadException(F($"{data.ElementType} の中に、読める数（float・int など）がありませんでした。"));
             }
 
             // 個数: 入れた数 → vector・配列の数 → 分からなければメモリの領域の終わりまで。
@@ -154,7 +155,7 @@ namespace Mitori.Debugging
             var handle = OpenProcess(ProcessVmRead | ProcessQueryInformation, false, processId);
             if (handle == IntPtr.Zero)
             {
-                throw new BufferReadException($"ゲームのメモリを開けませんでした（{new Win32Exception(Marshal.GetLastWin32Error()).Message}）。");
+                throw new BufferReadException(F($"ゲームのメモリを開けませんでした（{new Win32Exception(Marshal.GetLastWin32Error()).Message}）。"));
             }
 
             try
@@ -169,7 +170,7 @@ namespace Mitori.Debugging
 
                 if (elements > MaxElements)
                 {
-                    data.Notes.Add($"{elements} 個のうち、先頭の {MaxElements} 個だけ読んだ");
+                    data.Notes.Add(F($"{elements} 個のうち、先頭の {MaxElements} 個だけ読んだ"));
                     elements = MaxElements;
                 }
 
@@ -177,7 +178,7 @@ namespace Mitori.Debugging
                 var rows = (int)(readBytes / data.ElementSize);
                 if (rows < elements)
                 {
-                    data.Notes.Add(rows == 0 ? "メモリを読めませんでした（GPU だけにあるメモリか、もう解放されている）" : $"{elements} 個のうち {rows} 個までしか読めなかった（その先はメモリが無い）");
+                    data.Notes.Add(rows == 0 ? L("メモリを読めませんでした（GPU だけにあるメモリか、もう解放されている）") : F($"{elements} 個のうち {rows} 個までしか読めなかった（その先はメモリが無い）"));
                 }
 
                 data.Values = Decode(bytes, rows, data.ElementSize, data.Columns);
@@ -191,12 +192,12 @@ namespace Mitori.Debugging
 
                     if (trimmed < data.Values.Length)
                     {
-                        data.Notes.Add($"個数が分からないので、メモリの領域の終わりまで読み、末尾の 0 だけの {data.Values.Length - trimmed} 個は省いた（個数を入れるとその数だけ読む）");
+                        data.Notes.Add(F($"個数が分からないので、メモリの領域の終わりまで読み、末尾の 0 だけの {data.Values.Length - trimmed} 個は省いた（個数を入れるとその数だけ読む）"));
                         data.Values = data.Values.Take(trimmed).ToArray();
                     }
                     else
                     {
-                        data.Notes.Add("個数が分からないので、メモリの領域の終わりまで読んだ（バッファより多く読んでいるかもしれない。個数を入れるとその数だけ読む）");
+                        data.Notes.Add(L("個数が分からないので、メモリの領域の終わりまで読んだ（バッファより多く読んでいるかもしれない。個数を入れるとその数だけ読む）"));
                     }
                 }
             }

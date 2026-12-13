@@ -1,6 +1,7 @@
 using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Flow;
 
@@ -58,8 +59,8 @@ internal sealed class NsChartBuilder
                 var label = condition is { } c ? text.Of(c) ?? "?" : Header(statement, then);
                 var block = NewBlock("if", Shorten(label) + " ?", statement);
                 block.FullText = "if (" + label + ")";
-                var yes = new NsBranch { Label = "はい" };
-                var no = new NsBranch { Label = "いいえ" };
+                var yes = new NsBranch { Label = L("はい") };
+                var no = new NsBranch { Label = L("いいえ") };
                 if (then is { } t)
                 {
                     Statement(t, yes.Blocks, inSwitch);
@@ -243,7 +244,7 @@ internal sealed class NsChartBuilder
 
                 if (current is not null && !ended)
                 {
-                    current.Blocks.Add(new NsBlock { Kind = "exit", Text = "↓ 次の case へ（break が無い）", FullText = "break を書いていないので、次の case の中身も続けて実行する" });
+                    current.Blocks.Add(new NsBlock { Kind = "exit", Text = L("↓ 次の case へ（break が無い）"), FullText = L("break を書いていないので、次の case の中身も続けて実行する") });
                 }
 
                 current = new NsBranch { Label = string.Join(", ", names) };

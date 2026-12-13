@@ -11,6 +11,7 @@ using Mitori.Infrastructure;
 using Mitori.Protocol.Numbers;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -106,7 +107,7 @@ namespace Mitori.ToolWindows
         private void UpdateMathExpressionText()
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            MathExpressionsText.Text = mathExpressions.Count == 0 ? "" : "読む式: " + string.Join("、", mathExpressions);
+            MathExpressionsText.Text = mathExpressions.Count == 0 ? "" : F($"読む式: {(string.Join("、", mathExpressions))}");
         }
 
         private void ReadMath()
@@ -139,15 +140,15 @@ namespace Mitori.ToolWindows
             var matrices = reports.Count(r => r.Values.Length is 16 or 9);
             var where = package.Debugger.LastBreak is { } stop ? ConditionChecker.ShortFunction(stop.FunctionName ?? "") : "";
             var text = reports.Count == 0
-                ? $"{where}: 行列・ベクトルが見つかりませんでした（ローカル変数・this のメンバのうち、型の名前に Matrix・Vector・XMFLOAT などを含むものを探します。見たい式は上の欄に入れてください）。"
-                : $"{where}: 行列 {matrices}・ベクトル {reports.Count - matrices}（問題 {problems}・注意 {notes}）";
+                ? F($"{where}: 行列・ベクトルが見つかりませんでした（ローカル変数・this のメンバのうち、型の名前に Matrix・Vector・XMFLOAT などを含むものを探します。見たい式は上の欄に入れてください）。")
+                : F($"{where}: 行列 {matrices}・ベクトル {reports.Count - matrices}（問題 {problems}・注意 {notes}）");
             if (truncated)
             {
-                text += $"（多いので {MathReader.MaxCandidates} 個・デバッガとのやり取り 3000 回までで切りました）";
+                text += F($"（多いので {MathReader.MaxCandidates} 個・デバッガとのやり取り 3000 回までで切りました）");
             }
 
-            MathStatusText.Text = text + $"　読むのに {stopwatch.ElapsedMilliseconds} ms（やり取り {calls} 回）";
-            MathTab.Header = problems > 0 ? $"行列 ×{problems}" : "行列";
+            MathStatusText.Text = F($"{text}　読むのに {stopwatch.ElapsedMilliseconds} ms（やり取り {calls} 回）");
+            MathTab.Header = problems > 0 ? F($"行列 ×{problems}") : L("行列");
         }
 
         private void MathFilter_Changed(object sender, RoutedEventArgs e)
@@ -191,7 +192,7 @@ namespace Mitori.ToolWindows
                 {
                     MathState.Problem => "× ",
                     MathState.Note => "! ",
-                    _ => "・",
+                    _ => L("・"),
                 };
                 text.AppendLine(mark + finding.Text);
             }
@@ -199,7 +200,7 @@ namespace Mitori.ToolWindows
             if (report.Values.Length == 16)
             {
                 text.AppendLine();
-                text.AppendLine("回転の角度は X → Y → Z の順に回した（行ベクトル形式で Rx·Ry·Rz）として求めています。");
+                text.AppendLine(L("回転の角度は X → Y → Z の順に回した（行ベクトル形式で Rx·Ry·Rz）として求めています。"));
             }
 
             MathDetailText.Text = text.ToString();
@@ -211,7 +212,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             if (MathList.SelectedItem is not MathRow row || package.Debugger.LastBreak is not { Location: { } location } stop)
             {
-                MathNanStatusText.Text = "止まっているときに、行列・ベクトルを選んでから押してください。";
+                MathNanStatusText.Text = L("止まっているときに、行列・ベクトルを選んでから押してください。");
                 return;
             }
 
@@ -222,7 +223,7 @@ namespace Mitori.ToolWindows
                 Expression = row.Report.Name,
             };
             MathNanButton.IsEnabled = false;
-            MathNanStatusText.Text = "探しています…";
+            MathNanStatusText.Text = L("探しています…");
             package.JoinableTaskFactory.RunAsync(async () =>
             {
                 try
@@ -238,8 +239,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    MathNanStatusText.Text = "探せませんでした: " + ex.Message;
-                    package.Output.WriteLine("[NaN の出どころ] " + ex);
+                    MathNanStatusText.Text = F($"探せませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[NaN の出どころ] {ex}"));
                 }
                 finally
                 {
@@ -270,16 +271,16 @@ namespace Mitori.ToolWindows
             public string StateText => Row.Risk.Length > 0 ? "!" : "";
             public string Kind => Row.Kind switch
             {
-                "write" => "値を入れる所",
-                "trace" => "使う値の計算",
-                _ => "呼ぶ関数の中",
+                "write" => L("値を入れる所"),
+                "trace" => L("使う値の計算"),
+                _ => L("呼ぶ関数の中"),
             };
 
             public string Function => Row.FunctionName;
             public string Place => Row.Location is { } at ? $"{System.IO.Path.GetFileName(at.FilePath)}:{at.Line}" : "";
             public string Text => Row.Text;
             public string Risk => Row.Risk;
-            public string Tip => Row.Risk.Length > 0 ? Row.Risk : "ダブルクリックでその行へ";
+            public string Tip => Row.Risk.Length > 0 ? Row.Risk : L("ダブルクリックでその行へ");
         }
 
         private sealed class MathRow

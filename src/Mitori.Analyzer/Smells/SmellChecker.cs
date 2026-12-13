@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -24,11 +25,11 @@ internal static class SmellChecker
             var pitfalls = PitfallChecker.Check(project, request, cancellationToken);
             findings.AddRange(pitfalls.Findings);
             notes.Add(pitfalls.Note);
-            notes.Add($"delete: 索引 {status.IndexedFiles} / {status.TotalFiles} ファイル（new {facts.Sum(f => f.Allocs.Count)}・delete {facts.Sum(f => f.Releases.Count)}・ファイル名らしい文字列 {facts.Sum(f => f.Literals.Count)}）");
+            notes.Add(F($"delete: 索引 {status.IndexedFiles} / {status.TotalFiles} ファイル（new {facts.Sum(f => f.Allocs.Count)}・delete {facts.Sum(f => f.Releases.Count)}・ファイル名らしい文字列 {facts.Sum(f => f.Literals.Count)}）"));
         }
         else
         {
-            notes.Add("delete: 索引がまだ無いので調べていない");
+            notes.Add(L("delete: 索引がまだ無いので調べていない"));
         }
 
         if (request.Projects.Count > 0)
@@ -41,7 +42,7 @@ internal static class SmellChecker
                 cancellationToken.ThrowIfCancellationRequested();
                 var folder = new ProjectFolder(item);
                 findings.AddRange(FileChecker.Check(folder, literals, words, vocabulary, cancellationToken));
-                notes.Add($"ファイル: {folder.Directory}" + (folder.Git is null ? "（git なし）" : ""));
+                notes.Add(F($"ファイル: {folder.Directory}{((folder.Git is null ? L("（git なし）") : ""))}"));
             }
         }
 
@@ -61,7 +62,7 @@ internal static class SmellChecker
         {
             Succeeded = true,
             Findings = unique,
-            Message = unique.Count == 0 ? "気になる所は見つかりませんでした。" : $"× {problems}・! {warnings}・参考 {unique.Count - problems - warnings}",
+            Message = unique.Count == 0 ? L("気になる所は見つかりませんでした。") : F($"× {problems}・! {warnings}・参考 {unique.Count - problems - warnings}"),
             Scope = string.Join("\n", notes),
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
         };

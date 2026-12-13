@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -24,11 +25,11 @@ namespace Mitori.Diagrams
         {
             if (canvas.CurrentGraph is not { } graph)
             {
-                return "書き出す図がありません。先に図を出してください。";
+                return L("書き出す図がありません。先に図を出してください。");
             }
 
             return TrySetClipboard(() => Clipboard.SetText(MermaidWriter.WriteMarkdown(graph)))
-                ?? $"Mermaid をコピーしました（{graph.Nodes.Count} 個）。Markdown に貼ると図になります。";
+                ?? F($"Mermaid をコピーしました（{graph.Nodes.Count} 個）。Markdown に貼ると図になります。");
         }
 
         /// <summary>画像をクリップボードへ。資料や Slack・Discord にそのまま貼れる。</summary>
@@ -36,11 +37,11 @@ namespace Mitori.Diagrams
         {
             if (canvas.RenderImage() is not { } image)
             {
-                return "書き出す図がありません。先に図を出してください。";
+                return L("書き出す図がありません。先に図を出してください。");
             }
 
             return TrySetClipboard(() => Clipboard.SetImage(image))
-                ?? $"画像をコピーしました（{image.PixelWidth} × {image.PixelHeight}）。";
+                ?? F($"画像をコピーしました（{image.PixelWidth} × {image.PixelHeight}）。");
         }
 
         /// <summary>ファイルに保存する。拡張子で形式を決める: .png = 画像、.md = Markdown、それ以外 = Mermaid の文だけ。</summary>
@@ -48,13 +49,13 @@ namespace Mitori.Diagrams
         {
             if (canvas.CurrentGraph is not { } graph)
             {
-                return "書き出す図がありません。先に図を出してください。";
+                return L("書き出す図がありません。先に図を出してください。");
             }
 
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "図を保存",
-                Filter = "PNG 画像 (*.png)|*.png|Markdown（Mermaid 入り）(*.md)|*.md|Mermaid (*.mmd)|*.mmd",
+                Title = L("図を保存"),
+                Filter = L("PNG 画像 (*.png)|*.png|Markdown（Mermaid 入り）(*.md)|*.md|Mermaid (*.mmd)|*.mmd"),
                 FileName = SafeFileName(graph.Title),
                 AddExtension = true,
                 DefaultExt = ".png",
@@ -73,7 +74,7 @@ namespace Mitori.Diagrams
                     case ".png":
                         if (canvas.RenderImage() is not { } image)
                         {
-                            return "画像を作れませんでした。";
+                            return L("画像を作れませんでした。");
                         }
 
                         var encoder = new PngBitmapEncoder();
@@ -96,10 +97,10 @@ namespace Mitori.Diagrams
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                return "保存できませんでした: " + e.Message;
+                return F($"保存できませんでした: {e.Message}");
             }
 
-            return "保存しました: " + path;
+            return F($"保存しました: {path}");
         }
 
         // ---- GraphCanvas 以外の図（シーケンス図・N-S チャート・タイミング図） ----
@@ -134,11 +135,11 @@ namespace Mitori.Diagrams
         {
             if (RenderElement(element) is not { } image)
             {
-                return "書き出す図がありません。先に図を出してください。";
+                return L("書き出す図がありません。先に図を出してください。");
             }
 
             return TrySetClipboard(() => Clipboard.SetImage(image))
-                ?? $"画像をコピーしました（{image.PixelWidth} × {image.PixelHeight}）。";
+                ?? F($"画像をコピーしました（{image.PixelWidth} × {image.PixelHeight}）。");
         }
 
         /// <summary>PNG で保存する。mermaid があれば Markdown・Mermaid でも保存できる。</summary>
@@ -146,15 +147,15 @@ namespace Mitori.Diagrams
         {
             if (RenderElement(element) is not { } image)
             {
-                return "書き出す図がありません。先に図を出してください。";
+                return L("書き出す図がありません。先に図を出してください。");
             }
 
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "図を保存",
+                Title = L("図を保存"),
                 Filter = mermaid is null
-                    ? "PNG 画像 (*.png)|*.png"
-                    : "PNG 画像 (*.png)|*.png|Markdown（Mermaid 入り）(*.md)|*.md|Mermaid (*.mmd)|*.mmd",
+                    ? L("PNG 画像 (*.png)|*.png")
+                    : L("PNG 画像 (*.png)|*.png|Markdown（Mermaid 入り）(*.md)|*.md|Mermaid (*.mmd)|*.mmd"),
                 FileName = SafeFileName(title),
                 AddExtension = true,
                 DefaultExt = ".png",
@@ -191,10 +192,10 @@ namespace Mitori.Diagrams
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                return "保存できませんでした: " + e.Message;
+                return F($"保存できませんでした: {e.Message}");
             }
 
-            return "保存しました: " + path;
+            return F($"保存しました: {path}");
         }
 
         public static string CopyText(string text, string done) => TrySetClipboard(() => Clipboard.SetText(text)) ?? done;
@@ -209,7 +210,7 @@ namespace Mitori.Diagrams
             }
             catch (ExternalException e)
             {
-                return "クリップボードを使えませんでした（ほかのアプリが使用中かもしれません）: " + e.Message;
+                return F($"クリップボードを使えませんでした（ほかのアプリが使用中かもしれません）: {e.Message}");
             }
         }
 

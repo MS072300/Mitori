@@ -6,6 +6,7 @@ using Mitori.Analyzer.Flow;
 using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.Performance;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -121,7 +122,7 @@ internal sealed partial class OwnershipExtractor
                     {
                         RecordTuning(cursor, isLocal: false);
                         function = "";
-                        functionName = "（グローバル）";
+                        functionName = L("（グローバル）");
                         Walk(cursor, new List<CXCursor>(), null);
                         Flush();
                     }

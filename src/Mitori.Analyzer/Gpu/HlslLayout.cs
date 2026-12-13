@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -128,7 +129,7 @@ internal sealed class HlslLayout
         alignment = 4;
         if (depth > 8)
         {
-            Problem ??= "構造体の入れ子が深すぎます。";
+            Problem ??= L("構造体の入れ子が深すぎます。");
             return 0;
         }
 
@@ -137,7 +138,7 @@ internal sealed class HlslLayout
         {
             if (Resolve(member.TypeName) is not { } type)
             {
-                Problem ??= $"型 {member.TypeName}（{member.Name}）が見つかりません。";
+                Problem ??= F($"型 {member.TypeName}（{member.Name}）が見つかりません。");
                 return cursor;
             }
 
@@ -147,7 +148,7 @@ internal sealed class HlslLayout
             {
                 if (HlslReader.Evaluate(dimension, constants) is not { } n || n <= 0)
                 {
-                    Problem ??= $"{member.Name} の配列の大きさ [{string.Join(" ", dimension)}] を計算できません。";
+                    Problem ??= F($"{member.Name} の配列の大きさ [{string.Join(" ", dimension)}] を計算できません。");
                     return cursor;
                 }
 

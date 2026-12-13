@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Mitori.Infrastructure;
 using Mitori.Protocol;
 using StreamJsonRpc;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analysis
 {
@@ -73,7 +74,7 @@ namespace Mitori.Analysis
         {
             if (!File.Exists(executablePath))
             {
-                throw new FileNotFoundException("解析サーバーが見つかりません。", executablePath);
+                throw new FileNotFoundException(L("解析サーバーが見つかりません。"), executablePath);
             }
 
             // 毎回違う名前にする（VS を 2 つ起動しても混ざらないように）。
@@ -95,8 +96,11 @@ namespace Mitori.Analysis
                     WorkingDirectory = Path.GetDirectoryName(executablePath),
                 };
 
+                // 解析の結果の文も、VS 側と同じ言葉にする。
+                startInfo.EnvironmentVariables[EnvironmentVariable] = Language;
+
                 process = Process.Start(startInfo)
-                    ?? throw new InvalidOperationException("解析サーバーを起動できませんでした。");
+                    ?? throw new InvalidOperationException(L("解析サーバーを起動できませんでした。"));
 
                 // サーバーのログを出力ウィンドウに流す。
                 process.OutputDataReceived += ForwardLog;
@@ -108,7 +112,7 @@ namespace Mitori.Analysis
 
                 var rpc = new JsonRpc(pipe);
                 var service = rpc.Attach<IAnalyzerService>();
-                rpc.Disconnected += (_, e) => output.WriteLine($"解析サーバーとの接続が切れました: {e.Reason} {e.Description}");
+                rpc.Disconnected += (_, e) => output.WriteLine(F($"解析サーバーとの接続が切れました: {e.Reason} {e.Description}"));
                 rpc.StartListening();
 
                 return new Connection(process, rpc, service);
@@ -130,12 +134,10 @@ namespace Mitori.Analysis
         {
             if (((uint)exitCode & 0xFFFFFF00u) == 0x80008000u)
             {
-                return "解析サーバーを動かすには .NET 10 のランタイムが要ります。"
-                    + "https://dotnet.microsoft.com/download/dotnet/10.0 から「.NET Runtime 10」（x64）を入れて、Visual Studio を起動し直してください。"
-                    + $"（終了コード 0x{exitCode:X8}）";
+                return F($"解析サーバーを動かすには .NET 10 のランタイムが要ります。https://dotnet.microsoft.com/download/dotnet/10.0 から「.NET Runtime 10」（x64）を入れて、Visual Studio を起動し直してください。（終了コード 0x{exitCode:X8}）");
             }
 
-            return $"解析サーバーが起動直後に終了しました（終了コード {exitCode}）。出力ウィンドウの Mitori のログを確認してください。";
+            return F($"解析サーバーが起動直後に終了しました（終了コード {exitCode}）。出力ウィンドウの Mitori のログを確認してください。");
         }
 
         /// <summary>
@@ -163,7 +165,7 @@ namespace Mitori.Analysis
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                throw new TimeoutException("解析サーバーが時間内に接続してきませんでした。");
+                throw new TimeoutException(L("解析サーバーが時間内に接続してきませんでした。"));
             }
         }
 

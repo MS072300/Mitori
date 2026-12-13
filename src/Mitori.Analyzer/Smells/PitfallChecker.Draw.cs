@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Mitori.Analyzer.Performance;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -93,14 +94,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     api ? SmellLevel.Problem : SmellLevel.Warning,
                     SmellCategories.Draw,
-                    $"ループの中で、同じ定数バッファ（{pointer}）を書き換えながら描いている{Where(first)}",
-                    $"{pointer} が指す先は 1 つしかない。コマンドリストは「描け」という予約を積むだけで、GPU が実際に描くのは ExecuteCommandLists の後。"
-                    + "そのときには、ループの最後に書いた値しか残っていないので、全部のオブジェクトが同じ位置・同じ色で（重なって）描かれる。"
-                    + "オブジェクトごとに定数バッファを作る（Object3d のように 1 体ずつリソースを持つ）か、1 つの大きなバッファの別の場所に書いて、"
-                    + "SetGraphicsRootConstantBufferView に渡すアドレスをずらす。",
+                    F($"ループの中で、同じ定数バッファ（{pointer}）を書き換えながら描いている{Where(first)}"),
+                    F($"{pointer} が指す先は 1 つしかない。コマンドリストは「描け」という予約を積むだけで、GPU が実際に描くのは ExecuteCommandLists の後。そのときには、ループの最後に書いた値しか残っていないので、全部のオブジェクトが同じ位置・同じ色で（重なって）描かれる。オブジェクトごとに定数バッファを作る（Object3d のように 1 体ずつリソースを持つ）か、1 つの大きなバッファの別の場所に書いて、SetGraphicsRootConstantBufferView に渡すアドレスをずらす。"),
                     first,
                     $"cb|{FileOf(first)}|{first.FunctionName}|{pointer}",
-                    writes.Take(4).Select(w => ("書き換え", (PitEvent)w)).Concat(draws.Take(3).Select(d => ("描く", (PitEvent)d)))));
+                    writes.Take(4).Select(w => (L("書き換え"), (PitEvent)w)).Concat(draws.Take(3).Select(d => (L("描く"), (PitEvent)d)))));
             }
         }
     }
@@ -202,13 +200,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Draw,
-                    $"{group.Key.Resource} を {StateName(previous.After)} にしたのに、次のバリアは {StateName(next.Before)} から始めている{Where(next.At)}",
-                    "バリアの StateBefore は「今の状態」を書く決まり。違う状態を書いても多くの場合エラーにならず、"
-                    + "GPU が書き終わる前に読む・キャッシュが古いまま、などで絵が崩れたりちらついたりする（デバッグレイヤーを GPU ベースの検証まで有効にすると見つかる）。"
-                    + $"StateBefore を {StateName(previous.After)} にする。",
+                    F($"{group.Key.Resource} を {StateName(previous.After)} にしたのに、次のバリアは {StateName(next.Before)} から始めている{Where(next.At)}"),
+                    F($"バリアの StateBefore は「今の状態」を書く決まり。違う状態を書いても多くの場合エラーにならず、GPU が書き終わる前に読む・キャッシュが古いまま、などで絵が崩れたりちらついたりする（デバッグレイヤーを GPU ベースの検証まで有効にすると見つかる）。StateBefore を {StateName(previous.After)} にする。"),
                     next.At,
                     $"barrier-chain|{FileOf(next.At)}|{next.At.FunctionName}|{group.Key.Resource}|{StateName(next.Before)}",
-                    new[] { ("前のバリア", previous.At), ("次のバリア", next.At) }));
+                    new[] { (L("前のバリア"), previous.At), (L("次のバリア"), next.At) }));
             }
         }
 
@@ -228,12 +224,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Draw,
-                    $"画面の絵（{resource}）を PRESENT に戻すバリアが無い",
-                    "Present する前に、描き込み用（RENDER_TARGET）から表示用（PRESENT）へ戻す決まり。戻さないと、描いた絵が画面に出ない・ちらつく・GPU によって動きが変わる。"
-                    + "PostDraw などの Present の前に、StateBefore = RENDER_TARGET・StateAfter = PRESENT のバリアを積む。",
+                    F($"画面の絵（{resource}）を PRESENT に戻すバリアが無い"),
+                    F($"Present する前に、描き込み用（RENDER_TARGET）から表示用（PRESENT）へ戻す決まり。戻さないと、描いた絵が画面に出ない・ちらつく・GPU によって動きが変わる。PostDraw などの Present の前に、StateBefore = RENDER_TARGET・StateAfter = PRESENT のバリアを積む。"),
                     at,
                     $"barrier-present|{resource}",
-                    list.Select(t => ("バリア", t.At))));
+                    list.Select(t => (L("バリア"), t.At))));
                 continue;
             }
 
@@ -244,12 +239,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Warning,
                     SmellCategories.Draw,
-                    $"{resource} を RENDER_TARGET にしているが、元に戻すバリアがどこにも無い",
-                    "毎フレーム「○○ → RENDER_TARGET」と変えているなら、フレームの終わりか読む前に「RENDER_TARGET → ○○」へ戻さないと、"
-                    + "次のフレームの StateBefore が今の状態と合わなくなる。エラーにならないまま、絵が崩れる・前のフレームの絵が残ることがある。",
+                    F($"{resource} を RENDER_TARGET にしているが、元に戻すバリアがどこにも無い"),
+                    F($"毎フレーム「○○ → RENDER_TARGET」と変えているなら、フレームの終わりか読む前に「RENDER_TARGET → ○○」へ戻さないと、次のフレームの StateBefore が今の状態と合わなくなる。エラーにならないまま、絵が崩れる・前のフレームの絵が残ることがある。"),
                     at,
                     $"barrier-rt|{resource}",
-                    list.Select(t => ("バリア", t.At))));
+                    list.Select(t => (L("バリア"), t.At))));
             }
 
             // 描き込んだ絵をテクスチャとして読むのに、読む状態へ変えていない。
@@ -265,12 +259,11 @@ internal static partial class PitfallChecker
                     findings.Add(Finding(
                         SmellLevel.Problem,
                         SmellCategories.Draw,
-                        $"{resource} に描いた絵をテクスチャとして読むのに、PIXEL_SHADER_RESOURCE へ変えるバリアが無い",
-                        "オフスクリーンに描いた絵をシェーダーで読むときは、描き終わった後に RENDER_TARGET → PIXEL_SHADER_RESOURCE のバリアが要る。"
-                        + "無いと、描き終わる前のものや真っ黒な絵を読むことがある。",
+                        F($"{resource} に描いた絵をテクスチャとして読むのに、PIXEL_SHADER_RESOURCE へ変えるバリアが無い"),
+                        F($"オフスクリーンに描いた絵をシェーダーで読むときは、描き終わった後に RENDER_TARGET → PIXEL_SHADER_RESOURCE のバリアが要る。無いと、描き終わる前のものや真っ黒な絵を読むことがある。"),
                         srv,
                         $"barrier-srv|{resource}",
-                        list.Select(t => ("バリア", t.At)).Append(("SRV を作った所", (PitEvent)srv))));
+                        list.Select(t => (L("バリア"), t.At)).Append((L("SRV を作った所"), (PitEvent)srv))));
                 }
             }
         }
@@ -286,13 +279,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Draw,
-                "GPU の処理が終わるのを待つ所（フェンスの待ち）が見つからない",
-                "ExecuteCommandLists は GPU に頼むだけで、すぐ戻ってくる。待たずに次のフレームでコマンドアロケータを Reset したり、"
-                + "定数バッファを書き換えたりすると、GPU がまだ使っているものを壊す。エラーにならず、ちらつく・たまに落ちる・GPU が止まる。"
-                + "Signal の後に SetEventOnCompletion と WaitForSingleObject で待つ。",
+                L("GPU の処理が終わるのを待つ所（フェンスの待ち）が見つからない"),
+                F($"ExecuteCommandLists は GPU に頼むだけで、すぐ戻ってくる。待たずに次のフレームでコマンドアロケータを Reset したり、定数バッファを書き換えたりすると、GPU がまだ使っているものを壊す。エラーにならず、ちらつく・たまに落ちる・GPU が止まる。Signal の後に SetEventOnCompletion と WaitForSingleObject で待つ。"),
                 executes[0],
                 "no-wait",
-                executes.Select(c => ("実行", (PitEvent)c))));
+                executes.Select(c => (L("実行"), (PitEvent)c))));
         }
 
         foreach (var events in input.ByFunction.Values)
@@ -319,12 +310,11 @@ internal static partial class PitfallChecker
                     findings.Add(Finding(
                         SmellLevel.Problem,
                         SmellCategories.Draw,
-                        $"ExecuteCommandLists の後、GPU を待たずにコマンドアロケータを Reset している{Where(call)}",
-                        "アロケータには、GPU がこれから読むコマンドが入っている。GPU が読み終わる前に Reset すると、描いている途中のコマンドが消え、"
-                        + "エラーなしに絵が欠ける・GPU が止まる（デバイスの削除）。Reset の前にフェンスで待つか、フレームごとにアロケータを分けて、そのフレームの分だけ待つ。",
+                        F($"ExecuteCommandLists の後、GPU を待たずにコマンドアロケータを Reset している{Where(call)}"),
+                        F($"アロケータには、GPU がこれから読むコマンドが入っている。GPU が読み終わる前に Reset すると、描いている途中のコマンドが消え、エラーなしに絵が欠ける・GPU が止まる（デバイスの削除）。Reset の前にフェンスで待つか、フレームごとにアロケータを分けて、そのフレームの分だけ待つ。"),
                         call,
                         $"reset-before-wait|{FileOf(call)}|{call.FunctionName}",
-                        new[] { ("実行", (PitEvent)executed), ("Reset", call) }));
+                        new[] { (L("実行"), (PitEvent)executed), ("Reset", call) }));
                     executed = null;
                 }
             }
@@ -349,13 +339,11 @@ internal static partial class PitfallChecker
                     findings.Add(Finding(
                         SmellLevel.Problem,
                         SmellCategories.Memory,
-                        $"中間バッファ {local.Name} が、GPU がコピーする前に消える{Where(update)}",
-                        "UpdateSubresources はコピーをコマンドリストに積むだけで、GPU が実際にコピーするのは ExecuteCommandLists の後。"
-                        + $"{local.Name} はこの関数を出るときに ComPtr が Release するので、GPU は消えたメモリから読む。"
-                        + "テクスチャが真っ黒・ゴミになる・たまに落ちる。中間バッファを return して実行が終わるまで持っておくか、この関数の中で実行して待つ。",
+                        F($"中間バッファ {local.Name} が、GPU がコピーする前に消える{Where(update)}"),
+                        F($"UpdateSubresources はコピーをコマンドリストに積むだけで、GPU が実際にコピーするのは ExecuteCommandLists の後。{local.Name} はこの関数を出るときに ComPtr が Release するので、GPU は消えたメモリから読む。テクスチャが真っ黒・ゴミになる・たまに落ちる。中間バッファを return して実行が終わるまで持っておくか、この関数の中で実行して待つ。"),
                         update,
                         $"intermediate|{FileOf(update)}|{update.FunctionName}|{local.Name}",
-                        new[] { ("中間バッファ", (PitEvent)local), ("コピーを積む", update) }));
+                        new[] { (L("中間バッファ"), (PitEvent)local), (L("コピーを積む"), update) }));
                 }
             }
         }
@@ -386,12 +374,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Memory,
-                $"{call.Name} が返す中間バッファを受け取らずに捨てている{Where(call)}",
-                $"{call.Name} は、GPU がコピーし終わるまで持っておくべき中間バッファを返している。受け取らないとその場で解放され、"
-                + "GPU は消えたメモリからコピーする（テクスチャが真っ黒・ゴミになる）。変数で受けて、ExecuteCommandLists の後に待ってから手放す。",
+                F($"{call.Name} が返す中間バッファを受け取らずに捨てている{Where(call)}"),
+                F($"{call.Name} は、GPU がコピーし終わるまで持っておくべき中間バッファを返している。受け取らないとその場で解放され、GPU は消えたメモリからコピーする（テクスチャが真っ黒・ゴミになる）。変数で受けて、ExecuteCommandLists の後に待ってから手放す。"),
                 call,
                 $"intermediate-drop|{FileOf(call)}|{call.FunctionName}|{call.Name}",
-                new[] { ("呼んだ所", (PitEvent)call) }));
+                new[] { (L("呼んだ所"), (PitEvent)call) }));
         }
     }
 
@@ -413,13 +400,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Draw,
-                $"デスクリプタの位置を、決め打ちの数（{assign.Rhs}）でずらしている{Where(assign)}",
-                "デスクリプタ 1 つ分の大きさは GPU やドライバーによって違う（32・64 バイトなど）。決め打ちの数でずらすと、ほかのパソコンでは"
-                + "隣のデスクリプタの途中を指し、違うテクスチャが貼られる・真っ黒になる。device->GetDescriptorHandleIncrementSize(種類) × 番号 でずらす。"
-                + (hasIncrement ? "" : "（プロジェクトの中に GetDescriptorHandleIncrementSize の呼び出しが 1 つも無い）"),
+                F($"デスクリプタの位置を、決め打ちの数（{assign.Rhs}）でずらしている{Where(assign)}"),
+                F($"デスクリプタ 1 つ分の大きさは GPU やドライバーによって違う（32・64 バイトなど）。決め打ちの数でずらすと、ほかのパソコンでは隣のデスクリプタの途中を指し、違うテクスチャが貼られる・真っ黒になる。device->GetDescriptorHandleIncrementSize(種類) × 番号 でずらす。{((hasIncrement ? "" : L("（プロジェクトの中に GetDescriptorHandleIncrementSize の呼び出しが 1 つも無い）")))}"),
                 assign,
                 $"descriptor-literal|{FileOf(assign)}|{assign.FunctionName}|{Norm(assign.Lhs)}",
-                new[] { ("ずらす所", (PitEvent)assign) }));
+                new[] { (L("ずらす所"), (PitEvent)assign) }));
         }
 
         var tables = input.Calls.Where(c => c.Name is "SetGraphicsRootDescriptorTable" or "SetComputeRootDescriptorTable" && IsCommandList(c)).ToList();
@@ -429,12 +414,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Draw,
-                "SetGraphicsRootDescriptorTable を使っているのに、SetDescriptorHeaps がどこにも無い",
-                "テクスチャを読むデスクリプタテーブルは、コマンドリストに SetDescriptorHeaps でヒープを渡しておかないと、どのヒープの番号か分からない。"
-                + "描画の前（ルートシグネチャを渡す所の近く）に commandList->SetDescriptorHeaps(1, &srvHeap) を呼ぶ。",
+                L("SetGraphicsRootDescriptorTable を使っているのに、SetDescriptorHeaps がどこにも無い"),
+                F($"テクスチャを読むデスクリプタテーブルは、コマンドリストに SetDescriptorHeaps でヒープを渡しておかないと、どのヒープの番号か分からない。描画の前（ルートシグネチャを渡す所の近く）に commandList->SetDescriptorHeaps(1, &srvHeap) を呼ぶ。"),
                 tables[0],
                 "no-descriptor-heaps",
-                tables.Take(4).Select(c => ("テーブル", (PitEvent)c))));
+                tables.Take(4).Select(c => (L("テーブル"), (PitEvent)c))));
         }
 
         foreach (var events in input.ByFunction.Values)
@@ -446,11 +430,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Warning,
                     SmellCategories.Draw,
-                    $"SetDescriptorHeaps より先に SetGraphicsRootDescriptorTable を呼んでいる{Where(table)}",
-                    "ヒープを渡す前に積んだテーブルは、どのヒープの番号か決まらない。SetDescriptorHeaps を先に呼ぶ。",
+                    F($"SetDescriptorHeaps より先に SetGraphicsRootDescriptorTable を呼んでいる{Where(table)}"),
+                    L("ヒープを渡す前に積んだテーブルは、どのヒープの番号か決まらない。SetDescriptorHeaps を先に呼ぶ。"),
                     table,
                     $"descriptor-order|{FileOf(table)}|{table.FunctionName}",
-                    new[] { ("テーブル", (PitEvent)table), ("ヒープ", heap) }));
+                    new[] { (L("テーブル"), (PitEvent)table), (L("ヒープ"), heap) }));
             }
         }
 
@@ -495,12 +479,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Warning,
                 SmellCategories.Draw,
-                $"{group.Key.Heap} の {group.Key.Index} 番に、ビューを {places.Count} か所で作っている" + (imgui ? "（ImGui のフォントと重なる）" : ""),
-                "同じ番号にビューを作ると、あとから作ったほうで上書きされ、先に作ったテクスチャを貼ったつもりの所に別の絵が出る。"
-                + (imgui ? "ImGui_ImplDX12_Init に渡した番号は ImGui のフォントが使うので、テクスチャは 1 番から置く。" : "番号を 1 つずつ進めて、空いている番号を使う。"),
+                F($"{group.Key.Heap} の {group.Key.Index} 番に、ビューを {places.Count} か所で作っている{((imgui ? L("（ImGui のフォントと重なる）") : ""))}"),
+                F($"同じ番号にビューを作ると、あとから作ったほうで上書きされ、先に作ったテクスチャを貼ったつもりの所に別の絵が出る。{((imgui ? L("ImGui_ImplDX12_Init に渡した番号は ImGui のフォントが使うので、テクスチャは 1 番から置く。") : L("番号を 1 つずつ進めて、空いている番号を使う。")))}"),
                 places[^1].At,
                 $"descriptor-same|{group.Key.Heap}|{group.Key.Index}",
-                places.Select(p => ("作った所", (PitEvent)p.At))));
+                places.Select(p => (L("作った所"), (PitEvent)p.At))));
         }
     }
 
@@ -514,19 +497,18 @@ internal static partial class PitfallChecker
             return;
         }
 
-        foreach (var (name, what) in new[] { ("RSSetViewports", "ビューポート（描く範囲）"), ("RSSetScissorRects", "シザー矩形（切り抜く範囲）") })
+        foreach (var (name, what) in new[] { ("RSSetViewports", L("ビューポート（描く範囲）")), ("RSSetScissorRects", L("シザー矩形（切り抜く範囲）")) })
         {
             if (!input.Calls.Any(c => c.Name == name))
             {
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Draw,
-                    $"{name} がどこにも無い（{what}を渡していない）",
-                    $"{what}を渡さないと、描く範囲が 0 になり、エラーなしに何も描かれない。コマンドリストを Reset するたびに設定は消えるので、"
-                    + $"毎フレーム、描画の前に commandList->{name}(1, &…) を呼ぶ。",
+                    F($"{name} がどこにも無い（{what}を渡していない）"),
+                    F($"{what}を渡さないと、描く範囲が 0 になり、エラーなしに何も描かれない。コマンドリストを Reset するたびに設定は消えるので、毎フレーム、描画の前に commandList->{name}(1, &…) を呼ぶ。"),
                     draws[0],
                     $"no-{name}",
-                    draws.Take(3).Select(c => ("描く", (PitEvent)c))));
+                    draws.Take(3).Select(c => (L("描く"), (PitEvent)c))));
             }
         }
 
@@ -552,14 +534,13 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Draw,
-                    lessSide ? "深度を 0 でクリアしているのに、比べ方が LESS（手前なら描く）" : "深度を 1 でクリアしているのに、比べ方が GREATER（奥なら描く）",
+                    lessSide ? L("深度を 0 でクリアしているのに、比べ方が LESS（手前なら描く）") : L("深度を 1 でクリアしているのに、比べ方が GREATER（奥なら描く）"),
                     lessSide
-                        ? "LESS は「今の深度より小さい（手前）なら描く」。0 でクリアすると 0 より手前は無いので、全部のピクセルが捨てられ、エラーなしに何も描かれない。"
-                          + "ふつうは 1.0f でクリアする（逆 Z にするなら GREATER を使う）。"
-                        : "GREATER は「今の深度より大きい（奥）なら描く」。1 でクリアすると 1 より奥は無いので、何も描かれない。逆 Z なら 0.0f でクリアする。",
+                        ? F($"LESS は「今の深度より小さい（手前）なら描く」。0 でクリアすると 0 より手前は無いので、全部のピクセルが捨てられ、エラーなしに何も描かれない。ふつうは 1.0f でクリアする（逆 Z にするなら GREATER を使う）。")
+                        : L("GREATER は「今の深度より大きい（奥）なら描く」。1 でクリアすると 1 より奥は無いので、何も描かれない。逆 Z なら 0.0f でクリアする。"),
                     clear,
                     $"depth-clear|{FileOf(clear)}|{(lessSide ? "less" : "greater")}",
-                    new[] { ("クリア", (PitEvent)clear) }.Concat(wrong.Take(4).Select(f => ("比べ方", (PitEvent)f)))));
+                    new[] { (L("クリア"), (PitEvent)clear) }.Concat(wrong.Take(4).Select(f => (L("比べ方"), (PitEvent)f)))));
             }
         }
 
@@ -571,12 +552,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Draw,
-                "深度テストを使う PSO があるのに、OMSetRenderTargets に深度バッファ（DSV）を渡していない",
-                "DepthEnable = TRUE の PSO は、深度バッファが無いと前後関係を判定できない。奥の物が手前に描かれる・何も描かれないことがある。"
-                + "OMSetRenderTargets の 4 番目の引数に、DSV のハンドルのアドレスを渡す。",
+                L("深度テストを使う PSO があるのに、OMSetRenderTargets に深度バッファ（DSV）を渡していない"),
+                F($"DepthEnable = TRUE の PSO は、深度バッファが無いと前後関係を判定できない。奥の物が手前に描かれる・何も描かれないことがある。OMSetRenderTargets の 4 番目の引数に、DSV のハンドルのアドレスを渡す。"),
                 targets[0],
                 "depth-no-dsv",
-                targets.Take(3).Select(t => ("描き先", (PitEvent)t)).Concat(depthOn.Take(2).Select(d => ("深度を使う", (PitEvent)d)))));
+                targets.Take(3).Select(t => (L("描き先"), (PitEvent)t)).Concat(depthOn.Take(2).Select(d => (L("深度を使う"), (PitEvent)d)))));
         }
 
         // ビューポートの MaxDepth を書いていない（0 のまま → 奥行きが全部 0）。
@@ -590,12 +570,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Warning,
                     SmellCategories.Draw,
-                    $"ビューポート {viewport.Key.Root} の MaxDepth を書いていない{Where(at)}",
-                    "MaxDepth が 0 のままだと、全部の物の深度が 0 につぶれる。深度テストで後から描いた物が全部捨てられたり、前後が逆に見えたりする。"
-                    + "MinDepth = 0.0f・MaxDepth = 1.0f を書く。",
+                    F($"ビューポート {viewport.Key.Root} の MaxDepth を書いていない{Where(at)}"),
+                    F($"MaxDepth が 0 のままだと、全部の物の深度が 0 につぶれる。深度テストで後から描いた物が全部捨てられたり、前後が逆に見えたりする。MinDepth = 0.0f・MaxDepth = 1.0f を書く。"),
                     at,
                     $"viewport-depth|{viewport.Key.Item1}|{viewport.Key.Root}",
-                    viewport.Take(6).Select(a => ("書いた所", (PitEvent)a))));
+                    viewport.Take(6).Select(a => (L("書いた所"), (PitEvent)a))));
             }
         }
     }
@@ -622,12 +601,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Warning,
                 SmellCategories.Draw,
-                $"定数バッファに行列を書く所で、転置しているもの（{transposed.Count}）としていないもの（{plain.Count}）が混ざっている",
-                "シェーダーが行列をどちら向きに読むかは、プロジェクトで 1 つに決まっている（-Zpr・row_major・pack_matrix）。"
-                + "転置するかどうかが所によって違うと、どちらかの物が変な向き・変な位置に描かれる（エラーにはならない）。",
+                F($"定数バッファに行列を書く所で、転置しているもの（{transposed.Count}）としていないもの（{plain.Count}）が混ざっている"),
+                F($"シェーダーが行列をどちら向きに読むかは、プロジェクトで 1 つに決まっている（-Zpr・row_major・pack_matrix）。転置するかどうかが所によって違うと、どちらかの物が変な向き・変な位置に描かれる（エラーにはならない）。"),
                 plain[0],
                 "matrix-mixed",
-                transposed.Take(3).Select(a => ("転置して書く", (PitEvent)a)).Concat(plain.Take(3).Select(a => ("そのまま書く", (PitEvent)a)))));
+                transposed.Take(3).Select(a => (L("転置して書く"), (PitEvent)a)).Concat(plain.Take(3).Select(a => (L("そのまま書く"), (PitEvent)a)))));
             return;
         }
 
@@ -684,27 +662,23 @@ internal static partial class PitfallChecker
             return;
         }
 
-        var setup = (rowMajor ? zpr is not null ? "-Zpr（行優先で詰める）でコンパイル" : "row_major で宣言" : "シェーダーは列優先（何も指定しない既定）")
-            + "・C++ は" + (transpose ? "転置して書いている" : "転置せずに書いている");
-        var mulText = usesVm ? "mul(ベクトル, 行列)" : "mul(行列, ベクトル)";
+        var setup = F($"{((rowMajor ? zpr is not null ? L("-Zpr（行優先で詰める）でコンパイル") : L("row_major で宣言") : L("シェーダーは列優先（何も指定しない既定）")))}・C++ は{((transpose ? L("転置して書いている") : L("転置せずに書いている")))}");
+        var mulText = usesVm ? L("mul(ベクトル, 行列)") : L("mul(行列, ベクトル)");
         var example = (usesVm ? vm : mv)[0];
         var fix = usesVm
-            ? rowMajor ? "C++ で転置するのをやめる（または mul(行列, ベクトル) にする）" : "C++ で書く前に転置する（XMMatrixTranspose）か、-Zpr でコンパイルする"
-            : rowMajor ? "mul(ベクトル, 行列) にする（または C++ で転置する）" : "mul(ベクトル, 行列) にして C++ で転置する、か -Zpr にする";
+            ? rowMajor ? L("C++ で転置するのをやめる（または mul(行列, ベクトル) にする）") : L("C++ で書く前に転置する（XMMatrixTranspose）か、-Zpr でコンパイルする")
+            : rowMajor ? L("mul(ベクトル, 行列) にする（または C++ で転置する）") : L("mul(ベクトル, 行列) にして C++ で転置する、か -Zpr にする");
         var first = writes[0];
         var finding = Finding(
             SmellLevel.Warning,
             SmellCategories.Draw,
-            $"行列の向きが合っていないかもしれない（{setup}、シェーダーは {mulText}）",
-            $"今の組み合わせだと、シェーダーには C++ で作った行列が{(seesSame ? "そのまま" : "転置されて")}見える。その行列で {mulText} を計算すると、"
-            + "移動が効かない・ぐにゃっと歪む・何も映らない、がエラーなしに起きる。"
-            + "（C++ の行列が「ベクトル × 行列」の書き方〔DirectXMath・授業の Matrix4x4〕である前提の判定。逆の書き方の数学ライブラリなら当てはまらない。）"
-            + fix + "。",
+            F($"行列の向きが合っていないかもしれない（{setup}、シェーダーは {mulText}）"),
+            F($"今の組み合わせだと、シェーダーには C++ で作った行列が{(seesSame ? L("そのまま") : L("転置されて"))}見える。その行列で {mulText} を計算すると、移動が効かない・ぐにゃっと歪む・何も映らない、がエラーなしに起きる。（C++ の行列が「ベクトル × 行列」の書き方〔DirectXMath・授業の Matrix4x4〕である前提の判定。逆の書き方の数学ライブラリなら当てはまらない。）{fix}。"),
             first,
             $"matrix-mul|{(rowMajor ? "row" : "col")}|{(transpose ? "t" : "n")}|{(usesVm ? "vm" : "mv")}",
-            new[] { ("書く所", (PitEvent)first) });
+            new[] { (L("書く所"), (PitEvent)first) });
         finding.IsGuess = true;
-        finding.Evidence.Add(new SmellEvidence { Kind = "シェーダー", Text = example.Text, Path = example.File, Location = new Mitori.Protocol.SourceLocation { FilePath = example.File, Line = example.Line, Column = 1 } });
+        finding.Evidence.Add(new SmellEvidence { Kind = L("シェーダー"), Text = example.Text, Path = example.File, Location = new Mitori.Protocol.SourceLocation { FilePath = example.File, Line = example.Line, Column = 1 } });
         if (zpr is not null)
         {
             finding.Evidence.Add(new SmellEvidence { Kind = "-Zpr", Text = zpr.Text, Location = zpr.Location });

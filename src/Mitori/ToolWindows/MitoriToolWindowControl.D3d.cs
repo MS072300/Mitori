@@ -14,6 +14,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -62,10 +63,10 @@ namespace Mitori.ToolWindows
                     last.Sites.Insert(0, site);
                 }
 
-                var text = $"Mitori: D3D12 {last.Message.Severity}: {last.Explanation.Summary}（{FileAndLine(site.Location)}）→ Mitori の「D3D」タブ";
+                var text = F($"Mitori: D3D12 {last.Message.Severity}: {last.Explanation.Summary}（{FileAndLine(site.Location)}）→ Mitori の「D3D」タブ");
                 package.Debugger.Dte.StatusBar.Text = text;
                 package.Output.WriteLine($"[D3D] {last.Message.Raw}");
-                package.Output.WriteLine($"[D3D] → {site.Location.FilePath}({site.Location.Line},1): 呼び出し元 {site.Text}");
+                package.Output.WriteLine(F($"[D3D] → {site.Location.FilePath}({site.Location.Line},1): 呼び出し元 {site.Text}"));
             }
 
             ShowD3dEntries();
@@ -179,7 +180,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is ArgumentException)
             {
-                package.Output.WriteLine("[D3D] 出力ウィンドウを読めませんでした: " + ex.Message);
+                package.Output.WriteLine(F($"[D3D] 出力ウィンドウを読めませんでした: {ex.Message}"));
             }
 
             return added;
@@ -229,13 +230,13 @@ namespace Mitori.ToolWindows
                     if (frame is StackFrame2 { FileName: { Length: > 0 } file } frame2
                         && root.Length > 0 && file.StartsWith(root, StringComparison.OrdinalIgnoreCase) && !IsExternalFile(file))
                     {
-                        return new D3dSite("止まった所の呼び出し元", new SourceLocation { FilePath = file, Line = (int)frame2.LineNumber, Column = 1 }, frame.FunctionName);
+                        return new D3dSite(CallerSiteKind, new SourceLocation { FilePath = file, Line = (int)frame2.LineNumber, Column = 1 }, frame.FunctionName);
                     }
                 }
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is InvalidCastException)
             {
-                package.Output.WriteLine("[D3D] 呼び出し履歴を読めませんでした: " + ex.Message);
+                package.Output.WriteLine(F($"[D3D] 呼び出し履歴を読めませんでした: {ex.Message}"));
             }
 
             return null;
@@ -257,8 +258,8 @@ namespace Mitori.ToolWindows
             var warnings = d3dEntries.Values.Count - errors;
             D3dTab.Header = errors > 0 ? $"D3D ×{errors}" : "D3D";
             D3dStatusText.Text = d3dEntries.Count == 0
-                ? "D3D12・DXGI のエラー・警告はまだ出ていません（デバッグレイヤーをオンにしてデバッグすると、止まったとき・終えたときに出力ウィンドウから読みます）。"
-                : $"エラー {errors}・警告 {warnings}（同じものは 1 つにまとめて回数を数える）。止まった所の呼び出し元が分かったものは「場所」に出ます。";
+                ? L("D3D12・DXGI のエラー・警告はまだ出ていません（デバッグレイヤーをオンにしてデバッグすると、止まったとき・終えたときに出力ウィンドウから読みます）。")
+                : F($"エラー {errors}・警告 {warnings}（同じものは 1 つにまとめて回数を数える）。止まった所の呼び出し元が分かったものは「場所」に出ます。");
 
             var select = rows.FirstOrDefault(r => r.Message.Key == previous) ?? rows.FirstOrDefault();
             D3dList.SelectedItem = select;
@@ -286,9 +287,7 @@ namespace Mitori.ToolWindows
             }
 
             var message = entry.Message;
-            D3dDetailText.Text = $"{D3dMessageParser.SeverityMark(message.Severity)} {entry.Explanation.Summary}（{entry.Count} 回）\n"
-                + entry.Explanation.Detail + "\n\n"
-                + message.Raw;
+            D3dDetailText.Text = F($"{D3dMessageParser.SeverityMark(message.Severity)} {entry.Explanation.Summary}（{entry.Count} 回）\n{entry.Explanation.Detail}\n\n{message.Raw}");
             D3dSiteList.ItemsSource = entry.Sites.ToList();
             if (!entry.SearchedCandidates)
             {
@@ -312,7 +311,7 @@ namespace Mitori.ToolWindows
                 var found = new List<D3dSite>();
                 foreach (var pair in FindNameSites(names, solution))
                 {
-                    found.Add(new D3dSite($"名前 '{pair.Key}' を付けた所", pair.Value, LineText(pair.Value)));
+                    found.Add(new D3dSite(F($"名前 '{pair.Key}' を付けた所"), pair.Value, LineText(pair.Value)));
                 }
 
                 found.AddRange(FindCallSites(methods, solution));
@@ -385,7 +384,7 @@ namespace Mitori.ToolWindows
                                     continue;
                                 }
 
-                                sites.Add(new D3dSite($"{method} を呼んでいる所", new SourceLocation { FilePath = file, Line = i + 1, Column = 1 }, trimmed.Trim()));
+                                sites.Add(new D3dSite(F($"{method} を呼んでいる所"), new SourceLocation { FilePath = file, Line = i + 1, Column = 1 }, trimmed.Trim()));
                                 break;
                             }
                         }
@@ -443,7 +442,7 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             var entry = D3dList.SelectedItem as D3dEntry;
-            pendingPipelineSelect = entry?.Sites.FirstOrDefault(s => s.Kind == "止まった所の呼び出し元")?.Location;
+            pendingPipelineSelect = entry?.Sites.FirstOrDefault(s => s.Kind == CallerSiteKind)?.Location;
             PipelineTab.IsSelected = true;
             if (pipelineRows.Count == 0)
             {
@@ -472,6 +471,9 @@ namespace Mitori.ToolWindows
             }
         }
 
+        /// <summary>候補の場所のうち、止まった所の呼び出し元（いちばん確か）の種類名。</summary>
+        private static string CallerSiteKind => L("止まった所の呼び出し元");
+
         private sealed class D3dEntry
         {
             public D3dEntry(D3dMessage message, D3dExplanation explanation, int order)
@@ -493,9 +495,9 @@ namespace Mitori.ToolWindows
             public string CountText => Count.ToString();
             public string Function => Message.Function.Length > 0 ? Message.Function : Message.Api;
             public string Summary => Explanation.Summary;
-            public string Place => Sites.FirstOrDefault(s => s.Kind == "止まった所の呼び出し元") is { } site ? FileAndLine(site.Location) : "";
+            public string Place => Sites.FirstOrDefault(s => s.Kind == CallerSiteKind) is { } site ? FileAndLine(site.Location) : "";
             public string Body => Message.Body.Length > 200 ? Message.Body.Substring(0, 200) + "…" : Message.Body;
-            public string Tip => $"{Explanation.Summary}\n{Message.Raw}\nダブルクリックで、止まった所の呼び出し元（無ければ最初の候補）へ";
+            public string Tip => F($"{Explanation.Summary}\n{Message.Raw}\nダブルクリックで、止まった所の呼び出し元（無ければ最初の候補）へ");
         }
 
         private sealed class D3dSite
@@ -511,7 +513,7 @@ namespace Mitori.ToolWindows
             public SourceLocation Location { get; }
             public string Text { get; }
             public string Place => FileAndLine(Location);
-            public string StateName => Kind == "止まった所の呼び出し元" ? "Error" : "Match";
+            public string StateName => Kind == CallerSiteKind ? "Error" : "Match";
             public string Tip => $"{Location.FilePath}({Location.Line})\n{Text}";
         }
     }

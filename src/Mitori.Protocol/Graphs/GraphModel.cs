@@ -10,6 +10,9 @@ namespace Mitori.Protocol.Graphs
     public sealed class Graph
     {
         public string Title { get; set; } = "";
+
+        /// <summary>何の図か（関数のシグネチャなど）。VS 側で別の図の題を作るときに使う（言葉によって語順が変わるので Title を置き換えない）。</summary>
+        public string Subject { get; set; } = "";
         public GraphKind Kind { get; set; }
         public List<GraphNode> Nodes { get; set; } = new List<GraphNode>();
         public List<GraphEdge> Edges { get; set; } = new List<GraphEdge>();

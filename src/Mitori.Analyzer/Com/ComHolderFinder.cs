@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol.Com;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Com;
 
@@ -32,7 +33,7 @@ internal static class ComHolderFinder
         var status = project.GetStatus();
         if (status.TotalFiles == 0)
         {
-            return new ComHoldersResult { Message = "ソリューションを開いて、プロジェクトの索引ができると調べられます。" };
+            return new ComHoldersResult { Message = L("ソリューションを開いて、プロジェクトの索引ができると調べられます。") };
         }
 
         var holders = new List<ComHolder>();
@@ -101,7 +102,7 @@ internal static class ComHolderFinder
                 .ThenBy(h => h.ClassName, StringComparer.Ordinal)
                 .ThenBy(h => h.Member, StringComparer.Ordinal)
                 .ToList(),
-            Scope = $"プロジェクトの索引（{status.IndexedFiles} / {status.TotalFiles} ファイル）のクラスのメンバ変数",
+            Scope = F($"プロジェクトの索引（{status.IndexedFiles} / {status.TotalFiles} ファイル）のクラスのメンバ変数"),
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
         };
     }
@@ -143,25 +144,25 @@ internal static class ComHolderFinder
             {
                 if (CreatingCalls.Any(c => line.Contains(c)))
                 {
-                    kind = "作る";
+                    kind = L("作る");
                     creates++;
                 }
                 else if (holder.IsComPtr && !line.Contains("GetAddressOf"))
                 {
-                    kind = "& で渡す";
+                    kind = L("& で渡す");
                     ampersands++;
                 }
             }
             else if (!holder.IsComPtr && reference.Kind is ReferenceKind.Write or ReferenceKind.ReadWrite
                 && Regex.IsMatch(line, $@"\b{name}\s*(\[[^\]]*\])?\s*=(?!=)") && !Regex.IsMatch(line, $@"\b{name}\s*=\s*(nullptr|NULL|0)\s*;"))
             {
-                kind = "借りる";
+                kind = L("借りる");
                 borrows++;
             }
             else if (holder.IsComPtr && reference.Kind is ReferenceKind.Write or ReferenceKind.ReadWrite
                 && Regex.IsMatch(line, $@"\b{name}\s*(\[[^\]]*\])?\s*=(?!=)") && !line.Contains("nullptr"))
             {
-                kind = "作る";
+                kind = L("作る");
                 creates++;
             }
 
@@ -173,53 +174,52 @@ internal static class ComHolderFinder
 
         if (holder.IsComPtr)
         {
-            holder.HoldText = holder.IsMany ? "ComPtr（複数）" : "ComPtr";
+            holder.HoldText = holder.IsMany ? L("ComPtr（複数）") : "ComPtr";
             if (ampersands > 0)
             {
                 holder.State = ComHolderState.Warning;
-                holder.Note = $"ComPtr に & を付けて渡している所が {ampersands} か所（作る関数ではない）。& は今の中身を Release してからアドレスを渡すので、"
-                    + "中身が消える。中身を渡すだけなら GetAddressOf() を使う。";
+                holder.Note = F($"ComPtr に & を付けて渡している所が {ampersands} か所（作る関数ではない）。& は今の中身を Release してからアドレスを渡すので、中身が消える。中身を渡すだけなら GetAddressOf() を使う。");
             }
             else if (detaches > 0)
             {
                 holder.State = ComHolderState.Note;
-                holder.Note = "Detach している。受け取った側で Release が必要。";
+                holder.Note = L("Detach している。受け取った側で Release が必要。");
             }
             else
             {
                 holder.State = ComHolderState.Ok;
-                holder.Note = "持っている。作り直し・クラスが消えるときに自動で Release される。";
+                holder.Note = L("持っている。作り直し・クラスが消えるときに自動で Release される。");
             }
 
             return;
         }
 
-        holder.HoldText = holder.IsMany ? "生ポインタ（複数）" : "生ポインタ";
+        holder.HoldText = holder.IsMany ? L("生ポインタ（複数）") : L("生ポインタ");
         if (creates > 0 && releases == 0)
         {
             holder.State = ComHolderState.Warning;
-            holder.HoldText += "・持っている";
-            holder.Note = "作って受け取っている（参照カウント +1）のに、Release している所が見つからない。リークになる。ComPtr にすると自動で Release される。";
+            holder.HoldText += L("・持っている");
+            holder.Note = L("作って受け取っている（参照カウント +1）のに、Release している所が見つからない。リークになる。ComPtr にすると自動で Release される。");
         }
         else if (creates > 0)
         {
             holder.State = ComHolderState.Note;
-            holder.HoldText += "・持っている";
-            holder.Note = $"自分で Release している（作る {creates} / Release {releases}）。ComPtr にすると、Release 忘れ・二重 Release が起きない。";
+            holder.HoldText += L("・持っている");
+            holder.Note = F($"自分で Release している（作る {creates} / Release {releases}）。ComPtr にすると、Release 忘れ・二重 Release が起きない。");
         }
         else if (releases > 0)
         {
             holder.State = ComHolderState.Note;
-            holder.HoldText += "・持っている？";
-            holder.Note = "Release しているが、作っている所が見つからない。受け取ったときに AddRef しているか確認（していなければ二重 Release）。";
+            holder.HoldText += L("・持っている？");
+            holder.Note = L("Release しているが、作っている所が見つからない。受け取ったときに AddRef しているか確認（していなければ二重 Release）。");
         }
         else
         {
             holder.State = ComHolderState.Ok;
-            holder.HoldText += "・借りている";
+            holder.HoldText += L("・借りている");
             holder.Note = borrows > 0
-                ? "借りている（参照カウントは増やしていない）。持ち主の ComPtr が先に消えると使えなくなるので、持ち主より長く使わない。"
-                : "借りている（作る所も Release も無い）。持ち主より長く使わない。";
+                ? L("借りている（参照カウントは増やしていない）。持ち主の ComPtr が先に消えると使えなくなるので、持ち主より長く使わない。")
+                : L("借りている（作る所も Release も無い）。持ち主より長く使わない。");
         }
     }
 }

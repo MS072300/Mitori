@@ -11,6 +11,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -197,7 +198,7 @@ namespace Mitori.ToolWindows
                 try
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    ExecutionText.Text = "止まった関数のフローチャートを作成中…";
+                    ExecutionText.Text = L("止まった関数のフローチャートを作成中…");
                     var options = ReadFlowOptions();
                     var (result, metrics) = await analyzer.FlowchartAtLocationAsync(options, location, package.DisposalToken);
 
@@ -205,7 +206,7 @@ namespace Mitori.ToolWindows
                     if (!result.Succeeded || result.Graph is null)
                     {
                         lastFollowFailure = failureKey;
-                        ExecutionText.Text = "止まった関数は描けません: " + (result.Message ?? "");
+                        ExecutionText.Text = F($"止まった関数は描けません: {((result.Message ?? ""))}");
                         return;
                     }
 
@@ -226,7 +227,7 @@ namespace Mitori.ToolWindows
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                     lastFollowFailure = failureKey;
-                    ExecutionText.Text = "止まった関数は描けません: " + ex.Message;
+                    ExecutionText.Text = F($"止まった関数は描けません: {ex.Message}");
                 }
                 finally
                 {
@@ -274,7 +275,7 @@ namespace Mitori.ToolWindows
                 nsChart.ShowExecution(null);
                 if (!followInProgress)
                 {
-                    ExecutionText.Text = isDebuggeeRunning || lastBreakLocation is null ? "" : "この図の関数の外で止まっています";
+                    ExecutionText.Text = isDebuggeeRunning || lastBreakLocation is null ? "" : L("この図の関数の外で止まっています");
                 }
 
                 return;
@@ -296,10 +297,10 @@ namespace Mitori.ToolWindows
             flowchart.ShowExecution(trail, running: !stoppedHere);
             nsChart.ShowExecution(stoppedHere ? lastBreakLocation!.Line : (int?)null);
             ExecutionText.Text = stoppedHere
-                ? $"▶ {lastBreakLocation!.Line} 行目で停止（この関数で {trail.Count} 箱目）"
+                ? F($"▶ {lastBreakLocation!.Line} 行目で停止（この関数で {trail.Count} 箱目）")
                 : isDebuggeeRunning
-                    ? "実行中（印は最後に止まった場所）"
-                    : "この図の関数の外で止まっています（印は最後にこの関数で止まった場所）";
+                    ? L("実行中（印は最後に止まった場所）")
+                    : L("この図の関数の外で止まっています（印は最後にこの関数で止まった場所）");
         }
 
         /// <summary>
@@ -367,8 +368,8 @@ namespace Mitori.ToolWindows
             var targetValue = package.Debugger.TryEvaluate(trackedTarget.Name)
                 ?? package.Debugger.TryEvaluate(trackedTarget.QualifiedName);
             TrackingValueText.Text = targetValue is null
-                ? $"今の値: {ConditionChecker.ShortFunction(stop.FunctionName ?? "")} からは見えません"
-                : $"今の値: {trackedTarget.Name} = {Shorten(targetValue)}";
+                ? F($"今の値: {ConditionChecker.ShortFunction(stop.FunctionName ?? "")} からは見えません")
+                : F($"今の値: {trackedTarget.Name} = {Shorten(targetValue)}");
 
             var evaluated = 0;
             var cache = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -520,15 +521,15 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             ConditionStatusText.Text = package.Conditions.Status;
             var broken = package.Conditions.BrokenNow;
-            ConditionTab.Header = broken > 0 ? $"条件 ×{broken}" : "条件";
+            ConditionTab.Header = broken > 0 ? F($"条件 ×{broken}") : L("条件");
         }
 
         /// <summary>条件が破れた: タブの見出し・VS の状態バー・出力ウィンドウで知らせる（タブは勝手に切り替えない）。</summary>
         private void OnConditionBroken(ConditionItem item, DebuggerBreakEventArgs e)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            var message = $"Mitori: 条件 {item.Expression} が破れています（{item.BrokenRange}）";
-            package.Output.WriteLine("[条件] " + message);
+            var message = F($"Mitori: 条件 {item.Expression} が破れています（{item.BrokenRange}）");
+            package.Output.WriteLine(F($"[条件] {message}"));
             try
             {
                 package.Debugger.Dte.StatusBar.Text = message;

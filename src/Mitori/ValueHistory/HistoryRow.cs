@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ValueHistory
 {
@@ -8,7 +9,7 @@ namespace Mitori.ValueHistory
     internal sealed class HistoryRow : INotifyPropertyChanged
     {
         /// <summary>「後」の値がまだ分からないことを表す。</summary>
-        public const string Pending = "（次の記録で確定）";
+        public static string Pending => L("（次の記録で確定）");
 
         private string after;
 

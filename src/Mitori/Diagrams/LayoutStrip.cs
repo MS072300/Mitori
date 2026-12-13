@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Mitori.Protocol.Classes;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -59,7 +60,7 @@ namespace Mitori.Diagrams
                     Background = background,
                     BorderThickness = new Thickness(0, 0, 1, 0),
                     Cursor = Cursors.Hand,
-                    ToolTip = $"{start}〜{start + length - 1} バイト目: {entry.Name}（{entry.TypeName}、{length} バイト）",
+                    ToolTip = F($"{start}〜{start + length - 1} バイト目: {entry.Name}（{entry.TypeName}、{length} バイト）"),
                     Child = new TextBlock
                     {
                         Text = entry.Kind == LayoutEntryKind.Padding ? "" : entry.Name,

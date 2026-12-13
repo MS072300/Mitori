@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -83,7 +84,7 @@ internal sealed class Vocabulary
             }
         }
 
-        return best is { } b ? (b.Word, $"プロジェクトで {b.Count} 回使っている名前 {b.Word} と 1 文字だけ違う") : null;
+        return best is { } b ? (b.Word, F($"プロジェクトで {b.Count} 回使っている名前 {b.Word} と 1 文字だけ違う")) : null;
     }
 
     /// <summary>単語の打ち間違いの候補（Lihting → Lighting）。</summary>
@@ -98,7 +99,7 @@ internal sealed class Vocabulary
         {
             if (candidate.Length >= MinLength && IsTypo(word, candidate))
             {
-                return (Capitalize(candidate, word), $"よく使う英単語 {Capitalize(candidate, word)} と 1 文字だけ違う");
+                return (Capitalize(candidate, word), F($"よく使う英単語 {Capitalize(candidate, word)} と 1 文字だけ違う"));
             }
         }
 
@@ -111,7 +112,7 @@ internal sealed class Vocabulary
             }
         }
 
-        return best is { } b ? (b.Word, $"プロジェクトで {b.Count} 回使っている単語 {b.Word} と 1 文字だけ違う") : null;
+        return best is { } b ? (b.Word, F($"プロジェクトで {b.Count} 回使っている単語 {b.Word} と 1 文字だけ違う")) : null;
     }
 
     private static string Capitalize(string candidate, string like) =>

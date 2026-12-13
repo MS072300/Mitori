@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using Mitori.Debugging;
 using Mitori.Diagrams;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -27,7 +28,7 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             bufferView = new WireframeView();
-            bufferView.Clear("「読む」を押すと、ここに頂点を線で描きます。");
+            bufferView.Clear(L("「読む」を押すと、ここに頂点を線で描きます。"));
             bufferView.VertexClicked += index =>
             {
                 var row = bufferRows.FirstOrDefault(r => r.Index == index);
@@ -51,9 +52,9 @@ namespace Mitori.ToolWindows
                 panel.Children.Add(new TextBlock { Text = text, Margin = new Thickness(4, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = 0.85 });
             }
 
-            Item(new Line { X1 = 0, Y1 = 6, X2 = 18, Y2 = 6, Stroke = Brushes.Red, StrokeThickness = 2, VerticalAlignment = VerticalAlignment.Center }, "おかしい三角形");
-            Item(new Ellipse { Width = 6, Height = 6, Fill = Brushes.Orange, VerticalAlignment = VerticalAlignment.Center }, "印のある頂点");
-            Item(new Ellipse { Width = 12, Height = 12, Stroke = Brushes.DeepSkyBlue, StrokeThickness = 2, VerticalAlignment = VerticalAlignment.Center }, "選んだ頂点");
+            Item(new Line { X1 = 0, Y1 = 6, X2 = 18, Y2 = 6, Stroke = Brushes.Red, StrokeThickness = 2, VerticalAlignment = VerticalAlignment.Center }, L("おかしい三角形"));
+            Item(new Ellipse { Width = 6, Height = 6, Fill = Brushes.Orange, VerticalAlignment = VerticalAlignment.Center }, L("印のある頂点"));
+            Item(new Ellipse { Width = 12, Height = 12, Stroke = Brushes.DeepSkyBlue, StrokeThickness = 2, VerticalAlignment = VerticalAlignment.Center }, L("選んだ頂点"));
             return panel;
         }
 
@@ -85,8 +86,8 @@ namespace Mitori.ToolWindows
                 BufferExpressionBox.ItemsSource = candidates;
                 BufferIndexBox.ItemsSource = candidates.Where(c => c.IndexOf("ind", StringComparison.OrdinalIgnoreCase) >= 0).Concat(candidates).Distinct().ToList();
                 BufferStatusText.Text = candidates.Count == 0
-                    ? "止まっている所に、ポインタ・vector・配列が見つかりませんでした。読む式を直接入れてください（例: vertexData・modelData.vertices）。"
-                    : $"候補 {candidates.Count} 個を、上の欄（▼）に入れました。選んで「読む」を押してください。";
+                    ? L("止まっている所に、ポインタ・vector・配列が見つかりませんでした。読む式を直接入れてください（例: vertexData・modelData.vertices）。")
+                    : F($"候補 {candidates.Count} 個を、上の欄（▼）に入れました。選んで「読む」を押してください。");
                 if (candidates.Count > 0)
                 {
                     BufferExpressionBox.IsDropDownOpen = true;
@@ -94,7 +95,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is InvalidOperationException)
             {
-                BufferStatusText.Text = "候補を探せませんでした: " + ex.Message;
+                BufferStatusText.Text = F($"候補を探せませんでした: {ex.Message}");
             }
         }
 
@@ -109,7 +110,7 @@ namespace Mitori.ToolWindows
             var expression = BufferExpressionBox.Text.Trim();
             if (expression.Length == 0)
             {
-                BufferStatusText.Text = "読む式を入れてください（例: vertexData・modelData.vertices）。分からなければ「候補を探す」。";
+                BufferStatusText.Text = L("読む式を入れてください（例: vertexData・modelData.vertices）。分からなければ「候補を探す」。");
                 return;
             }
 
@@ -125,12 +126,12 @@ namespace Mitori.ToolWindows
                     var indexData = BufferReader.Read(package.Debugger.Dte, indexExpression, ParseCount(BufferIndexCountBox.Text));
                     if (indexData.Columns.Count != 1 || indexData.Columns[0].IsFloat)
                     {
-                        indexNote = $"インデックス（{indexExpression}）は整数が 1 つずつ並んだものではないので使っていない。";
+                        indexNote = F($"インデックス（{indexExpression}）は整数が 1 つずつ並んだものではないので使っていない。");
                     }
                     else
                     {
                         indices = indexData.Values.Select(v => v[0] < 0 ? uint.MaxValue : (uint)v[0]).ToArray();
-                        indexNote = $"インデックス {indices.Length} 個（{indexData.ElementType}）" + (indexData.Notes.Count > 0 ? "・" + string.Join("・", indexData.Notes) : "") + "。";
+                        indexNote = F($"インデックス {indices.Length} 個（{indexData.ElementType}）{((indexData.Notes.Count > 0 ? F($"・{(string.Join(L("・"), indexData.Notes))}") : ""))}。");
                     }
                 }
 
@@ -144,10 +145,10 @@ namespace Mitori.ToolWindows
 
                 var problems = report.Rows.Count(r => r.Level == 3);
                 var warnings = report.Rows.Count(r => r.Level == 2);
-                var counts = report.Counts.Count == 0 ? "印の付く値はありません" : string.Join("、", report.Counts.Select(c => $"{c.Key} {c.Value}"));
+                var counts = report.Counts.Count == 0 ? L("印の付く値はありません") : string.Join("、", report.Counts.Select(c => $"{c.Key} {c.Value}"));
                 var lines = new List<string>
                 {
-                    $"{data.ElementType} × {data.Values.Length} 個（1 つ {data.ElementSize} バイト・0x{data.Address:X}）  × {problems}・! {warnings}（{counts}）",
+                    F($"{data.ElementType} × {data.Values.Length} 個（1 つ {data.ElementSize} バイト・0x{data.Address:X}）  × {problems}・! {warnings}（{counts}）"),
                 };
                 lines.AddRange(report.IndexNotes);
                 if (indexNote.Length > 0)
@@ -156,9 +157,9 @@ namespace Mitori.ToolWindows
                 }
 
                 lines.AddRange(data.Notes);
-                lines.Add($"デバッガに {data.DebuggerCalls} 回聞き、中身はまとめて読んだ（{stopwatch.ElapsedMilliseconds} ms）。");
+                lines.Add(F($"デバッガに {data.DebuggerCalls} 回聞き、中身はまとめて読んだ（{stopwatch.ElapsedMilliseconds} ms）。"));
                 BufferStatusText.Text = string.Join("\n", lines);
-                SetTabBadge(BufferTab, "バッファ", problems, warnings);
+                SetTabBadge(BufferTab, L("バッファ"), problems, warnings);
             }
             catch (BufferReadException ex)
             {
@@ -166,7 +167,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is InvalidOperationException || ex is ArgumentException)
             {
-                BufferStatusText.Text = $"{expression} を読めませんでした: {ex.Message}";
+                BufferStatusText.Text = F($"{expression} を読めませんでした: {ex.Message}");
             }
         }
 
@@ -205,7 +206,7 @@ namespace Mitori.ToolWindows
                 });
             }
 
-            BufferGrid.Columns.Add(new GridViewColumn { Header = "印の理由", Width = 260, DisplayMemberBinding = new Binding(nameof(BufferRow.Note)) });
+            BufferGrid.Columns.Add(new GridViewColumn { Header = L("印の理由"), Width = 260, DisplayMemberBinding = new Binding(nameof(BufferRow.Note)) });
 
             bufferRows = new List<BufferRow>(data.Values.Length);
             var marked = new HashSet<int>();
@@ -224,7 +225,7 @@ namespace Mitori.ToolWindows
             bufferView.SetMesh(data.Values, report.Position, report.Triangles, report.BadTriangles, marked);
             if (report.Position is null)
             {
-                bufferView.Clear("位置（position・pos、または先頭の 3 つの小数）が見つからないので、絵は描けません。表だけ見てください。");
+                bufferView.Clear(L("位置（position・pos、または先頭の 3 つの小数）が見つからないので、絵は描けません。表だけ見てください。"));
             }
         }
 
@@ -277,9 +278,9 @@ namespace Mitori.ToolWindows
         private void BufferViewBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            if (bufferView is not null && BufferViewBox.SelectedItem is ComboBoxItem item)
+            if (bufferView is not null)
             {
-                bufferView.View(item.Content as string ?? "");
+                bufferView.View(BufferViewBox.SelectedIndex);
             }
         }
 
@@ -290,7 +291,7 @@ namespace Mitori.ToolWindows
                 Index = index;
                 Cells = cells;
                 Level = report.Level;
-                Note = string.Join("・", report.Notes);
+                Note = string.Join(L("・"), report.Notes);
             }
 
             public int Index { get; }
@@ -310,7 +311,7 @@ namespace Mitori.ToolWindows
             {
                 3 => "×",
                 2 => "!",
-                1 => "・",
+                1 => L("・"),
                 _ => "",
             };
         }

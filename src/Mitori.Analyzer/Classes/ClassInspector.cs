@@ -6,6 +6,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.References;
 using Mitori.Protocol.Classes;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Classes;
 
@@ -41,16 +42,14 @@ internal static class ClassInspector
             var rootKey = ClassDiagramBuilder.FindRootClass(translationUnit, acquired.FilePath, request.Line, request.Column, text, index);
             if (rootKey is null || !index.Classes.TryGetValue(rootKey, out var model))
             {
-                result.Message = "カーソル位置にクラスが見つかりません。クラス名の上か、クラスのメンバ関数の中にカーソルを置いてください。"
-                    + "（標準ライブラリなどシステムヘッダのクラスは調べません）";
+                result.Message = F($"カーソル位置にクラスが見つかりません。クラス名の上か、クラスのメンバ関数の中にカーソルを置いてください。（標準ライブラリなどシステムヘッダのクラスは調べません）");
                 return result;
             }
 
             // 前方宣言（class Enemy;）しか見えていないクラスは、大きさも仮想関数もこのファイルからは分からない。
             if (!model.IsLive)
             {
-                result.Message = $"{model.QualifiedName} の定義はこのファイルから読めません（前方宣言だけ）。"
-                    + $"定義のあるファイル（{Path.GetFileName(model.Location?.FilePath ?? "")}）か、そのヘッダを #include しているファイルで調べてください。";
+                result.Message = F($"{model.QualifiedName} の定義はこのファイルから読めません（前方宣言だけ）。定義のあるファイル（{Path.GetFileName(model.Location?.FilePath ?? "")}）か、そのヘッダを #include しているファイルで調べてください。");
                 return result;
             }
 
@@ -109,7 +108,7 @@ internal static class ClassInspector
             Slot = slot.Key,
             Name = isDestructor ? $"~{model.Name}()" : slot.Name,
             Signature = slot.IsImplicit
-                ? $"~{model.Name}()（書いていないので、コンパイラが作る）"
+                ? F($"~{model.Name}()（書いていないので、コンパイラが作る）")
                 : Signature(slot.Implementation, introduces: slot.IntroducedInKey == slot.ImplementedInKey, hasOverride, hasFinal),
             IntroducedIn = slot.IntroducedIn,
             ImplementedIn = slot.ImplementedIn,

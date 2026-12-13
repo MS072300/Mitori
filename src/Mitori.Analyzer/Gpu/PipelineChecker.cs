@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -39,7 +40,7 @@ internal static partial class PipelineChecker
         var stopwatch = Stopwatch.StartNew();
         if (project.GetStatus().TotalFiles == 0 || project.SolutionPath is not { } solution || Path.GetDirectoryName(solution) is not { } root || !Directory.Exists(root))
         {
-            return new PipelineCheckResult { Message = "ソリューションを開いて、プロジェクトの索引ができると調べられます。" };
+            return new PipelineCheckResult { Message = L("ソリューションを開いて、プロジェクトの索引ができると調べられます。") };
         }
 
         var all = project.PipelineFacts;
@@ -77,7 +78,7 @@ internal static partial class PipelineChecker
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
             Pipelines = results.OrderBy(r => order[r.State]).ThenBy(r => r.Function, StringComparer.Ordinal).ToList(),
             Message = results.Count == 0
-                ? "CreateGraphicsPipelineState を呼んでいる所が見つかりませんでした（索引の .cpp の中で、D3D12_GRAPHICS_PIPELINE_STATE_DESC を組み立てて呼んでいる所を探します）。"
+                ? L("CreateGraphicsPipelineState を呼んでいる所が見つかりませんでした（索引の .cpp の中で、D3D12_GRAPHICS_PIPELINE_STATE_DESC を組み立てて呼んでいる所を探します）。")
                 : null,
         };
     }
@@ -127,8 +128,8 @@ internal static partial class PipelineChecker
             if (!shaders.TryGetValue(key, out var compiled))
             {
                 shaderNames.Add($"{stage}: {variable}（?）");
-                rows.Add(Row("シェーダー", PipelineRowState.Unknown, $"{stage} = {variable}", "",
-                    $"{variable} にシェーダーをコンパイルして入れている所が見つかりません（ファイル名を文字列で直接渡している所を探します）。この段は調べられません。", pso.Location, null));
+                rows.Add(Row(L("シェーダー"), PipelineRowState.Unknown, $"{stage} = {variable}", "",
+                    F($"{variable} にシェーダーをコンパイルして入れている所が見つかりません（ファイル名を文字列で直接渡している所を探します）。この段は調べられません。"), pso.Location, null));
                 continue;
             }
 
@@ -137,14 +138,14 @@ internal static partial class PipelineChecker
             shaderNames.Add($"{stage}: {Path.GetFileName(fact.File)}");
             if (program.Problem is { } problem)
             {
-                rows.Add(Row("シェーダー", PipelineRowState.Unknown, $"{stage} = {variable}", fact.File, problem, fact.Location, program.EntryFile is { } f ? At(f.FilePath, 1) : null));
+                rows.Add(Row(L("シェーダー"), PipelineRowState.Unknown, $"{stage} = {variable}", fact.File, problem, fact.Location, program.EntryFile is { } f ? At(f.FilePath, 1) : null));
                 continue;
             }
 
             if (compiled.Select(c => c.File).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
             {
-                rows.Add(Row("シェーダー", PipelineRowState.Note, $"{stage} = {variable}", fact.File,
-                    $"{variable} には {compiled.Count} か所でシェーダーを入れています（{string.Join("・", compiled.Select(c => Path.GetFileName(c.File)).Distinct())}）。最初の {Path.GetFileName(fact.File)} で調べました。",
+                rows.Add(Row(L("シェーダー"), PipelineRowState.Note, $"{stage} = {variable}", fact.File,
+                    F($"{variable} には {compiled.Count} か所でシェーダーを入れています（{string.Join(L("・"), compiled.Select(c => Path.GetFileName(c.File)).Distinct())}）。最初の {Path.GetFileName(fact.File)} で調べました。"),
                     fact.Location, null));
             }
 
@@ -185,7 +186,7 @@ internal static partial class PipelineChecker
             State = state,
             ErrorCount = errors,
             WarningCount = notes,
-            Summary = first is null ? "合っています" : $"{first.Section}: {first.Message}",
+            Summary = first is null ? L("合っています") : $"{first.Section}: {first.Message}",
             Rows = rows,
         };
     }
@@ -200,17 +201,17 @@ internal static partial class PipelineChecker
 
     private static void CheckRootSignature(PsoFact pso, RootSignatureFact? root, Dictionary<string, ShaderProgram> programs, List<PipelineRow> rows)
     {
-        const string section = "ルートシグネチャ";
+        var section = L("ルートシグネチャ");
         if (pso.RootSignatureKey is null)
         {
-            rows.Add(Row(section, PipelineRowState.Unknown, pso.RootSignatureText, "", "pRootSignature に入れているものが読めませんでした。", pso.Location, null));
+            rows.Add(Row(section, PipelineRowState.Unknown, pso.RootSignatureText, "", L("pRootSignature に入れているものが読めませんでした。"), pso.Location, null));
             return;
         }
 
         if (root is null)
         {
             rows.Add(Row(section, PipelineRowState.Unknown, pso.RootSignatureText, "",
-                $"{pso.RootSignatureText} を CreateRootSignature で作っている所が見つかりません。", pso.Location, null));
+                F($"{pso.RootSignatureText} を CreateRootSignature で作っている所が見つかりません。"), pso.Location, null));
             return;
         }
 
@@ -262,8 +263,8 @@ internal static partial class PipelineChecker
         {
             if (Denied(root.Flags, stage) && program.UsedBindings.Count > 0)
             {
-                problems.Add(Row(section, PipelineRowState.Error, $"Flags = {root.Flags}", $"{stage}: {program.UsedBindings[0].Name} など",
-                    $"ルートシグネチャのフラグで {stage} からの読み取りを禁止（DENY_{StageName(stage)}_SHADER_ROOT_ACCESS）しているのに、{stage} がリソースを使っています。",
+                problems.Add(Row(section, PipelineRowState.Error, $"Flags = {root.Flags}", F($"{stage}: {program.UsedBindings[0].Name} など"),
+                    F($"ルートシグネチャのフラグで {stage} からの読み取りを禁止（DENY_{StageName(stage)}_SHADER_ROOT_ACCESS）しているのに、{stage} がリソースを使っています。"),
                     root.Location, At(program.UsedBindings[0])));
             }
 
@@ -273,7 +274,7 @@ internal static partial class PipelineChecker
                 if (binding.Index is not { } index)
                 {
                     problems.Add(Row(section, PipelineRowState.Note, "", shaderText,
-                        "register(…) を書いていないので、番号はコンパイラが決めます。ルートシグネチャと合わせるなら、register を書いてください。", null, At(binding)));
+                        L("register(…) を書いていないので、番号はコンパイラが決めます。ルートシグネチャと合わせるなら、register を書いてください。"), null, At(binding)));
                     continue;
                 }
 
@@ -286,7 +287,7 @@ internal static partial class PipelineChecker
                     {
                         var hidden = matches[0];
                         problems.Add(Row(section, PipelineRowState.Error, CoverText(root, hidden), shaderText,
-                            $"{Label(hidden)} は {VisibilityText(hidden.Visibility)} からしか見えないので、{stage} からは使えません（PSO の作成が失敗します）。ShaderVisibility を ALL か {StageName(stage)} にしてください。",
+                            F($"{Label(hidden)} は {VisibilityText(hidden.Visibility)} からしか見えないので、{stage} からは使えません（PSO の作成が失敗します）。ShaderVisibility を ALL か {StageName(stage)} にしてください。"),
                             hidden.Location, At(binding)));
                     }
                     else
@@ -295,12 +296,12 @@ internal static partial class PipelineChecker
                             .OrderBy(c => Math.Abs((c.Base ?? 0) - index) + Math.Abs((c.Space ?? 0) - binding.Space) * 100)
                             .FirstOrDefault();
                         var hint = near is null
-                            ? $"{ClassText(binding.Class)} を持つルートパラメータが 1 つもありません。"
+                            ? F($"{ClassText(binding.Class)} を持つルートパラメータが 1 つもありません。")
                             : (near.Space ?? 0) != binding.Space
-                                ? $"{Label(near)} は space{near.Space ?? 0} です。space が違っていないか確かめてください。"
-                                : $"いちばん近いのは {Label(near)}（{binding.Class}{near.Base}）です。番号がずれていないか確かめてください。";
-                        problems.Add(Row(section, PipelineRowState.Error, "（無い）", shaderText,
-                            $"ルートシグネチャに {binding.RegisterText} がありません（PSO の作成が失敗します）。{hint}", root.Location, At(binding)));
+                                ? F($"{Label(near)} は space{near.Space ?? 0} です。space が違っていないか確かめてください。")
+                                : F($"いちばん近いのは {Label(near)}（{binding.Class}{near.Base}）です。番号がずれていないか確かめてください。");
+                        problems.Add(Row(section, PipelineRowState.Error, L("（無い）"), shaderText,
+                            F($"ルートシグネチャに {binding.RegisterText} がありません（PSO の作成が失敗します）。{hint}"), root.Location, At(binding)));
                     }
 
                     continue;
@@ -310,20 +311,20 @@ internal static partial class PipelineChecker
                 usedBy[cover].Add(($"{stage}: {binding.Name}", binding));
                 if (visible.Count > 1)
                 {
-                    problems.Add(Row(section, PipelineRowState.Error, string.Join("・", visible.Select(Label)), shaderText,
-                        $"{binding.RegisterText} を 2 つ以上のルートパラメータが持っています（重なり。シリアライズが失敗します）。", cover.Location, At(binding)));
+                    problems.Add(Row(section, PipelineRowState.Error, string.Join(L("・"), visible.Select(Label)), shaderText,
+                        F($"{binding.RegisterText} を 2 つ以上のルートパラメータが持っています（重なり。シリアライズが失敗します）。"), cover.Location, At(binding)));
                 }
 
                 if (cover.IsRootDescriptor && binding.IsTexture)
                 {
                     problems.Add(Row(section, PipelineRowState.Error, CoverText(root, cover), shaderText,
-                        "テクスチャはルートの SRV・UAV（バッファ専用）には置けません。ディスクリプタテーブル（D3D12_DESCRIPTOR_RANGE）にしてください。",
+                        L("テクスチャはルートの SRV・UAV（バッファ専用）には置けません。ディスクリプタテーブル（D3D12_DESCRIPTOR_RANGE）にしてください。"),
                         cover.Location, At(binding)));
                 }
                 else if (cover.IsRootDescriptor && count > 1)
                 {
                     problems.Add(Row(section, PipelineRowState.Error, CoverText(root, cover), shaderText,
-                        $"配列（{count} 個）はルートの CBV・SRV・UAV（1 つだけ）には置けません。ディスクリプタテーブルにしてください。", cover.Location, At(binding)));
+                        F($"配列（{count} 個）はルートの CBV・SRV・UAV（1 つだけ）には置けません。ディスクリプタテーブルにしてください。"), cover.Location, At(binding)));
                 }
             }
         }
@@ -338,8 +339,8 @@ internal static partial class PipelineChecker
                 CoverText(root, first),
                 string.Join("、", users.Select(u => u.Text).Distinct()),
                 users.Count > 0
-                    ? "使われています"
-                    : "どのシェーダーも使っていません（動きますが、番号・space・見える範囲がずれていないか確かめてください）",
+                    ? L("使われています")
+                    : L("どのシェーダーも使っていません（動きますが、番号・space・見える範囲がずれていないか確かめてください）"),
                 first.Location, users.Count > 0 ? At(users[0].Binding) : null));
         }
 
@@ -348,7 +349,7 @@ internal static partial class PipelineChecker
         if (pso.InputElements is { Count: > 0 } && root.Flags is { } flags && (flags & 1) == 0)
         {
             rows.Add(Row(section, PipelineRowState.Error, $"Flags = {flags}", "",
-                "入力レイアウト（頂点バッファ）を使うのに、ルートシグネチャのフラグに D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT がありません。",
+                L("入力レイアウト（頂点バッファ）を使うのに、ルートシグネチャのフラグに D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT がありません。"),
                 root.Location, null));
         }
     }
@@ -357,33 +358,33 @@ internal static partial class PipelineChecker
     {
         if (cover.IsSampler)
         {
-            return $"静的サンプラー[{cover.Parameter}] s{cover.Base}{SpaceText(cover.Space)}（{VisibilityText(cover.Visibility)}）";
+            return F($"静的サンプラー[{cover.Parameter}] s{cover.Base}{SpaceText(cover.Space)}（{VisibilityText(cover.Visibility)}）");
         }
 
         var parameter = root.Parameters.First(p => p.Index == cover.Parameter);
         var body = parameter.Type switch
         {
-            0 => "テーブル " + string.Join("・", parameter.Ranges.Select(r =>
-                $"{RangeClass(r.Type)}{r.Base}{(r.Count is 1 ? "" : r.Count is < 0 ? "〜" : $"〜{r.Base + r.Count - 1}")}{SpaceText(r.Space)}")),
-            1 => $"定数 b{parameter.Register}{SpaceText(parameter.Space)}（{parameter.Num32BitValues} 個）",
+            0 => F($"テーブル {(string.Join(L("・"), parameter.Ranges.Select(r =>
+                $"{RangeClass(r.Type)}{r.Base}{(r.Count is 1 ? "" : r.Count is < 0 ? "〜" : $"〜{r.Base + r.Count - 1}")}{SpaceText(r.Space)}")))}"),
+            1 => F($"定数 b{parameter.Register}{SpaceText(parameter.Space)}（{parameter.Num32BitValues} 個）"),
             2 => $"CBV b{parameter.Register}{SpaceText(parameter.Space)}",
             3 => $"SRV t{parameter.Register}{SpaceText(parameter.Space)}",
             4 => $"UAV u{parameter.Register}{SpaceText(parameter.Space)}",
-            _ => "種類が読めない",
+            _ => L("種類が読めない"),
         };
         return $"[{cover.Parameter}] {body}（{VisibilityText(parameter.Visibility)}）";
     }
 
-    private static string Label(Cover cover) => cover.IsSampler ? $"静的サンプラー[{cover.Parameter}]" : $"ルートパラメータ[{cover.Parameter}]";
+    private static string Label(Cover cover) => cover.IsSampler ? F($"静的サンプラー[{cover.Parameter}]") : F($"ルートパラメータ[{cover.Parameter}]");
 
     private static char RangeClass(long? type) => type switch { 0 => 't', 1 => 'u', 2 => 'b', 3 => 's', _ => '?' };
 
     private static string ClassText(char registerClass) => registerClass switch
     {
-        'b' => "定数バッファ（b）",
+        'b' => L("定数バッファ（b）"),
         't' => "SRV（t）",
         'u' => "UAV（u）",
-        's' => "サンプラー（s）",
+        's' => L("サンプラー（s）"),
         _ => registerClass.ToString(),
     };
 
@@ -438,7 +439,7 @@ internal static partial class PipelineChecker
 
     private static void CheckVertexInput(PsoFact pso, ShaderProgram? vertex, List<PipelineRow> rows)
     {
-        const string section = "頂点の入力";
+        var section = L("頂点の入力");
         if (vertex is null)
         {
             return;
@@ -447,7 +448,7 @@ internal static partial class PipelineChecker
         var inputs = vertex.Inputs.Where(i => !i.IsSystemValue).ToList();
         if (pso.InputElements is not { } elements)
         {
-            rows.Add(Row(section, PipelineRowState.Unknown, "InputLayout", "", "入力レイアウト（pInputElementDescs）を読めませんでした。", pso.InputLayoutLocation, null));
+            rows.Add(Row(section, PipelineRowState.Unknown, "InputLayout", "", L("入力レイアウト（pInputElementDescs）を読めませんでした。"), pso.InputLayoutLocation, null));
             return;
         }
 
@@ -466,10 +467,10 @@ internal static partial class PipelineChecker
             {
                 var similar = elements.Where(e => string.Equals(e.Semantic, input.Semantic, StringComparison.OrdinalIgnoreCase)).ToList();
                 var hint = similar.Count > 0
-                    ? $"{string.Join("・", similar.Select(e => $"{e.Semantic}{e.SemanticIndex ?? 0}"))} ならあります（SemanticIndex が違っていないか）。"
+                    ? F($"{string.Join(L("・"), similar.Select(e => $"{e.Semantic}{e.SemanticIndex ?? 0}"))} ならあります（SemanticIndex が違っていないか）。")
                     : "";
-                rows.Add(Row(section, PipelineRowState.Error, "（無い）", shaderText,
-                    $"入力レイアウトに {input.SemanticText} がありません（PSO の作成が失敗します）。{hint}", pso.InputLayoutLocation, input.Location));
+                rows.Add(Row(section, PipelineRowState.Error, L("（無い）"), shaderText,
+                    F($"入力レイアウトに {input.SemanticText} がありません（PSO の作成が失敗します）。{hint}"), pso.InputLayoutLocation, input.Location));
                 continue;
             }
 
@@ -479,39 +480,38 @@ internal static partial class PipelineChecker
             var type = ShaderType.Parse(input.Type);
             if (format is null || type is null)
             {
-                rows.Add(Row(section, PipelineRowState.Unknown, cppText, shaderText, "形式か型が読めないので、成分の数は比べていません。", element.Location, input.Location));
+                rows.Add(Row(section, PipelineRowState.Unknown, cppText, shaderText, L("形式か型が読めないので、成分の数は比べていません。"), element.Location, input.Location));
             }
             else if (format.Kind != type.Kind && !(format.Kind == 'f' && type.Kind == 'f'))
             {
                 rows.Add(Row(section, PipelineRowState.Note, cppText, shaderText,
-                    $"形式は {format.KindText} ですが、シェーダーは {type.KindText} で受けています（変換されず、ビットのまま読み替えます。意図していなければ形式か型を直してください）。",
+                    F($"形式は {format.KindText} ですが、シェーダーは {type.KindText} で受けています（変換されず、ビットのまま読み替えます。意図していなければ形式か型を直してください）。"),
                     element.Location, input.Location));
             }
             else if (format.Components < type.Components)
             {
                 rows.Add(Row(section, PipelineRowState.Note, cppText, shaderText,
-                    $"形式は {format.Components} 成分、シェーダーは {type.Components} 成分で受けています。足りない成分は (0, 0, 0, 1) の順で埋まります" +
-                    (type.Components == 4 && format.Components == 3 ? "（位置の w = 1 にするためなら、このままで合っています）。" : "。"),
+                    F($"形式は {format.Components} 成分、シェーダーは {type.Components} 成分で受けています。足りない成分は (0, 0, 0, 1) の順で埋まります{((type.Components == 4 && format.Components == 3 ? L("（位置の w = 1 にするためなら、このままで合っています）。") : "。"))}"),
                     element.Location, input.Location));
             }
             else
             {
                 rows.Add(Row(section, PipelineRowState.Match, cppText, shaderText,
-                    format.Components > type.Components ? $"合っています（形式は {format.Components} 成分、使うのは {type.Components} 成分）" : "合っています",
+                    format.Components > type.Components ? F($"合っています（形式は {format.Components} 成分、使うのは {type.Components} 成分）") : L("合っています"),
                     element.Location, input.Location));
             }
         }
 
         foreach (var duplicate in elements.GroupBy(e => $"{e.Semantic?.ToUpperInvariant()}{e.SemanticIndex ?? 0}").Where(g => g.Count() > 1))
         {
-            rows.Add(Row(section, PipelineRowState.Error, string.Join("・", duplicate.Select(e => $"[{e.Index}]")), duplicate.Key,
-                "同じセマンティクスが 2 つ以上あります（PSO の作成が失敗します）。", duplicate.First().Location, null));
+            rows.Add(Row(section, PipelineRowState.Error, string.Join(L("・"), duplicate.Select(e => $"[{e.Index}]")), duplicate.Key,
+                L("同じセマンティクスが 2 つ以上あります（PSO の作成が失敗します）。"), duplicate.First().Location, null));
         }
 
         foreach (var element in elements.Where(e => !used.Contains(e)))
         {
             rows.Add(Row(section, PipelineRowState.Note, ElementText(element, offsets), "",
-                "頂点シェーダーが使っていません（動きますが、むだに読みます。消し忘れ・名前の間違いでないか確かめてください）。", element.Location, null));
+                L("頂点シェーダーが使っていません（動きますが、むだに読みます。消し忘れ・名前の間違いでないか確かめてください）。"), element.Location, null));
         }
     }
 
@@ -537,10 +537,10 @@ internal static partial class PipelineChecker
 
     private static string ElementText(InputElementFact element, Dictionary<InputElementFact, long?> offsets)
     {
-        var format = FormatInfo.Of(element.Format)?.Name ?? $"形式 {element.Format?.ToString() ?? "?"}";
+        var format = FormatInfo.Of(element.Format)?.Name ?? F($"形式 {element.Format?.ToString() ?? "?"}");
         var offset = offsets.GetValueOrDefault(element) is { } o ? $" +{o}" : "";
-        var slot = element.Slot is { } s and > 0 ? $" スロット{s}" : "";
-        var instance = element.Classification == 1 ? " インスタンスごと" : "";
+        var slot = element.Slot is { } s and > 0 ? F($" スロット{s}") : "";
+        var instance = element.Classification == 1 ? L(" インスタンスごと") : "";
         return $"[{element.Index}] {element.Semantic ?? "?"}{element.SemanticIndex ?? 0} {format}{offset}{slot}{instance}";
     }
 
@@ -551,7 +551,7 @@ internal static partial class PipelineChecker
 
     private static void CheckVertexStruct(PsoFact pso, IReadOnlyList<Diagrams.ClassModel> candidates, List<PipelineRow> rows)
     {
-        const string section = "頂点の構造体";
+        var section = L("頂点の構造体");
         if (pso.InputElements is not { Count: > 0 } elements)
         {
             return;
@@ -607,41 +607,41 @@ internal static partial class PipelineChecker
         // 並びがほとんど合わない候補は、別の頂点の構造体かもしれないので、ずれを ! にとどめる。
         var confident = bestSameCount || bestExact * 2 >= leaves.Count && leaves.Count >= 2;
         var problem = confident ? PipelineRowState.Error : PipelineRowState.Note;
-        var guess = confident ? "" : $"（{best.Name} は推測です。メンバの数・位置があまり合わないので、別の構造体を使っているなら気にしなくてかまいません）";
+        var guess = confident ? "" : F($"（{best.Name} は推測です。メンバの数・位置があまり合わないので、別の構造体を使っているなら気にしなくてかまいません）");
         var runs = best.GpuRuns!;
         var matchedAll = true;
         foreach (var (element, offset, format) in leaves)
         {
-            var cppText = $"{element.Semantic}{element.SemanticIndex ?? 0} +{offset}（{format.Bytes} バイト）";
+            var cppText = F($"{element.Semantic}{element.SemanticIndex ?? 0} +{offset}（{format.Bytes} バイト）");
             var run = runs.FirstOrDefault(r => r.Offset == offset);
             if (run is not null && run.Count * run.Size == format.Bytes)
             {
-                rows.Add(Row(section, PipelineRowState.Match, cppText, $"{best.Name}::{run.Path}（{run.TypeText}）", "同じ位置・大きさです", element.Location, best.Location));
+                rows.Add(Row(section, PipelineRowState.Match, cppText, $"{best.Name}::{run.Path}（{run.TypeText}）", L("同じ位置・大きさです"), element.Location, best.Location));
                 continue;
             }
 
             matchedAll = false;
             var inside = runs.FirstOrDefault(r => r.Offset <= offset && offset < r.End);
             var message = run is not null
-                ? $"{best.Name}::{run.Path} は {run.Count * run.Size} バイト、形式は {format.Bytes} バイトです。後ろのメンバがずれて読まれます。"
+                ? F($"{best.Name}::{run.Path} は {run.Count * run.Size} バイト、形式は {format.Bytes} バイトです。後ろのメンバがずれて読まれます。")
                 : inside is not null
-                    ? $"C++ では +{offset} は {inside.Path} の途中です（{inside.Path} は +{inside.Offset} から {inside.Count * inside.Size} バイト）。並び・形式を確かめてください。"
-                    : $"C++ の {best.Name} には +{offset} から始まるメンバがありません。";
+                    ? F($"C++ では +{offset} は {inside.Path} の途中です（{inside.Path} は +{inside.Offset} から {inside.Count * inside.Size} バイト）。並び・形式を確かめてください。")
+                    : F($"C++ の {best.Name} には +{offset} から始まるメンバがありません。");
             rows.Add(Row(section, problem, cppText, inside is not null ? $"{best.Name}::{inside.Path}（{inside.TypeText}）" : best.Name, message + guess, element.Location, best.Location));
         }
 
         if (best.Size is { } size && size != stride)
         {
             matchedAll = false;
-            rows.Add(Row(section, problem, $"1 頂点 {stride} バイト", $"sizeof({best.Name}) = {size}",
-                $"入力レイアウトの 1 頂点の大きさと、C++ の構造体の大きさが違います。頂点バッファのストライドに sizeof({best.Name}) を使っていると、2 つ目以降の頂点がずれます。{guess}",
+            rows.Add(Row(section, problem, F($"1 頂点 {stride} バイト"), $"sizeof({best.Name}) = {size}",
+                F($"入力レイアウトの 1 頂点の大きさと、C++ の構造体の大きさが違います。頂点バッファのストライドに sizeof({best.Name}) を使っていると、2 つ目以降の頂点がずれます。{guess}"),
                 pso.InputLayoutLocation, best.Location));
         }
 
         if (matchedAll)
         {
-            rows.Add(Row(section, PipelineRowState.Match, $"1 頂点 {stride} バイト", $"sizeof({best.Name}) = {best.Size}",
-                $"{best.Name} と並び・大きさが合っています（構造体は、名前に Vertex を含み並びがいちばん合うものを選んでいます）。", pso.InputLayoutLocation, best.Location));
+            rows.Add(Row(section, PipelineRowState.Match, F($"1 頂点 {stride} バイト"), $"sizeof({best.Name}) = {best.Size}",
+                F($"{best.Name} と並び・大きさが合っています（構造体は、名前に Vertex を含み並びがいちばん合うものを選んでいます）。"), pso.InputLayoutLocation, best.Location));
         }
     }
 
@@ -649,7 +649,7 @@ internal static partial class PipelineChecker
 
     private static void CheckStageLink(Dictionary<string, ShaderProgram> programs, List<PipelineRow> rows)
     {
-        const string section = "VS → PS";
+        var section = L("VS → PS");
         if (!programs.TryGetValue("PS", out var pixel))
         {
             return;
@@ -670,8 +670,8 @@ internal static partial class PipelineChecker
             var match = outputs.FindIndex(o => string.Equals(o.Semantic, input.Semantic, StringComparison.OrdinalIgnoreCase) && o.Index == input.Index);
             if (match < 0)
             {
-                rows.Add(Row(section, PipelineRowState.Error, "（無い）", shaderText,
-                    $"{previousStage} が {input.SemanticText} を出していません（PSO の作成が失敗します）。", null, input.Location));
+                rows.Add(Row(section, PipelineRowState.Error, L("（無い）"), shaderText,
+                    F($"{previousStage} が {input.SemanticText} を出していません（PSO の作成が失敗します）。"), null, input.Location));
                 continue;
             }
 
@@ -687,23 +687,23 @@ internal static partial class PipelineChecker
             var outType = ShaderType.Parse(output.Type);
             if (inType is not null && outType is not null && inType.Kind != outType.Kind)
             {
-                rows.Add(Row(section, PipelineRowState.Error, cppText, shaderText, $"型が違います（{outType.KindText} → {inType.KindText}）。", output.Location, input.Location));
+                rows.Add(Row(section, PipelineRowState.Error, cppText, shaderText, F($"型が違います（{outType.KindText} → {inType.KindText}）。"), output.Location, input.Location));
             }
             else if (inType is not null && outType is not null && inType.Components > outType.Components)
             {
                 rows.Add(Row(section, PipelineRowState.Error, cppText, shaderText,
-                    $"{previousStage} は {outType.Components} 成分しか出していないのに、PS は {inType.Components} 成分読んでいます。", output.Location, input.Location));
+                    F($"{previousStage} は {outType.Components} 成分しか出していないのに、PS は {inType.Components} 成分読んでいます。"), output.Location, input.Location));
             }
             else
             {
-                rows.Add(Row(section, PipelineRowState.Match, cppText, shaderText, "合っています", output.Location, input.Location));
+                rows.Add(Row(section, PipelineRowState.Match, cppText, shaderText, L("合っています"), output.Location, input.Location));
             }
         }
 
         if (outOfOrder)
         {
             rows.Add(Row(section, PipelineRowState.Note, previous.EntryText, pixel.EntryText,
-                $"PS の入力の並びが {previousStage} の出力の並びと違います。コンパイラが割り当てるレジスタがずれて、PSO の作成時にリンクのエラーになることがあります（同じ構造体を使うのが安全です）。",
+                F($"PS の入力の並びが {previousStage} の出力の並びと違います。コンパイラが割り当てるレジスタがずれて、PSO の作成時にリンクのエラーになることがあります（同じ構造体を使うのが安全です）。"),
                 previous.EntryLocation, pixel.EntryLocation));
         }
     }
@@ -712,18 +712,18 @@ internal static partial class PipelineChecker
 
     private static void CheckOutput(PsoFact pso, ShaderProgram? pixel, List<PipelineRow> rows)
     {
-        const string section = "出力";
+        var section = L("出力");
         if (pso.NumRenderTargets is not { } count)
         {
-            rows.Add(Row(section, PipelineRowState.Unknown, "NumRenderTargets", "", "NumRenderTargets を読めませんでした。", pso.RenderTargetLocation, null));
+            rows.Add(Row(section, PipelineRowState.Unknown, "NumRenderTargets", "", L("NumRenderTargets を読めませんでした。"), pso.RenderTargetLocation, null));
             return;
         }
 
         if (pixel is null)
         {
             rows.Add(count == 0
-                ? Row(section, PipelineRowState.Match, "NumRenderTargets = 0", "（ピクセルシェーダー無し）", "深度だけを書きます", pso.RenderTargetLocation, null)
-                : Row(section, PipelineRowState.Note, $"NumRenderTargets = {count}", "（ピクセルシェーダー無し）", "ピクセルシェーダーが無いので、色は書かれません。", pso.RenderTargetLocation, null));
+                ? Row(section, PipelineRowState.Match, "NumRenderTargets = 0", L("（ピクセルシェーダー無し）"), L("深度だけを書きます"), pso.RenderTargetLocation, null)
+                : Row(section, PipelineRowState.Note, $"NumRenderTargets = {count}", L("（ピクセルシェーダー無し）"), L("ピクセルシェーダーが無いので、色は書かれません。"), pso.RenderTargetLocation, null));
             return;
         }
 
@@ -744,21 +744,21 @@ internal static partial class PipelineChecker
             if (i >= count)
             {
                 rows.Add(Row(section, PipelineRowState.Note, $"NumRenderTargets = {count}", shaderText,
-                    $"SV_TARGET{i} に書いていますが、NumRenderTargets = {count} なので捨てられます。", pso.RenderTargetLocation, written?.Location));
+                    F($"SV_TARGET{i} に書いていますが、NumRenderTargets = {count} なので捨てられます。"), pso.RenderTargetLocation, written?.Location));
                 continue;
             }
 
             if (value == 0)
             {
                 rows.Add(Row(section, PipelineRowState.Error, cppText, shaderText,
-                    $"NumRenderTargets = {count} なのに RTVFormats[{i}] が UNKNOWN です（PSO の作成が失敗します）。", pso.RenderTargetLocation, written?.Location));
+                    F($"NumRenderTargets = {count} なのに RTVFormats[{i}] が UNKNOWN です（PSO の作成が失敗します）。"), pso.RenderTargetLocation, written?.Location));
                 continue;
             }
 
             if (written is null)
             {
                 rows.Add(Row(section, PipelineRowState.Note, cppText, "",
-                    $"ピクセルシェーダーが SV_TARGET{i} に書いていません（そのレンダーターゲットの中身は決まりません）。", pso.RenderTargetLocation, pixel.EntryLocation));
+                    F($"ピクセルシェーダーが SV_TARGET{i} に書いていません（そのレンダーターゲットの中身は決まりません）。"), pso.RenderTargetLocation, pixel.EntryLocation));
                 continue;
             }
 
@@ -766,11 +766,11 @@ internal static partial class PipelineChecker
             if (format is not null && type is not null && format.Kind != type.Kind && !(format.Kind == 'f' && type.Kind == 'f'))
             {
                 rows.Add(Row(section, PipelineRowState.Error, cppText, shaderText,
-                    $"形式は {format.KindText} ですが、出力は {type.KindText} です（書いた値が正しく入りません）。", pso.RenderTargetLocation, written.Location));
+                    F($"形式は {format.KindText} ですが、出力は {type.KindText} です（書いた値が正しく入りません）。"), pso.RenderTargetLocation, written.Location));
             }
             else
             {
-                rows.Add(Row(section, PipelineRowState.Match, cppText, shaderText, "合っています", pso.RenderTargetLocation, written.Location));
+                rows.Add(Row(section, PipelineRowState.Match, cppText, shaderText, L("合っています"), pso.RenderTargetLocation, written.Location));
             }
         }
     }
@@ -847,7 +847,7 @@ internal static partial class PipelineChecker
     {
         private static readonly Dictionary<long, string> Names = BuildNames();
 
-        public string KindText => Kind switch { 'f' => "float（FLOAT・UNORM・SNORM）", 'i' => "int（SINT）", 'u' => "uint（UINT）", _ => "型なし（TYPELESS）" };
+        public string KindText => Kind switch { 'f' => L("float（FLOAT・UNORM・SNORM）"), 'i' => "int（SINT）", 'u' => "uint（UINT）", _ => L("型なし（TYPELESS）") };
 
         public static FormatInfo? Of(long? value)
         {
@@ -938,7 +938,7 @@ internal static partial class PipelineChecker
         {
             if (Find(fact.File) is not { } file)
             {
-                return new ShaderProgram { Problem = $"シェーダーのファイル {fact.File} が、ソリューションのフォルダの下に見つかりません。" };
+                return new ShaderProgram { Problem = F($"シェーダーのファイル {fact.File} が、ソリューションのフォルダの下に見つかりません。") };
             }
 
             var closure = Closure(file);
@@ -953,7 +953,7 @@ internal static partial class PipelineChecker
                 return new ShaderProgram
                 {
                     EntryFile = file,
-                    Problem = $"{Path.GetFileName(file.FilePath)} に入口の関数（{entryName}）が見つかりません。",
+                    Problem = F($"{Path.GetFileName(file.FilePath)} に入口の関数（{entryName}）が見つかりません。"),
                 };
             }
 
@@ -1004,7 +1004,7 @@ internal static partial class PipelineChecker
 
             if (entry.ReturnType != "void")
             {
-                Expand(entry.ReturnType, "（戻り値）", entry.ReturnSemantic, At(entry.FilePath, entry.Line), structs, outputs, 0);
+                Expand(entry.ReturnType, L("（戻り値）"), entry.ReturnSemantic, At(entry.FilePath, entry.Line), structs, outputs, 0);
             }
 
             return new ShaderProgram { EntryFile = file, Entry = entry, UsedBindings = used, Inputs = inputs, Outputs = outputs };

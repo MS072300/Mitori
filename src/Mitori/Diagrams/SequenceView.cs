@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -67,7 +68,7 @@ namespace Mitori.Diagrams
         /// <summary>矢印の文字（"1.2 ↻ Update()"）。</summary>
         public static string LabelOf(SequenceMessage message)
         {
-            var label = message.Number + " " + (message.InLoop ? "↻ " : "") + (message.Conditional ? "[条件] " : "") + message.Name + "()";
+            var label = message.Number + " " + (message.InLoop ? "↻ " : "") + (message.Conditional ? L("[条件] ") : "") + message.Name + "()";
             return label.Length > MaxLabel ? label.Substring(0, MaxLabel - 1) + "…" : label;
         }
 
@@ -208,7 +209,7 @@ namespace Mitori.Diagrams
                 var box = new Rect(centers[i] - headerWidths[i] / 2, HeaderTop, headerWidths[i], HeaderHeight);
                 dc.DrawRoundedRectangle(i == 0 ? barFill : null, solid, box, 3, 3);
                 var name = Text(lifeline.Name.Length > 0 ? lifeline.Name : lifeline.TypeName, foreground, 12, true);
-                var type = Text(lifeline.Name.Length > 0 ? ": " + lifeline.TypeName : lifeline.TypeName == "（関数）" ? "グローバル関数" : "static・クラス", foreground, 11, false);
+                var type = Text(lifeline.Name.Length > 0 ? ": " + lifeline.TypeName : lifeline.TypeName == L("（関数）") ? L("グローバル関数") : L("static・クラス"), foreground, 11, false);
                 dc.DrawText(name, new Point(centers[i] - name.Width / 2, box.Top + 4));
                 dc.PushOpacity(0.75);
                 dc.DrawText(type, new Point(centers[i] - type.Width / 2, box.Top + 4 + name.Height));
@@ -337,22 +338,22 @@ namespace Mitori.Diagrams
             };
             if (message.InLoop)
             {
-                lines.Add("↻ ループの中（何回も呼ぶ）");
+                lines.Add(L("↻ ループの中（何回も呼ぶ）"));
             }
 
             if (message.Conditional)
             {
-                lines.Add("[条件] if・switch などの中（毎回は呼ばないかもしれない）");
+                lines.Add(L("[条件] if・switch などの中（毎回は呼ばないかもしれない）"));
             }
 
             if (message.NotExpanded.Length > 0)
             {
-                lines.Add("▸ 中はたどっていない: " + message.NotExpanded);
+                lines.Add(F($"▸ 中はたどっていない: {message.NotExpanded}"));
             }
 
             if (message.Location is { } at)
             {
-                lines.Add($"{System.IO.Path.GetFileName(at.FilePath)}:{at.Line}　ダブルクリックでこの行へ");
+                lines.Add(F($"{System.IO.Path.GetFileName(at.FilePath)}:{at.Line}　ダブルクリックでこの行へ"));
             }
 
             return string.Join("\n", lines);

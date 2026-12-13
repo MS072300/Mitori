@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Mitori.Protocol;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -149,13 +150,11 @@ internal sealed partial class FileChecker
             {
                 Level = SmellLevel.Info,
                 Category = SmellCategories.Junk,
-                Title = $"使っていないらしい素材: {Path.GetFileName(items[0])}" + (items.Count > 1 ? $" など {items.Count} 個" : "") + $"（{FormatSize(size)}）",
-                Reason = "コードの文字列・.obj・.mtl・シェーダーの #include・.vcxproj のどこにも、名前（拡張子なしの名前・入っているフォルダの名前も）が出てこない。"
-                    + "要らなければ消すと、提出物・リポジトリが軽くなる。"
-                    + "名前を実行中に組み立てて読んでいる（\"enemy\" + std::to_string(i) + \".png\" など）なら使っているので、この件は出さないにする。",
+                Title = F($"使っていないらしい素材: {Path.GetFileName(items[0])}{((items.Count > 1 ? F($" など {items.Count} 個") : ""))}（{FormatSize(size)}）"),
+                Reason = F($"コードの文字列・.obj・.mtl・シェーダーの #include・.vcxproj のどこにも、名前（拡張子なしの名前・入っているフォルダの名前も）が出てこない。要らなければ消すと、提出物・リポジトリが軽くなる。名前を実行中に組み立てて読んでいる（\"enemy\" + std::to_string(i) + \".png\" など）なら使っているので、この件は出さないにする。"),
                 Path = group.Key,
                 Key = "junk|unused|" + folder.Relative(group.Key),
-                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = "ファイル", Text = $"{folder.Relative(f)}（{FormatSize(new FileInfo(f).Length)}）", Path = f }).ToList(),
+                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = L("ファイル"), Text = $"{folder.Relative(f)}（{FormatSize(new FileInfo(f).Length)}）", Path = f }).ToList(),
             });
         }
     }
@@ -401,7 +400,7 @@ internal sealed partial class FileChecker
                          && Math.Max(size.Width, size.Height) > LargeImage)
                 {
                     var megabytes = (double)size.Width * size.Height * 4 * 4 / 3 / 1024 / 1024;
-                    images.Add((file, $"{size.Width}×{size.Height}（GPU で約 {megabytes:F0} MB）"));
+                    images.Add((file, F($"{size.Width}×{size.Height}（GPU で約 {megabytes:F0} MB）")));
                 }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -415,12 +414,11 @@ internal sealed partial class FileChecker
             {
                 Level = SmellLevel.Info,
                 Category = SmellCategories.Junk,
-                Title = $"大きすぎる画像: {Path.GetFileName(images[0].Path)}" + (images.Count > 1 ? $" など {images.Count} 個" : "") + $"（{images[0].Note}）",
-                Reason = $"一辺が {LargeImage} を超える画像は、読み込みに時間がかかり、GPU のメモリを大きく使う（RGBA 8bit・ミップマップ込みで、8192×8192 なら約 340 MB）。"
-                    + "画面に出る大きさに対して大きすぎないか確かめる。縮めるか、BC7 などの圧縮した .dds にすると軽くなる。",
+                Title = F($"大きすぎる画像: {Path.GetFileName(images[0].Path)}{((images.Count > 1 ? F($" など {images.Count} 個") : ""))}（{images[0].Note}）"),
+                Reason = F($"一辺が {LargeImage} を超える画像は、読み込みに時間がかかり、GPU のメモリを大きく使う（RGBA 8bit・ミップマップ込みで、8192×8192 なら約 340 MB）。画面に出る大きさに対して大きすぎないか確かめる。縮めるか、BC7 などの圧縮した .dds にすると軽くなる。"),
                 Path = images[0].Path,
                 Key = "junk|large-image|" + folder.Directory,
-                Evidence = images.Take(MaxEvidence).Select(i => new SmellEvidence { Kind = "画像", Text = $"{folder.Relative(i.Path)}  {i.Note}", Path = i.Path }).ToList(),
+                Evidence = images.Take(MaxEvidence).Select(i => new SmellEvidence { Kind = L("画像"), Text = $"{folder.Relative(i.Path)}  {i.Note}", Path = i.Path }).ToList(),
             });
         }
 
@@ -430,9 +428,8 @@ internal sealed partial class FileChecker
             {
                 Level = SmellLevel.Info,
                 Category = SmellCategories.Junk,
-                Title = $"大きい WAV: {Path.GetFileName(waves[0].Path)}" + (waves.Count > 1 ? $" など {waves.Count} 個" : "") + $"（{waves[0].Note}）",
-                Reason = "WAV は圧縮していないので、44.1kHz・ステレオ・16bit で 1 分あたり約 10 MB になる。読み込みが遅く、メモリも提出物も重くなる。"
-                    + "効果音なら長さを詰める・モノラルにする、BGM なら 22kHz にするか、読み込みの関数が対応していれば .mp3・.ogg にする。",
+                Title = F($"大きい WAV: {Path.GetFileName(waves[0].Path)}{((waves.Count > 1 ? F($" など {waves.Count} 個") : ""))}（{waves[0].Note}）"),
+                Reason = F($"WAV は圧縮していないので、44.1kHz・ステレオ・16bit で 1 分あたり約 10 MB になる。読み込みが遅く、メモリも提出物も重くなる。効果音なら長さを詰める・モノラルにする、BGM なら 22kHz にするか、読み込みの関数が対応していれば .mp3・.ogg にする。"),
                 Path = waves[0].Path,
                 Key = "junk|large-wave|" + folder.Directory,
                 Evidence = waves.Take(MaxEvidence).Select(w => new SmellEvidence { Kind = "WAV", Text = $"{folder.Relative(w.Path)}  {w.Note}", Path = w.Path }).ToList(),
@@ -489,8 +486,8 @@ internal sealed partial class FileChecker
         }
 
         var seconds = (int)(data / byteRate);
-        var channelText = channels switch { 1 => "モノラル", 2 => "ステレオ", _ => $"{channels}ch" };
-        return $"{seconds / 60} 分 {seconds % 60} 秒・{rate}Hz・{channelText}・{bits}bit・{FormatSize(stream.Length)}";
+        var channelText = channels switch { 1 => L("モノラル"), 2 => L("ステレオ"), _ => $"{channels}ch" };
+        return F($"{seconds / 60} 分 {seconds % 60} 秒・{rate}Hz・{channelText}・{bits}bit・{FormatSize(stream.Length)}");
     }
 
     /// <summary>画像の幅と高さ（ファイルの頭だけ読む）。</summary>
@@ -591,7 +588,7 @@ internal sealed partial class FileChecker
             {
                 evidence.Add(new SmellEvidence
                 {
-                    Kind = "絶対パス",
+                    Kind = L("絶対パス"),
                     Text = StatementText(lines[i].Trim()),
                     Location = new SourceLocation { FilePath = folder.ProjectFile, Line = i + 1, Column = match.Index + 1 },
                 });
@@ -607,10 +604,8 @@ internal sealed partial class FileChecker
         {
             Level = SmellLevel.Problem,
             Category = SmellCategories.Submit,
-            Title = $".vcxproj に絶対パスがある（{evidence.Count} か所）: {Path.GetFileName(folder.ProjectFile)}",
-            Reason = "インクルードディレクトリ・ライブラリのフォルダなどを C:\\… で書くと、自分の PC でしかビルドできない。"
-                + "別の PC（提出先・チームの人）ではフォルダの場所が違うので、ヘッダやライブラリが見つからずビルドが通らない。"
-                + "プロジェクトのプロパティで $(ProjectDir)・$(SolutionDir) からの書き方に直す。",
+            Title = F($".vcxproj に絶対パスがある（{evidence.Count} か所）: {Path.GetFileName(folder.ProjectFile)}"),
+            Reason = F($"インクルードディレクトリ・ライブラリのフォルダなどを C:\\… で書くと、自分の PC でしかビルドできない。別の PC（提出先・チームの人）ではフォルダの場所が違うので、ヘッダやライブラリが見つからずビルドが通らない。プロジェクトのプロパティで $(ProjectDir)・$(SolutionDir) からの書き方に直す。"),
             Location = evidence[0].Location,
             Key = "submit|absolute|" + folder.ProjectFile,
             Evidence = evidence.Take(MaxEvidence).ToList(),
@@ -627,9 +622,8 @@ internal sealed partial class FileChecker
             {
                 Level = missing.Any(i => i.Kind is "ClCompile" or "FxCompile") ? SmellLevel.Problem : SmellLevel.Warning,
                 Category = SmellCategories.Submit,
-                Title = $".vcxproj に入っているのにファイルが無い: {Path.GetFileName(missing[0].Path)}" + (missing.Count > 1 ? $" など {missing.Count} 個" : ""),
-                Reason = "ファイルを消した・名前を変えた・移したのに、プロジェクトから外していない。.cpp・シェーダーならビルドが通らない。"
-                    + "ソリューションエクスプローラーで黄色の印が付いた項目を「プロジェクトから除外」するか、ファイルを戻す。",
+                Title = F($".vcxproj に入っているのにファイルが無い: {Path.GetFileName(missing[0].Path)}{((missing.Count > 1 ? F($" など {missing.Count} 個") : ""))}"),
+                Reason = F($"ファイルを消した・名前を変えた・移したのに、プロジェクトから外していない。.cpp・シェーダーならビルドが通らない。ソリューションエクスプローラーで黄色の印が付いた項目を「プロジェクトから除外」するか、ファイルを戻す。"),
                 Location = new SourceLocation { FilePath = folder.ProjectFile, Line = missing[0].Line, Column = 1 },
                 Key = "submit|missing-item|" + folder.ProjectFile,
                 Evidence = missing.Take(MaxEvidence).Select(i => new SmellEvidence
@@ -666,11 +660,9 @@ internal sealed partial class FileChecker
             {
                 Level = building ? SmellLevel.Problem : SmellLevel.Warning,
                 Category = SmellCategories.Submit,
-                Title = (ignoredGroup ? ".vcxproj のファイルが .gitignore で除外されている: " : ".vcxproj のファイルを git add していない: ")
-                    + Path.GetFileName(list[0].Path) + (list.Count > 1 ? $" など {list.Count} 個" : ""),
-                Reason = "プロジェクトに入っているのに git に入っていないので、clone した PC にはこのファイルが無い。"
-                    + (building ? ".cpp・.h・シェーダーなら、ビルドが通らない。" : "")
-                    + (ignoredGroup ? ".gitignore の規則が広すぎないか確かめ、!（除外の取り消し）を足して git add する。" : "git add してコミットする。"),
+                Title = (ignoredGroup ? L(".vcxproj のファイルが .gitignore で除外されている: ") : L(".vcxproj のファイルを git add していない: "))
+                    + Path.GetFileName(list[0].Path) + (list.Count > 1 ? F($" など {list.Count} 個") : ""),
+                Reason = F($"プロジェクトに入っているのに git に入っていないので、clone した PC にはこのファイルが無い。{((building ? L(".cpp・.h・シェーダーなら、ビルドが通らない。") : ""))}{((ignoredGroup ? L(".gitignore の規則が広すぎないか確かめ、!（除外の取り消し）を足して git add する。") : L("git add してコミットする。")))}"),
                 Location = new SourceLocation { FilePath = folder.ProjectFile, Line = list[0].Line, Column = 1 },
                 Key = (ignoredGroup ? "submit|item-ignored|" : "submit|item-untracked|") + folder.ProjectFile,
                 Evidence = list.Take(MaxEvidence).Select(i => new SmellEvidence { Kind = i.Kind, Text = folder.Relative(i.Path), Path = i.Path }).ToList(),
@@ -691,14 +683,14 @@ internal sealed partial class FileChecker
         {
             Level = SmellLevel.Problem,
             Category = SmellCategories.Submit,
-            Title = $"読むファイルを git add していない: {Path.GetFileName(paths[0])}" + (paths.Count > 1 ? $" など {paths.Count} 個" : ""),
-            Reason = "コードや .mtl が読むファイルが git に入っていない（git add し忘れ）。clone した PC にはこのファイルが無いので、読み込みに失敗する。git add してコミットする。",
+            Title = F($"読むファイルを git add していない: {Path.GetFileName(paths[0])}{((paths.Count > 1 ? F($" など {paths.Count} 個") : ""))}"),
+            Reason = L("コードや .mtl が読むファイルが git に入っていない（git add し忘れ）。clone した PC にはこのファイルが無いので、読み込みに失敗する。git add してコミットする。"),
             Location = referenced[paths[0]].FirstOrDefault()?.Location,
             Path = paths[0],
             Key = "submit|ref-untracked|" + folder.Directory,
             Evidence = paths.Take(MaxEvidence).Select(p => new SmellEvidence
             {
-                Kind = "add していない",
+                Kind = L("add していない"),
                 Text = folder.Relative(p) + (referenced[p].FirstOrDefault() is { Location: { } at } ? $"  ← {Path.GetFileName(at.FilePath)}:{at.Line}" : ""),
                 Location = referenced[p].FirstOrDefault()?.Location,
                 Path = p,
@@ -758,13 +750,11 @@ internal sealed partial class FileChecker
         {
             Level = SmellLevel.Problem,
             Category = SmellCategories.Submit,
-            Title = $"作業フォルダを .vcxproj.user にだけ設定していて、そこからでないと読めないファイルがある（{onlyThere.Count} 個）",
-            Reason = $"作業フォルダ（デバッグ > 作業ディレクトリ）が {folder.Relative(folder.WorkingDirectory)} になっているが、この設定は .vcxproj.user にあり、ふつう git に入らない。"
-                + "clone した PC では作業フォルダがプロジェクトのフォルダに戻るので、ここに挙げた読み込みが失敗する。"
-                + "素材をプロジェクトのフォルダからの相対パスにそろえるか、作業ディレクトリの設定を .vcxproj 側（すべての構成）に書く。",
+            Title = F($"作業フォルダを .vcxproj.user にだけ設定していて、そこからでないと読めないファイルがある（{onlyThere.Count} 個）"),
+            Reason = F($"作業フォルダ（デバッグ > 作業ディレクトリ）が {folder.Relative(folder.WorkingDirectory)} になっているが、この設定は .vcxproj.user にあり、ふつう git に入らない。clone した PC では作業フォルダがプロジェクトのフォルダに戻るので、ここに挙げた読み込みが失敗する。素材をプロジェクトのフォルダからの相対パスにそろえるか、作業ディレクトリの設定を .vcxproj 側（すべての構成）に書く。"),
             Location = onlyThere[0].Location,
             Key = "submit|working-directory|" + folder.ProjectFile,
-            Evidence = onlyThere.Take(MaxEvidence).Select(l => new SmellEvidence { Kind = "読む", Text = LiteralText(l), Location = l.Location }).ToList(),
+            Evidence = onlyThere.Take(MaxEvidence).Select(l => new SmellEvidence { Kind = L("読む"), Text = LiteralText(l), Location = l.Location }).ToList(),
         });
     }
 
@@ -793,11 +783,11 @@ internal sealed partial class FileChecker
         {
             Level = missing.Any(p => !p.EndsWith(".filters", StringComparison.OrdinalIgnoreCase)) ? SmellLevel.Problem : SmellLevel.Info,
             Category = SmellCategories.Submit,
-            Title = $"ソリューション・プロジェクトのファイルを git add していない: {string.Join("・", missing.Select(Path.GetFileName))}",
-            Reason = "clone した PC で .sln・.vcxproj が無いと、Visual Studio で開けない（.filters が無いと、ソリューションエクスプローラーのフォルダ分けが消える）。git add してコミットする。",
+            Title = F($"ソリューション・プロジェクトのファイルを git add していない: {string.Join(L("・"), missing.Select(Path.GetFileName))}"),
+            Reason = L("clone した PC で .sln・.vcxproj が無いと、Visual Studio で開けない（.filters が無いと、ソリューションエクスプローラーのフォルダ分けが消える）。git add してコミットする。"),
             Path = missing[0],
             Key = "submit|solution|" + string.Join("|", missing),
-            Evidence = missing.Select(p => new SmellEvidence { Kind = "add していない", Text = Path.GetFileName(p), Path = p }).ToList(),
+            Evidence = missing.Select(p => new SmellEvidence { Kind = L("add していない"), Text = Path.GetFileName(p), Path = p }).ToList(),
         });
     }
 
@@ -814,13 +804,13 @@ internal sealed partial class FileChecker
             {
                 Level = SmellLevel.Info,
                 Category = SmellCategories.Submit,
-                Title = $"コミットしていない変更: {changes.Count} ファイル" + (added > 0 ? $"（うち git に入っていない新しいファイル {added}）" : ""),
-                Reason = "git で提出する（push・clone）なら、コミットしていない変更は相手に届かない。提出前にコミットして push する。",
+                Title = F($"コミットしていない変更: {changes.Count} ファイル{((added > 0 ? F($"（うち git に入っていない新しいファイル {added}）") : ""))}"),
+                Reason = L("git で提出する（push・clone）なら、コミットしていない変更は相手に届かない。提出前にコミットして push する。"),
                 Path = scope,
                 Key = "submit|uncommitted|" + git.Root,
                 Evidence = changes.Take(MaxEvidence).Select(c => new SmellEvidence
                 {
-                    Kind = c.Status switch { "??" => "新しい", "M" or "MM" or "AM" => "変更", "D" => "削除", "A" => "add 済み", _ => c.Status },
+                    Kind = c.Status switch { "??" => L("新しい"), "M" or "MM" or "AM" => L("変更"), "D" => L("削除"), "A" => L("add 済み"), _ => c.Status },
                     Text = Path.GetRelativePath(git.Root, c.Path),
                     Path = c.Path,
                 }).ToList(),
@@ -833,8 +823,8 @@ internal sealed partial class FileChecker
             {
                 Level = SmellLevel.Info,
                 Category = SmellCategories.Submit,
-                Title = unpushed < 0 ? "今のブランチを push したことがない（上流のブランチが無い）" : $"push していないコミット: {unpushed} 個",
-                Reason = "リモート（GitHub など）で提出・共有するなら、push するまで相手には見えない。",
+                Title = unpushed < 0 ? L("今のブランチを push したことがない（上流のブランチが無い）") : F($"push していないコミット: {unpushed} 個"),
+                Reason = L("リモート（GitHub など）で提出・共有するなら、push するまで相手には見えない。"),
                 Path = git.Root,
                 Key = "submit|unpushed|" + git.Root,
             });

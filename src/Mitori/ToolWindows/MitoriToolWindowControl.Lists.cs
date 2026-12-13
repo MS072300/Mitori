@@ -10,6 +10,7 @@ using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Smells;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -25,18 +26,18 @@ namespace Mitori.ToolWindows
         /// <summary>種類ごとの列の見出し（まとまり・名前・詳しく・そのほか）。</summary>
         private static readonly Dictionary<string, string[]> ListHeaders = new Dictionary<string, string[]>
         {
-            [ProjectListKinds.Input] = new[] { "シーン・クラス", "キー・ボタン", "押し方", "呼んでいる関数" },
-            [ProjectListKinds.Collision] = new[] { "", "組み合わせ", "判定の関数", "判定している関数" },
-            [ProjectListKinds.ImGui] = new[] { "ウィンドウ", "ラベル", "部品", "変える変数" },
-            [ProjectListKinds.Tuning] = new[] { "クラス", "名前", "値", "種類" },
-            [ProjectListKinds.Scene] = new[] { "元のシーン", "切り替え先", "どうやって", "条件" },
+            [ProjectListKinds.Input] = new[] { L("シーン・クラス"), L("キー・ボタン"), L("押し方"), L("呼んでいる関数") },
+            [ProjectListKinds.Collision] = new[] { "", L("組み合わせ"), L("判定の関数"), L("判定している関数") },
+            [ProjectListKinds.ImGui] = new[] { L("ウィンドウ"), L("ラベル"), L("部品"), L("変える変数") },
+            [ProjectListKinds.Tuning] = new[] { L("クラス"), L("名前"), L("値"), L("種類") },
+            [ProjectListKinds.Scene] = new[] { L("元のシーン"), L("切り替え先"), L("どうやって"), L("条件") },
         };
 
         private void ListBuildButton_Click(object sender, RoutedEventArgs e)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             ListBuildButton.IsEnabled = false;
-            ListStatusText.Text = "集めています…";
+            ListStatusText.Text = L("集めています…");
             var version = ++listVersion;
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -58,8 +59,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    ListStatusText.Text = "集められませんでした: " + ex.Message;
-                    package.Output.WriteLine("[一覧] " + ex);
+                    ListStatusText.Text = F($"集められませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[一覧] {ex}"));
                 }
                 finally
                 {
@@ -104,7 +105,7 @@ namespace Mitori.ToolWindows
             if (lastLists is null)
             {
                 ProjectList.ItemsSource = null;
-                ListDetailText.Text = "「一覧を作る」を押すと、ここに並びます。行を選ぶとコードの行とメモ、ダブルクリックでその行へ移動します。";
+                ListDetailText.Text = L("「一覧を作る」を押すと、ここに並びます。行を選ぶとコードの行とメモ、ダブルクリックでその行へ移動します。");
                 return;
             }
 
@@ -120,11 +121,11 @@ namespace Mitori.ToolWindows
             ProjectList.ItemsSource = rows;
 
             var warnings = lastLists.Rows.Count(r => r.IsWarning);
-            ListTab.Header = warnings > 0 ? $"一覧 !{warnings}" : "一覧";
+            ListTab.Header = warnings > 0 ? F($"一覧 !{warnings}") : L("一覧");
             ListDetailText.Text = rows.Count == 0
                 ? kind == ProjectListKinds.Scene
-                    ? "シーンの切り替えが見つかりませんでした。enum（Scene::kTitle など）の値を変えて切り替えているなら、「状態遷移」タブでその enum を選ぶと図になります。"
-                    : "見つかりませんでした。"
+                    ? L("シーンの切り替えが見つかりませんでした。enum（Scene::kTitle など）の値を変えて切り替えているなら、「状態遷移」タブでその enum を選ぶと図になります。")
+                    : L("見つかりませんでした。")
                 : "";
         }
 
@@ -159,9 +160,9 @@ namespace Mitori.ToolWindows
             {
                 Succeeded = true,
                 Graph = graph,
-                Message = "シーンの切り替え",
+                Message = L("シーンの切り替え"),
             });
-            SummaryText.Text = $"シーン {graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "state")} 個 / 切り替え {graph.Edges.Count} 本（「一覧」タブから。new XScene・ChangeScene の場所と、囲む if の条件）";
+            SummaryText.Text = F($"シーン {graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "state")} 個 / 切り替え {graph.Edges.Count} 本（「一覧」タブから。new XScene・ChangeScene の場所と、囲む if の条件）");
         }
 
         private sealed class ProjectListViewRow
@@ -172,9 +173,9 @@ namespace Mitori.ToolWindows
             }
 
             public ProjectListRow Row { get; }
-            public string Mark => Row.IsWarning ? "!" : Row.Note.Length > 0 ? "・" : "";
+            public string Mark => Row.IsWarning ? "!" : Row.Note.Length > 0 ? L("・") : "";
             public string StateName => Row.IsWarning ? "Note" : "";
-            public string Tip => Row.Note.Length > 0 ? Row.Note : "ダブルクリックでその行へ";
+            public string Tip => Row.Note.Length > 0 ? Row.Note : L("ダブルクリックでその行へ");
             public string Group => Row.Group;
             public string Name => Row.Name;
             public string Detail => Row.Detail;

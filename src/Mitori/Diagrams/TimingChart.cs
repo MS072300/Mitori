@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -289,8 +290,8 @@ namespace Mitori.Diagrams
         private static string Describe(TimingLane lane, int index)
         {
             var point = lane.Points[index];
-            var until = index + 1 < lane.Points.Count ? $"#{lane.Points[index + 1].Number} の前まで" : "最後まで";
-            return $"{lane.Name} = {point.Text}\n#{point.Number} から {until}\nクリックで履歴の行を選ぶ";
+            var until = index + 1 < lane.Points.Count ? F($"#{lane.Points[index + 1].Number} の前まで") : L("最後まで");
+            return F($"{lane.Name} = {point.Text}\n#{point.Number} から {until}\nクリックで履歴の行を選ぶ");
         }
 
         private static string Shorten(string text, int max) => text.Length <= max ? text : text.Substring(0, max - 1) + "…";

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Mitori.Protocol;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ValueHistory
 {
@@ -69,7 +70,7 @@ namespace Mitori.ValueHistory
                 previous.After = value;
             }
 
-            var row = new HistoryRow(++counter, "変更箇所", expression, value, HistoryRow.Pending, location, function);
+            var row = new HistoryRow(++counter, L("変更箇所"), expression, value, HistoryRow.Pending, location, function);
             lastRecordByKey[key] = row;
             Add(row);
         }
@@ -99,7 +100,7 @@ namespace Mitori.ValueHistory
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             NoteAdded?.Invoke(location is null ? message : $"{location}: {message}");
-            Add(new HistoryRow(++counter, "お知らせ", message, "", "", location, null) { IsNote = true });
+            Add(new HistoryRow(++counter, L("お知らせ"), message, "", "", location, null) { IsNote = true });
         }
 
         public void Clear()
@@ -116,7 +117,7 @@ namespace Mitori.ValueHistory
             Rows.Add(row);
             if (IsFull)
             {
-                Rows.Add(new HistoryRow(++counter, "お知らせ", $"記録が {MaxRows} 行に達したので、これ以上は記録しません。「クリア」で再開できます。", "", "", null, null) { IsNote = true });
+                Rows.Add(new HistoryRow(++counter, L("お知らせ"), F($"記録が {MaxRows} 行に達したので、これ以上は記録しません。「クリア」で再開できます。"), "", "", null, null) { IsNote = true });
             }
         }
     }

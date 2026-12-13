@@ -4,6 +4,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Smells;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Calls;
 
@@ -24,12 +25,12 @@ internal static class ChangeGraphBuilder
         var start = File.Exists(request.SolutionFile) ? Path.GetDirectoryName(Path.GetFullPath(request.SolutionFile))! : request.SolutionFile;
         if (string.IsNullOrEmpty(start) || GitRepository.Find(start) is not { } git)
         {
-            return new ChangeGraphResult { Message = "git のリポジトリが見つかりません（.sln のフォルダか、その上に .git が要ります）。" };
+            return new ChangeGraphResult { Message = L("git のリポジトリが見つかりません（.sln のフォルダか、その上に .git が要ります）。") };
         }
 
         if (project.GetStatus().TotalFiles == 0)
         {
-            return new ChangeGraphResult { Message = "索引がまだありません。索引ができてから押してください。" };
+            return new ChangeGraphResult { Message = L("索引がまだありません。索引ができてから押してください。") };
         }
 
         var baseName = Regex.IsMatch(request.Base, @"^[\w~^./\-]+$") ? request.Base : "HEAD";
@@ -39,7 +40,7 @@ internal static class ChangeGraphBuilder
         var diff = git.Git($"-c core.quotepath=false diff {baseName} --unified=0 --no-color --no-ext-diff --no-renames");
         if (diff is null)
         {
-            return new ChangeGraphResult { Message = $"git diff {baseName} が失敗しました（コミットが 1 つも無い・{baseName} が無い など）。" };
+            return new ChangeGraphResult { Message = F($"git diff {baseName} が失敗しました（コミットが 1 つも無い・{baseName} が無い など）。") };
         }
 
         FileChange? current = null;
@@ -106,7 +107,7 @@ internal static class ChangeGraphBuilder
             return new ChangeGraphResult
             {
                 Succeeded = true,
-                Message = baseName == "HEAD" ? "コミットしていない C++ の変更はありません。" : $"{baseName} からの C++ の変更はありません。",
+                Message = baseName == "HEAD" ? L("コミットしていない C++ の変更はありません。") : F($"{baseName} からの C++ の変更はありません。"),
             };
         }
 
@@ -143,7 +144,7 @@ internal static class ChangeGraphBuilder
             if (notInFunction.Count > 0)
             {
                 var shown = string.Join(", ", notInFunction.Take(8)) + (notInFunction.Count > 8 ? " …" : "");
-                outside.Add($"{Path.GetRelativePath(git.Root, change.Path)}  {notInFunction.Count} 行（{shown} 行目）" + (change.IsNew ? "  新しいファイル" : ""));
+                outside.Add(F($"{Path.GetRelativePath(git.Root, change.Path)}  {notInFunction.Count} 行（{shown} 行目）{((change.IsNew ? L("  新しいファイル") : ""))}"));
             }
         }
 
@@ -208,7 +209,7 @@ internal static class ChangeGraphBuilder
         Expand(usr => callersOf[usr].Select(c => c.Caller), "caller");
         Expand(usr => calleesOf[usr].Select(c => c.Callee), "callee");
 
-        var graph = new Graph { Title = baseName == "HEAD" ? "変更の図（コミットしていない変更）" : $"変更の図（{baseName} から）", Kind = GraphKind.CallGraph };
+        var graph = new Graph { Title = baseName == "HEAD" ? L("変更の図（コミットしていない変更）") : F($"変更の図（{baseName} から）"), Kind = GraphKind.CallGraph };
         var duplicated = included.Keys.Select(u => spanByUsr.TryGetValue(u, out var s) ? s.Name : u).GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
         foreach (var (usr, role) in included)
         {
@@ -231,11 +232,11 @@ internal static class ChangeGraphBuilder
             if (changed.TryGetValue(usr, out var change))
             {
                 node.Attributes["change"] = change.IsAdded ? "added" : "changed";
-                node.Attributes["detail"] = $"{place}　{(change.IsAdded ? "新しい関数" : $"{change.Lines} 行変更")}";
+                node.Attributes["detail"] = $"{place}　{(change.IsAdded ? L("新しい関数") : F($"{change.Lines} 行変更"))}";
             }
             else
             {
-                node.Attributes["detail"] = $"{place}　{(role == "caller" ? "変えた関数を呼んでいる" : "変えた関数が呼んでいる")}";
+                node.Attributes["detail"] = $"{place}　{(role == "caller" ? L("変えた関数を呼んでいる") : L("変えた関数が呼んでいる"))}";
             }
 
             graph.Nodes.Add(node);
@@ -260,14 +261,11 @@ internal static class ChangeGraphBuilder
             Graph = graph.Nodes.Count == 0 ? null : graph,
             ChangedFunctions = changed.Values
                 .OrderBy(c => c.Span.FilePath, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Span.StartLine)
-                .Select(c => $"{c.Span.Name}（{Path.GetFileName(c.Span.FilePath)}:{c.Span.StartLine}）  {(c.IsAdded ? "新しい関数" : $"{c.Lines} 行変更")}")
+                .Select(c => $"{c.Span.Name}（{Path.GetFileName(c.Span.FilePath)}:{c.Span.StartLine}）  {(c.IsAdded ? L("新しい関数") : F($"{c.Lines} 行変更"))}")
                 .ToList(),
             OutsideFunctions = outside,
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
-            Message = $"変えた関数 {changed.Count - added} 個・新しい関数 {added} 個（{changes.Count} ファイル）"
-                + (outside.Count > 0 ? $"・関数の外の変更 {outside.Count} ファイル（宣言・メンバ変数・#include など）" : "")
-                + (hidden > 0 ? $"・図に入りきらない関数 {hidden} 個は省略" : "")
-                + (changed.Count == 0 && changes.Count > 0 ? "（変えた行が索引の関数の中にありません。索引ができているか確かめてください）" : ""),
+            Message = F($"変えた関数 {changed.Count - added} 個・新しい関数 {added} 個（{changes.Count} ファイル）{((outside.Count > 0 ? F($"・関数の外の変更 {outside.Count} ファイル（宣言・メンバ変数・#include など）") : ""))}{((hidden > 0 ? F($"・図に入りきらない関数 {hidden} 個は省略") : ""))}{((changed.Count == 0 && changes.Count > 0 ? L("（変えた行が索引の関数の中にありません。索引ができているか確かめてください）") : ""))}"),
         };
     }
 

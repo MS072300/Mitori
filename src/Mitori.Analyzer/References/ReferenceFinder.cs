@@ -5,6 +5,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.References;
 
@@ -34,7 +35,7 @@ internal static class ReferenceFinder
             var target = ResolveTarget(translationUnit, acquired.FilePath, request.Line, request.Column, text);
             if (target is not { } symbol)
             {
-                result.Message = "カーソル位置に変数・関数・型が見つかりません。名前の上にカーソルを置いてください。";
+                result.Message = L("カーソル位置に変数・関数・型が見つかりません。名前の上にカーソルを置いてください。");
                 return result;
             }
 

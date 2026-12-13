@@ -6,6 +6,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Performance;
 using Mitori.Protocol;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -64,7 +65,7 @@ internal static partial class PitfallChecker
         var findings = new List<SmellFinding>();
         if (input.Calls.Count + input.Assigns.Count + input.Literals.Count == 0)
         {
-            return new Result(findings, "描画・メモリ・通信: 索引に材料がまだ無い");
+            return new Result(findings, L("描画・メモリ・通信: 索引に材料がまだ無い"));
         }
 
         var checks = new Action<Input, List<SmellFinding>>[]
@@ -82,11 +83,11 @@ internal static partial class PitfallChecker
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                Console.Error.WriteLine($"描画・メモリ・通信の判定の一部を飛ばしました（{check.Method.Name}）: {e.Message}");
+                Console.Error.WriteLine(F($"描画・メモリ・通信の判定の一部を飛ばしました（{check.Method.Name}）: {e.Message}"));
             }
         }
 
-        return new Result(findings, $"描画・メモリ・通信: 呼び出し {input.Calls.Count}・代入 {input.Assigns.Count}・文字列 {input.Literals.Count}");
+        return new Result(findings, F($"描画・メモリ・通信: 呼び出し {input.Calls.Count}・代入 {input.Assigns.Count}・文字列 {input.Literals.Count}"));
     }
 
     // ---- 指摘を作る ----

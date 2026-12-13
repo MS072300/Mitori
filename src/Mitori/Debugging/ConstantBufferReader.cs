@@ -6,6 +6,7 @@ using EnvDTE;
 using EnvDTE80;
 using Mitori.Protocol.Gpu;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -168,7 +169,7 @@ namespace Mitori.Debugging
                     var count = (int)Math.Min(16, Math.Max(1, Math.Min(rowsCount * columns, row.Size / 4)));
                     if (cppSize is { } size && row.Offset + count * 4 > size)
                     {
-                        value.Gpu = $"（C++ の構造体の外: sizeof {size} バイトを超える。GPU は送った後ろのゴミか 0 を読む）";
+                        value.Gpu = F($"（C++ の構造体の外: sizeof {size} バイトを超える。GPU は送った後ろのゴミか 0 を読む）");
                     }
                     else
                     {
@@ -193,7 +194,7 @@ namespace Mitori.Debugging
                 var expression = dte.Debugger.GetExpression(text, UseAutoExpandRules: true, Timeout: 1000);
                 if (!expression.IsValidValue)
                 {
-                    return "（読めない）";
+                    return L("（読めない）");
                 }
 
                 var value = expression.Value ?? "";
@@ -214,7 +215,7 @@ namespace Mitori.Debugging
             }
             catch (System.Runtime.InteropServices.COMException)
             {
-                return "（読めない）";
+                return L("（読めない）");
             }
         }
 

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="Mitori.ToolWindows.MitoriToolWindowControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Mitori.Infrastructure"
              xmlns:vsshell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
              Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}"
              Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}">
@@ -332,35 +333,35 @@
     <DockPanel Margin="6">
         <!-- 上のボタン。狭いウィンドウでも切れないよう折り返す。アイコンと余白は MitoriToolWindowControl.Navigation.cs で付ける。 -->
         <WrapPanel x:Name="Toolbar" DockPanel.Dock="Top">
-            <Button x:Name="TrackButton" Content="カーソル位置を追跡" Padding="8,2" Click="TrackButton_Click"
-                    ToolTip="エディタのカーソル位置にある変数・関数・型が使われている場所を一覧にする（右クリックメニューからも実行できる）" />
-            <Button x:Name="ClassDiagramButton" Content="クラス図" Padding="8,2" Margin="6,0,0,0" Click="ClassDiagramButton_Click"
-                    ToolTip="カーソル位置のクラスを中心にしたクラス図を出す（右クリックメニューからも実行できる）" />
-            <Button x:Name="CallGraphButton" Content="呼び出しグラフ" Padding="8,2" Margin="6,0,0,0" Click="CallGraphButton_Click"
-                    ToolTip="カーソル位置の関数を、誰が呼んでいるか（上）・何を呼んでいるか（下）の図にする（右クリックメニューからも実行できる）" />
-            <Button x:Name="SequenceButton" Content="シーケンス図" Padding="8,2" Margin="6,0,0,0" Click="SequenceButton_Click"
-                    ToolTip="カーソル位置の関数の中で、どのオブジェクトがどの順に何を呼ぶかを、シーケンス図（縦 = 呼ぶ順、横 = オブジェクト）にする" />
-            <Button x:Name="FlowchartButton" Content="フローチャート" Padding="8,2" Margin="6,0,0,0" Click="FlowchartButton_Click"
-                    ToolTip="カーソル位置の関数の処理の流れを図にし、ファイルの関数の複雑さを一覧にする（右クリックメニューからも実行できる）" />
-            <Button x:Name="StateMachineButton" Content="状態遷移図" Padding="8,2" Margin="6,0,0,0" Click="StateMachineButton_Click"
-                    ToolTip="今のファイルで、状態を表す enum（switch (state_) の case と state_ = State::X; の代入）から状態遷移図を描く。カーソルが enum・状態の変数・switch の上ならその enum" />
+            <Button x:Name="TrackButton" Content="{l:T 'カーソル位置を追跡'}" Padding="8,2" Click="TrackButton_Click"
+                    ToolTip="{l:T 'エディタのカーソル位置にある変数・関数・型が使われている場所を一覧にする（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="ClassDiagramButton" Content="{l:T 'クラス図'}" Padding="8,2" Margin="6,0,0,0" Click="ClassDiagramButton_Click"
+                    ToolTip="{l:T 'カーソル位置のクラスを中心にしたクラス図を出す（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="CallGraphButton" Content="{l:T '呼び出しグラフ'}" Padding="8,2" Margin="6,0,0,0" Click="CallGraphButton_Click"
+                    ToolTip="{l:T 'カーソル位置の関数を、誰が呼んでいるか（上）・何を呼んでいるか（下）の図にする（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="SequenceButton" Content="{l:T 'シーケンス図'}" Padding="8,2" Margin="6,0,0,0" Click="SequenceButton_Click"
+                    ToolTip="{l:T 'カーソル位置の関数の中で、どのオブジェクトがどの順に何を呼ぶかを、シーケンス図（縦 = 呼ぶ順、横 = オブジェクト）にする'}" />
+            <Button x:Name="FlowchartButton" Content="{l:T 'フローチャート'}" Padding="8,2" Margin="6,0,0,0" Click="FlowchartButton_Click"
+                    ToolTip="{l:T 'カーソル位置の関数の処理の流れを図にし、ファイルの関数の複雑さを一覧にする（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="StateMachineButton" Content="{l:T '状態遷移図'}" Padding="8,2" Margin="6,0,0,0" Click="StateMachineButton_Click"
+                    ToolTip="{l:T '今のファイルで、状態を表す enum（switch (state_) の case と state_ = State::X; の代入）から状態遷移図を描く。カーソルが enum・状態の変数・switch の上ならその enum'}" />
             <Button x:Name="IncludeGraphButton" Content="#include" Padding="8,2" Margin="6,0,0,0" Click="IncludeGraphButton_Click"
-                    ToolTip="今のファイルが #include しているファイルと、今のファイルを #include しているファイルを図にする（右クリックメニューからも実行できる）" />
-            <Button x:Name="InspectButton" Content="仮想関数・配置" Padding="8,2" Margin="6,0,0,0" Click="InspectButton_Click"
-                    ToolTip="カーソル位置のクラスの、仮想関数（どれを上書きしているか）とメモリ配置を出す（右クリックメニューからも実行できる）" />
-            <Button x:Name="AnalyzeButton" Content="ファイルを解析" Padding="8,2" Margin="6,0,0,0" Click="AnalyzeButton_Click"
-                    ToolTip="開いているファイルの宣言を一覧にする" />
-            <Button x:Name="InfoButton" Content="解析サーバー情報" Padding="8,2" Margin="6,0,0,0" Click="InfoButton_Click" />
-            <Button x:Name="HelpButton" Content="？ 使い方" Padding="8,2" Margin="12,0,0,0" Click="HelpButton_Click"
-                    ToolTip="「使い方」タブを開く（何ができるか・どこを押すか・困ったとき）" />
+                    ToolTip="{l:T '今のファイルが #include しているファイルと、今のファイルを #include しているファイルを図にする（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="InspectButton" Content="{l:T '仮想関数・配置'}" Padding="8,2" Margin="6,0,0,0" Click="InspectButton_Click"
+                    ToolTip="{l:T 'カーソル位置のクラスの、仮想関数（どれを上書きしているか）とメモリ配置を出す（右クリックメニューからも実行できる）'}" />
+            <Button x:Name="AnalyzeButton" Content="{l:T 'ファイルを解析'}" Padding="8,2" Margin="6,0,0,0" Click="AnalyzeButton_Click"
+                    ToolTip="{l:T '開いているファイルの宣言を一覧にする'}" />
+            <Button x:Name="InfoButton" Content="{l:T '解析サーバー情報'}" Padding="8,2" Margin="6,0,0,0" Click="InfoButton_Click" />
+            <Button x:Name="HelpButton" Content="{l:T '？ 使い方'}" Padding="8,2" Margin="12,0,0,0" Click="HelpButton_Click"
+                    ToolTip="{l:T '「使い方」タブを開く（何ができるか・どこを押すか・困ったとき）'}" />
         </WrapPanel>
 
         <!-- プロジェクト全体の索引の状態。 -->
         <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-            <Button x:Name="RebuildIndexButton" DockPanel.Dock="Right" Content="索引を集め直す" Padding="8,1" Click="RebuildIndexButton_Click"
-                    ToolTip="ソリューションの .cpp の一覧と設定を集め直す（構成を Debug / Release で切り替えたときなど）。変わっていないファイルは解析し直さない" />
+            <Button x:Name="RebuildIndexButton" DockPanel.Dock="Right" Content="{l:T '索引を集め直す'}" Padding="8,1" Click="RebuildIndexButton_Click"
+                    ToolTip="{l:T 'ソリューションの .cpp の一覧と設定を集め直す（構成を Debug / Release で切り替えたときなど）。変わっていないファイルは解析し直さない'}" />
             <TextBlock x:Name="IndexStatusText" VerticalAlignment="Center" Opacity="0.8" TextWrapping="Wrap"
-                       ToolTip="ほかの .cpp での使われ方や派生クラスを見つけるための索引。裏で 1 ファイルずつ作り、ディスクに保存して次回は変わったファイルだけ作り直す" />
+                       ToolTip="{l:T 'ほかの .cpp での使われ方や派生クラスを見つけるための索引。裏で 1 ファイルずつ作り、ディスクに保存して次回は変わったファイルだけ作り直す'}" />
         </DockPanel>
 
         <TextBlock x:Name="TargetText" DockPanel.Dock="Top" Margin="0,6,0,0" TextWrapping="Wrap" FontWeight="Bold" />
@@ -386,116 +387,116 @@
                 </ControlTemplate>
             </TabControl.Template>
             <!-- 使い方。中身は MitoriToolWindowControl.Help.cs で組み立てる（タブへのリンクを付けるため）。 -->
-            <TabItem x:Name="HelpTab" Header="使い方">
+            <TabItem x:Name="HelpTab" Header="{l:T '使い方'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="HelpPanel" Margin="10,6,10,16" MaxWidth="900" HorizontalAlignment="Left" />
                 </ScrollViewer>
             </TabItem>
-            <TabItem x:Name="TrackingTab" Header="追跡">
+            <TabItem x:Name="TrackingTab" Header="{l:T '追跡'}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,4">
-                        <TextBlock Text="表示:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '表示:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="FilterBox" Width="260" Margin="6,0,0,0" SelectedIndex="0"
                                   SelectionChanged="FilterBox_SelectionChanged">
-                            <ComboBoxItem Content="すべて" Tag="All" />
-                            <ComboBoxItem Content="変更（書き込み・読み書き・アドレス取得）" Tag="Modification" />
-                            <ComboBoxItem Content="読み取り" Tag="Read" />
-                            <ComboBoxItem Content="呼び出し" Tag="Call" />
-                            <ComboBoxItem Content="定義・宣言" Tag="Declaration" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="All" />
+                            <ComboBoxItem Content="{l:T '変更（書き込み・読み書き・アドレス取得）'}" Tag="Modification" />
+                            <ComboBoxItem Content="{l:T '読み取り'}" Tag="Read" />
+                            <ComboBoxItem Content="{l:T '呼び出し'}" Tag="Call" />
+                            <ComboBoxItem Content="{l:T '定義・宣言'}" Tag="Declaration" />
                         </ComboBox>
-                        <Button x:Name="RecordSitesButton" ToolTipService.ShowOnDisabled="True" Content="変更箇所で値を記録" Padding="8,2" Margin="12,0,0,0"
+                        <Button x:Name="RecordSitesButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '変更箇所で値を記録'}" Padding="8,2" Margin="12,0,0,0"
                                 IsEnabled="False" Click="RecordSitesButton_Click"
-                                ToolTip="変更している行に、止まらないブレークポイント（トレースポイント）を置き、通るたびに値を「履歴」タブに記録する。1 秒に 10 回より多く通る行は自動で記録を止める&#x0a;押せるのは: 「追跡」で値を持つ変数（メンバ変数・グローバル変数など）を追跡して、書き換えている所が見つかったとき" />
+                                ToolTip="{l:T '変更している行に、止まらないブレークポイント（トレースポイント）を置き、通るたびに値を「履歴」タブに記録する。1 秒に 10 回より多く通る行は自動で記録を止める&#10;押せるのは: 「追跡」で値を持つ変数（メンバ変数・グローバル変数など）を追跡して、書き換えている所が見つかったとき'}" />
                         <TextBlock x:Name="TrackingValueText" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="Bold"
-                                   ToolTip="デバッガで止まっているとき、追跡している変数の今の値。「今の値」の列は、止まっている関数の中の行だけ（その行を実行する前の値）" />
+                                   ToolTip="{l:T 'デバッガで止まっているとき、追跡している変数の今の値。「今の値」の列は、止まっている関数の中の行だけ（その行を実行する前の値）'}" />
                     </StackPanel>
 
                     <ListView x:Name="ReferenceList" MouseDoubleClick="List_MouseDoubleClick"
                               ItemContainerStyle="{StaticResource ReferenceRowStyle}">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="種類" Width="90" DisplayMemberBinding="{Binding Kind}" />
-                                <GridViewColumn Header="コード" Width="360" DisplayMemberBinding="{Binding Text}" />
-                                <GridViewColumn Header="今の値" Width="140" DisplayMemberBinding="{Binding CurrentValue}" />
-                                <GridViewColumn Header="関数" Width="200" DisplayMemberBinding="{Binding Container}" />
-                                <GridViewColumn Header="ファイル" Width="140" DisplayMemberBinding="{Binding FileName}" />
-                                <GridViewColumn Header="行" Width="50" DisplayMemberBinding="{Binding Line}" />
+                                <GridViewColumn Header="{l:T '種類'}" Width="90" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="{l:T 'コード'}" Width="360" DisplayMemberBinding="{Binding Text}" />
+                                <GridViewColumn Header="{l:T '今の値'}" Width="140" DisplayMemberBinding="{Binding CurrentValue}" />
+                                <GridViewColumn Header="{l:T '関数'}" Width="200" DisplayMemberBinding="{Binding Container}" />
+                                <GridViewColumn Header="{l:T 'ファイル'}" Width="140" DisplayMemberBinding="{Binding FileName}" />
+                                <GridViewColumn Header="{l:T '行'}" Width="50" DisplayMemberBinding="{Binding Line}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="ClassDiagramTab" Header="クラス図">
+            <TabItem x:Name="ClassDiagramTab" Header="{l:T 'クラス図'}">
                 <DockPanel>
                     <!-- 範囲の指定。変えると、同じクラスを中心に描き直す。 -->
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <TextBlock Text="表示:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '表示:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="DiagramStyleBox" Width="80" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="DiagramOption_SelectionChanged">
-                            <ComboBoxItem Content="しくみ" Tag="Simple"
-                                          ToolTip="仕組みが分かる程度に省略する（hp : int、Update(dt)）。デストラクタ・= delete などは出さない" />
-                            <ComboBoxItem Content="コード" Tag="Code"
-                                          ToolTip="C++ の宣言のまま（virtual void Update(float dt) override）" />
+                            <ComboBoxItem Content="{l:T 'しくみ'}" Tag="Simple"
+                                          ToolTip="{l:T '仕組みが分かる程度に省略する（hp : int、Update(dt)）。デストラクタ・= delete などは出さない'}" />
+                            <ComboBoxItem Content="{l:T 'コード'}" Tag="Code"
+                                          ToolTip="{l:T 'C++ の宣言のまま（virtual void Update(float dt) override）'}" />
                         </ComboBox>
-                        <TextBlock Text="まとめ方:" VerticalAlignment="Center"
-                                   ToolTip="クラスを枠で囲んでまとめる単位" />
+                        <TextBlock Text="{l:T 'まとめ方:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'クラスを枠で囲んでまとめる単位'}" />
                         <ComboBox x:Name="DiagramGroupingBox" Width="110" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="DiagramGrouping_SelectionChanged">
-                            <ComboBoxItem Content="フォルダ" Tag="Folder"
-                                          ToolTip="ソリューションエクスプローラーのフォルダ（フィルター）ごと" />
-                            <ComboBoxItem Content="名前空間" Tag="Namespace" />
-                            <ComboBoxItem Content="まとめない" Tag="None" />
+                            <ComboBoxItem Content="{l:T 'フォルダ'}" Tag="Folder"
+                                          ToolTip="{l:T 'ソリューションエクスプローラーのフォルダ（フィルター）ごと'}" />
+                            <ComboBoxItem Content="{l:T '名前空間'}" Tag="Namespace" />
+                            <ComboBoxItem Content="{l:T 'まとめない'}" Tag="None" />
                         </ComboBox>
-                        <TextBlock Text="派生クラス:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '派生クラス:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="DerivedDepthBox" Width="80" Margin="4,0,12,0" SelectedIndex="2"
                                   SelectionChanged="DiagramOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="すべて" Tag="99" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="99" />
                         </ComboBox>
-                        <TextBlock Text="メンバの型:" VerticalAlignment="Center"
-                                   ToolTip="メンバ変数として持っているクラスを、何段たどるか" />
+                        <TextBlock Text="{l:T 'メンバの型:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'メンバ変数として持っているクラスを、何段たどるか'}" />
                         <ComboBox x:Name="MemberDepthBox" Width="80" Margin="4,0,12,0" SelectedIndex="1"
                                   SelectionChanged="DiagramOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
                         </ComboBox>
-                        <TextBlock Text="依存:" VerticalAlignment="Center"
-                                   ToolTip="メンバとしては持たず、引数・戻り値・関数の中で使うだけの関係（点線の矢印）。出すときは、中心のクラスが使っているクラス・中心のクラスを使っているクラスも図に足す" />
+                        <TextBlock Text="{l:T '依存:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'メンバとしては持たず、引数・戻り値・関数の中で使うだけの関係（点線の矢印）。出すときは、中心のクラスが使っているクラス・中心のクラスを使っているクラスも図に足す'}" />
                         <ComboBox x:Name="DependencyBox" Width="110" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="DiagramOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="None" />
-                            <ComboBoxItem Content="中心のクラス" Tag="Center"
-                                          ToolTip="中心のクラスが使う・中心のクラスを使う線だけ" />
-                            <ComboBoxItem Content="すべて" Tag="All"
-                                          ToolTip="図に出ているクラスどうしの依存をすべて（線がとても多くなる）" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="None" />
+                            <ComboBoxItem Content="{l:T '中心のクラス'}" Tag="Center"
+                                          ToolTip="{l:T '中心のクラスが使う・中心のクラスを使う線だけ'}" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="All"
+                                          ToolTip="{l:T '図に出ているクラスどうしの依存をすべて（線がとても多くなる）'}" />
                         </ComboBox>
-                        <TextBlock Text="メンバ:" VerticalAlignment="Center"
-                                   ToolTip="各クラスに出すメンバ変数・メンバ関数の数（中心のクラスも含む）。全部見たいときは「追跡」「宣言」タブ" />
+                        <TextBlock Text="{l:T 'メンバ:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T '各クラスに出すメンバ変数・メンバ関数の数（中心のクラスも含む）。全部見たいときは「追跡」「宣言」タブ'}" />
                         <ComboBox x:Name="MemberLimitBox" Width="90" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="DiagramOption_SelectionChanged">
-                            <ComboBoxItem Content="12 件まで" Tag="12" />
-                            <ComboBoxItem Content="30 件まで" Tag="30" />
-                            <ComboBoxItem Content="隠す" Tag="0" />
-                            <ComboBoxItem Content="すべて" Tag="10000" />
+                            <ComboBoxItem Content="{l:T '12 件まで'}" Tag="12" />
+                            <ComboBoxItem Content="{l:T '30 件まで'}" Tag="30" />
+                            <ComboBoxItem Content="{l:T '隠す'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="10000" />
                         </ComboBox>
-                        <Button Content="全体を表示" Padding="8,2" Click="FitDiagramButton_Click" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Click="FitDiagramButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,0,0" Click="ResetZoomButton_Click" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="ClassDiagram" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="Ctrl + ホイールで拡大縮小 / 空いているところをドラッグで移動 / クラスをクリックで右に詳細 / 線にマウスを乗せると説明 / ダブルクリックでコードへ移動。範囲はプロジェクト全体（索引ができている分）" />
+                                   Text="{l:T 'Ctrl + ホイールで拡大縮小 / 空いているところをドラッグで移動 / クラスをクリックで右に詳細 / 線にマウスを乗せると説明 / ダブルクリックでコードへ移動。範囲はプロジェクト全体（索引ができている分）'}" />
                     </DockPanel>
                     <!-- 左に図、右に選んだクラスの詳細。間の線をドラッグで幅を変えられる。 -->
                     <Grid>
@@ -507,132 +508,132 @@
                         <ContentControl x:Name="DiagramHost" Grid.Column="0" />
                         <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
                                       Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTabBorderKey}}"
-                                      ToolTip="ドラッグで詳細欄の幅を変える（右端まで寄せると隠れる）" />
+                                      ToolTip="{l:T 'ドラッグで詳細欄の幅を変える（右端まで寄せると隠れる）'}" />
                         <ContentControl x:Name="ClassDetailsHost" Grid.Column="2" />
                     </Grid>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="CallGraphTab" Header="呼び出し">
+            <TabItem x:Name="CallGraphTab" Header="{l:T '呼び出し'}">
                 <DockPanel>
                     <!-- 範囲の指定。変えると、同じ関数を中心に描き直す。 -->
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <TextBlock Text="呼ぶ側:" VerticalAlignment="Center"
-                                   ToolTip="この関数を呼んでいる関数（上に並ぶ）を、何段さかのぼるか" />
+                        <TextBlock Text="{l:T '呼ぶ側:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'この関数を呼んでいる関数（上に並ぶ）を、何段さかのぼるか'}" />
                         <ComboBox x:Name="CallerDepthBox" Width="80" Margin="4,0,12,0" SelectedIndex="2"
                                   SelectionChanged="CallOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="3 段" Tag="3" />
-                            <ComboBoxItem Content="5 段" Tag="5" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T '3 段'}" Tag="3" />
+                            <ComboBoxItem Content="{l:T '5 段'}" Tag="5" />
                         </ComboBox>
-                        <TextBlock Text="呼ばれる側:" VerticalAlignment="Center"
-                                   ToolTip="この関数が呼んでいる関数（下に並ぶ）を、何段たどるか" />
+                        <TextBlock Text="{l:T '呼ばれる側:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'この関数が呼んでいる関数（下に並ぶ）を、何段たどるか'}" />
                         <ComboBox x:Name="CalleeDepthBox" Width="80" Margin="4,0,12,0" SelectedIndex="2"
                                   SelectionChanged="CallOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="3 段" Tag="3" />
-                            <ComboBoxItem Content="5 段" Tag="5" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T '3 段'}" Tag="3" />
+                            <ComboBoxItem Content="{l:T '5 段'}" Tag="5" />
                         </ComboBox>
-                        <TextBlock Text="仮想関数:" VerticalAlignment="Center"
-                                   ToolTip="基底クラスの仮想関数の呼び出しを、派生クラスで上書きした関数まで点線でつなぐか" />
+                        <TextBlock Text="{l:T '仮想関数:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T '基底クラスの仮想関数の呼び出しを、派生クラスで上書きした関数まで点線でつなぐか'}" />
                         <ComboBox x:Name="FollowVirtualBox" Width="110" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="CallOption_SelectionChanged">
-                            <ComboBoxItem Content="行き先もたどる" Tag="True"
-                                          ToolTip="entity->Update() から Player::Update・Enemy::Update へ点線でつなぐ" />
-                            <ComboBoxItem Content="たどらない" Tag="False"
-                                          ToolTip="書いてあるとおりの呼び出し（Entity::Update）だけ" />
+                            <ComboBoxItem Content="{l:T '行き先もたどる'}" Tag="True"
+                                          ToolTip="{l:T 'entity->Update() から Player::Update・Enemy::Update へ点線でつなぐ'}" />
+                            <ComboBoxItem Content="{l:T 'たどらない'}" Tag="False"
+                                          ToolTip="{l:T '書いてあるとおりの呼び出し（Entity::Update）だけ'}" />
                         </ComboBox>
-                        <TextBlock Text="細かい関数:" VerticalAlignment="Center"
-                                   ToolTip="演算子（operator+ など）と、3 行以内でほかの関数を呼ばない関数（ゲッター・セッターなど）" />
+                        <TextBlock Text="{l:T '細かい関数:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T '演算子（operator+ など）と、3 行以内でほかの関数を呼ばない関数（ゲッター・セッターなど）'}" />
                         <ComboBox x:Name="HideTrivialBox" Width="80" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="CallOption_SelectionChanged">
-                            <ComboBoxItem Content="省く" Tag="True"
-                                          ToolTip="流れが読みやすくなる。短くても何かを呼んでいる関数は残す" />
-                            <ComboBoxItem Content="出す" Tag="False" />
+                            <ComboBoxItem Content="{l:T '省く'}" Tag="True"
+                                          ToolTip="{l:T '流れが読みやすくなる。短くても何かを呼んでいる関数は残す'}" />
+                            <ComboBoxItem Content="{l:T '出す'}" Tag="False" />
                         </ComboBox>
-                        <TextBlock Text="上限:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '上限:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="CallLimitBox" Width="80" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="CallOption_SelectionChanged">
-                            <ComboBoxItem Content="40 個" Tag="40" />
-                            <ComboBoxItem Content="80 個" Tag="80" />
-                            <ComboBoxItem Content="150 個" Tag="150" />
+                            <ComboBoxItem Content="{l:T '40 個'}" Tag="40" />
+                            <ComboBoxItem Content="{l:T '80 個'}" Tag="80" />
+                            <ComboBoxItem Content="{l:T '150 個'}" Tag="150" />
                         </ComboBox>
-                        <Button Content="全体を表示" Padding="8,2" Click="FitCallGraphButton_Click" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Click="FitCallGraphButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,0,0" Click="ResetCallGraphZoomButton_Click" />
-                        <Button x:Name="ChangeGraphButton" Content="変更の図" Padding="8,2" Margin="16,0,0,0" Click="ChangeGraphButton_Click"
-                                ToolTip="git の差分で変えた関数（橙）・新しく足した関数（緑）と、それを呼ぶ関数・それが呼ぶ関数を、呼び出しグラフにする。&#x0a;まわりを何段出すかは「呼ぶ側」「呼ばれる側」の多い方（2 段まで）。索引を使う（clang で解析し直さない）" />
+                        <Button x:Name="ChangeGraphButton" Content="{l:T '変更の図'}" Padding="8,2" Margin="16,0,0,0" Click="ChangeGraphButton_Click"
+                                ToolTip="{l:T 'git の差分で変えた関数（橙）・新しく足した関数（緑）と、それを呼ぶ関数・それが呼ぶ関数を、呼び出しグラフにする。&#10;まわりを何段出すかは「呼ぶ側」「呼ばれる側」の多い方（2 段まで）。索引を使う（clang で解析し直さない）'}" />
                         <ComboBox x:Name="ChangeBaseBox" Width="150" Margin="4,0,0,0" SelectedIndex="0">
-                            <ComboBoxItem Content="コミットしていない変更" Tag="HEAD" ToolTip="git diff HEAD（add 済みも含む）と、まだ git に入っていない新しいファイル" />
-                            <ComboBoxItem Content="直前のコミットから" Tag="HEAD~1" ToolTip="git diff HEAD~1（直前のコミットと、コミットしていない変更）" />
-                            <ComboBoxItem Content="3 つ前のコミットから" Tag="HEAD~3" ToolTip="git diff HEAD~3" />
+                            <ComboBoxItem Content="{l:T 'コミットしていない変更'}" Tag="HEAD" ToolTip="{l:T 'git diff HEAD（add 済みも含む）と、まだ git に入っていない新しいファイル'}" />
+                            <ComboBoxItem Content="{l:T '直前のコミットから'}" Tag="HEAD~1" ToolTip="{l:T 'git diff HEAD~1（直前のコミットと、コミットしていない変更）'}" />
+                            <ComboBoxItem Content="{l:T '3 つ前のコミットから'}" Tag="HEAD~3" ToolTip="git diff HEAD~3" />
                         </ComboBox>
-                        <Button x:Name="StructureButton" Content="全体の構造図" Padding="8,2" Margin="16,0,0,0" Click="StructureButton_Click"
-                                ToolTip="WinMain（main）から下へ、呼ぶ関数を段ごとに書いてある順で並べた構造図（ストラクチャチャート）を描く。カーソル位置は関係ない。&#x0a;段数 = 「呼ばれる側」、上限・細かい関数 = 左の設定。線の数字 = その関数の中で何番目に呼ぶか、↻ = ループの中、◇ = if などの中。&#x0a;横の欄に「Game::Run」のように関数の名前を書くと、そこから始める" />
+                        <Button x:Name="StructureButton" Content="{l:T '全体の構造図'}" Padding="8,2" Margin="16,0,0,0" Click="StructureButton_Click"
+                                ToolTip="{l:T 'WinMain（main）から下へ、呼ぶ関数を段ごとに書いてある順で並べた構造図（ストラクチャチャート）を描く。カーソル位置は関係ない。&#10;段数 = 「呼ばれる側」、上限・細かい関数 = 左の設定。線の数字 = その関数の中で何番目に呼ぶか、↻ = ループの中、◇ = if などの中。&#10;横の欄に「Game::Run」のように関数の名前を書くと、そこから始める'}" />
                         <TextBox x:Name="StructureRootBox" Width="130" Margin="4,0,0,0" VerticalContentAlignment="Center"
-                                 ToolTip="始める関数（空なら WinMain・main）。「GameScene::Update」のように書く" />
+                                 ToolTip="{l:T '始める関数（空なら WinMain・main）。「GameScene::Update」のように書く'}" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="CallGraph" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="上 = 呼ぶ側、下 = 呼ばれる側。関数名をダブルクリックで定義へ移動。「↓ ほか n 件」はたどらなかった先の数。関数ポインタ・std::function 経由の呼び出しは出ません" />
+                                   Text="{l:T '上 = 呼ぶ側、下 = 呼ばれる側。関数名をダブルクリックで定義へ移動。「↓ ほか n 件」はたどらなかった先の数。関数ポインタ・std::function 経由の呼び出しは出ません'}" />
                     </DockPanel>
                     <ContentControl x:Name="CallGraphHost" />
                 </DockPanel>
             </TabItem>
 
             <!-- シーケンス図・コミュニケーション図。MitoriToolWindowControl.Sequence.cs。 -->
-            <TabItem x:Name="SequenceTab" Header="シーケンス">
+            <TabItem x:Name="SequenceTab" Header="{l:T 'シーケンス'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <TextBlock Text="図:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '図:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="SequenceViewBox" Width="150" Margin="4,0,12,0" SelectedIndex="0" SelectionChanged="SequenceViewBox_SelectionChanged"
-                                  ToolTip="同じ呼び出しを、シーケンス図（縦 = 呼ぶ順）かコミュニケーション図（オブジェクト = 箱、線 = 番号付きの呼び出し）で描く">
-                            <ComboBoxItem Content="シーケンス図" Tag="sequence" />
-                            <ComboBoxItem Content="コミュニケーション図" Tag="communication" />
+                                  ToolTip="{l:T '同じ呼び出しを、シーケンス図（縦 = 呼ぶ順）かコミュニケーション図（オブジェクト = 箱、線 = 番号付きの呼び出し）で描く'}">
+                            <ComboBoxItem Content="{l:T 'シーケンス図'}" Tag="sequence" />
+                            <ComboBoxItem Content="{l:T 'コミュニケーション図'}" Tag="communication" />
                         </ComboBox>
-                        <TextBlock Text="段数:" VerticalAlignment="Center" ToolTip="呼んだ先の関数の中を何段たどるか（1 段 = この関数の中の呼び出しだけ）" />
+                        <TextBlock Text="{l:T '段数:'}" VerticalAlignment="Center" ToolTip="{l:T '呼んだ先の関数の中を何段たどるか（1 段 = この関数の中の呼び出しだけ）'}" />
                         <ComboBox x:Name="SequenceDepthBox" Width="70" Margin="4,0,12,0" SelectedIndex="1" SelectionChanged="SequenceOption_SelectionChanged">
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="3 段" Tag="3" />
-                            <ComboBoxItem Content="4 段" Tag="4" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T '3 段'}" Tag="3" />
+                            <ComboBoxItem Content="{l:T '4 段'}" Tag="4" />
                         </ComboBox>
-                        <TextBlock Text="細かい関数:" VerticalAlignment="Center" ToolTip="演算子（operator+ など）と、3 行以内でほかの関数を呼ばない関数（ゲッター・セッターなど）" />
+                        <TextBlock Text="{l:T '細かい関数:'}" VerticalAlignment="Center" ToolTip="{l:T '演算子（operator+ など）と、3 行以内でほかの関数を呼ばない関数（ゲッター・セッターなど）'}" />
                         <ComboBox x:Name="SequenceTrivialBox" Width="70" Margin="4,0,12,0" SelectedIndex="0" SelectionChanged="SequenceOption_SelectionChanged">
-                            <ComboBoxItem Content="省く" Tag="True" />
-                            <ComboBoxItem Content="出す" Tag="False" />
+                            <ComboBoxItem Content="{l:T '省く'}" Tag="True" />
+                            <ComboBoxItem Content="{l:T '出す'}" Tag="False" />
                         </ComboBox>
-                        <TextBlock Text="上限:" VerticalAlignment="Center" ToolTip="矢印の数の上限。超えたら、そこで打ち切る" />
+                        <TextBlock Text="{l:T '上限:'}" VerticalAlignment="Center" ToolTip="{l:T '矢印の数の上限。超えたら、そこで打ち切る'}" />
                         <ComboBox x:Name="SequenceLimitBox" Width="80" Margin="4,0,12,0" SelectedIndex="0" SelectionChanged="SequenceOption_SelectionChanged">
-                            <ComboBoxItem Content="150 本" Tag="150" />
-                            <ComboBoxItem Content="300 本" Tag="300" />
-                            <ComboBoxItem Content="600 本" Tag="600" />
+                            <ComboBoxItem Content="{l:T '150 本'}" Tag="150" />
+                            <ComboBoxItem Content="{l:T '300 本'}" Tag="300" />
+                            <ComboBoxItem Content="{l:T '600 本'}" Tag="600" />
                         </ComboBox>
-                        <Button Content="100%" Padding="8,2" Click="SequenceZoomResetButton_Click" ToolTip="拡大縮小を元に戻す（Ctrl + ホイールで拡大縮小）" />
+                        <Button Content="100%" Padding="8,2" Click="SequenceZoomResetButton_Click" ToolTip="{l:T '拡大縮小を元に戻す（Ctrl + ホイールで拡大縮小）'}" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Click="SequenceMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Click="SequenceImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Click="SequenceSaveButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Click="SequenceMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Click="SequenceImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Click="SequenceSaveButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="矢印をダブルクリックでその行へ。Ctrl + ホイールで拡大縮小"
-                                   ToolTip="オブジェクトは名前（player_ など）で分けるので、同じ物を別の名前で呼ぶと別の縦線になる" />
+                                   Text="{l:T '矢印をダブルクリックでその行へ。Ctrl + ホイールで拡大縮小'}"
+                                   ToolTip="{l:T 'オブジェクトは名前（player_ など）で分けるので、同じ物を別の名前で呼ぶと別の縦線になる'}" />
                     </DockPanel>
                     <ContentControl x:Name="SequenceLegendHost" DockPanel.Dock="Top" />
                     <Grid>
@@ -642,45 +643,45 @@
                         </ScrollViewer>
                         <ContentControl x:Name="CommunicationHost" Visibility="Collapsed" />
                         <TextBlock x:Name="SequenceEmptyText" Margin="8" TextWrapping="Wrap" Opacity="0.75"
-                                   Text="関数の中にカーソルを置いて、上の「シーケンス図」を押すと、ここに描きます。" />
+                                   Text="{l:T '関数の中にカーソルを置いて、上の「シーケンス図」を押すと、ここに描きます。'}" />
                     </Grid>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="FlowchartTab" Header="フロー">
+            <TabItem x:Name="FlowchartTab" Header="{l:T 'フロー'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <TextBlock Text="図:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '図:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="FlowViewBox" Width="120" Margin="4,0,12,0" SelectedIndex="0" SelectionChanged="FlowViewBox_SelectionChanged"
-                                  ToolTip="同じ関数を、フローチャート（線でつなぐ）か N-S チャート（箱の入れ子）で描く">
-                            <ComboBoxItem Content="フローチャート" Tag="flow" />
-                            <ComboBoxItem Content="N-S チャート" Tag="ns" ToolTip="if = 逆三角と はい / いいえ の列、ループ = 左の帯と中身、switch = case ごとの列。授業・提出資料の形" />
+                                  ToolTip="{l:T '同じ関数を、フローチャート（線でつなぐ）か N-S チャート（箱の入れ子）で描く'}">
+                            <ComboBoxItem Content="{l:T 'フローチャート'}" Tag="flow" />
+                            <ComboBoxItem Content="{l:T 'N-S チャート'}" Tag="ns" ToolTip="{l:T 'if = 逆三角と はい / いいえ の列、ループ = 左の帯と中身、switch = case ごとの列。授業・提出資料の形'}" />
                         </ComboBox>
-                        <TextBlock Text="文:" VerticalAlignment="Center"
-                                   ToolTip="分岐の無い文の並びを、1 つの四角にまとめるか" />
+                        <TextBlock Text="{l:T '文:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T '分岐の無い文の並びを、1 つの四角にまとめるか'}" />
                         <ComboBox x:Name="FlowMergeBox" Width="90" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="FlowOption_SelectionChanged">
-                            <ComboBoxItem Content="まとめる" Tag="True" ToolTip="流れの形が見やすい（四角 1 つに 8 行まで）" />
-                            <ComboBoxItem Content="1 文ずつ" Tag="False" ToolTip="1 文 1 箱。細かく追いたいとき" />
+                            <ComboBoxItem Content="{l:T 'まとめる'}" Tag="True" ToolTip="{l:T '流れの形が見やすい（四角 1 つに 8 行まで）'}" />
+                            <ComboBoxItem Content="{l:T '1 文ずつ'}" Tag="False" ToolTip="{l:T '1 文 1 箱。細かく追いたいとき'}" />
                         </ComboBox>
-                        <Button Content="全体を表示" Padding="8,2" Click="FitFlowchartButton_Click" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Click="FitFlowchartButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,12,0" Click="ResetFlowchartZoomButton_Click" />
-                        <CheckBox x:Name="FlowFollowBox" Content="止まった関数を描く" IsChecked="True" VerticalAlignment="Center"
-                                  ToolTip="デバッガで止まったとき、このタブを開いていれば、止まった関数のフローチャートを描く（今の図の中で止まったなら、描き直さずに印だけ動かす）。&#x0a;動かしている間は何もしないので、ゲームは重くならない" />
+                        <CheckBox x:Name="FlowFollowBox" Content="{l:T '止まった関数を描く'}" IsChecked="True" VerticalAlignment="Center"
+                                  ToolTip="{l:T 'デバッガで止まったとき、このタブを開いていれば、止まった関数のフローチャートを描く（今の図の中で止まったなら、描き直さずに印だけ動かす）。&#10;動かしている間は何もしないので、ゲームは重くならない'}" />
                         <TextBlock x:Name="ExecutionText" Margin="12,0,0,0" VerticalAlignment="Center" Opacity="0.85"
-                                   ToolTip="黄色の枠と ▶ = 今止まっている箱。丸の数字 = この関数で何回目の停止でその箱に止まったか（通った道）" />
+                                   ToolTip="{l:T '黄色の枠と ▶ = 今止まっている箱。丸の数字 = この関数で何回目の停止でその箱に止まったか（通った道）'}" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="Flowchart" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="右の一覧はこのファイルの関数の複雑さ。行をダブルクリックでその関数のフローチャート。箱をダブルクリックでコードへ移動" />
+                                   Text="{l:T '右の一覧はこのファイルの関数の複雑さ。行をダブルクリックでその関数のフローチャート。箱をダブルクリックでコードへ移動'}" />
                     </DockPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -699,10 +700,10 @@
                         </DockPanel>
                         <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
                                       Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTabBorderKey}}"
-                                      ToolTip="ドラッグで一覧の幅を変える（右端まで寄せると隠れる）" />
+                                      ToolTip="{l:T 'ドラッグで一覧の幅を変える（右端まで寄せると隠れる）'}" />
                         <DockPanel Grid.Column="2">
                             <TextBlock x:Name="MetricsSummaryText" DockPanel.Dock="Top" Margin="4,0,0,4" TextWrapping="Wrap" Opacity="0.85"
-                                       ToolTip="循環的複雑度 = 1 + 分岐の数（if・for・while・do・case・catch・?:・&amp;&amp;・||）。関数を通る道筋の数の目安で、全部の道を試すのに要るテストの数の下限。&#x0a;目安: 1〜10 単純 / 11〜20 やや複雑 / 21〜50 複雑（分けることを考える）/ 51〜 とても複雑" />
+                                       ToolTip="{l:T '循環的複雑度 = 1 + 分岐の数（if・for・while・do・case・catch・?:・&amp;&amp;・||）。関数を通る道筋の数の目安で、全部の道を試すのに要るテストの数の下限。&#10;目安: 1〜10 単純 / 11〜20 やや複雑 / 21〜50 複雑（分けることを考える）/ 51〜 とても複雑'}" />
                             <ListView x:Name="MetricsList" MouseDoubleClick="MetricsList_MouseDoubleClick">
                                 <ListView.ItemContainerStyle>
                                     <Style TargetType="ListViewItem"
@@ -724,10 +725,10 @@
                                 </ListView.ItemContainerStyle>
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="複雑度" Width="55" DisplayMemberBinding="{Binding Complexity}" />
-                                        <GridViewColumn Header="入れ子" Width="50" DisplayMemberBinding="{Binding Nesting}" />
-                                        <GridViewColumn Header="行" Width="45" DisplayMemberBinding="{Binding Lines}" />
-                                        <GridViewColumn Header="関数" Width="200" DisplayMemberBinding="{Binding Name}" />
+                                        <GridViewColumn Header="{l:T '複雑度'}" Width="55" DisplayMemberBinding="{Binding Complexity}" />
+                                        <GridViewColumn Header="{l:T '入れ子'}" Width="50" DisplayMemberBinding="{Binding Nesting}" />
+                                        <GridViewColumn Header="{l:T '行'}" Width="45" DisplayMemberBinding="{Binding Lines}" />
+                                        <GridViewColumn Header="{l:T '関数'}" Width="200" DisplayMemberBinding="{Binding Name}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -736,30 +737,30 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="StateMachineTab" Header="状態遷移">
+            <TabItem x:Name="StateMachineTab" Header="{l:T '状態遷移'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
                         <TextBlock Text="enum:" VerticalAlignment="Center"
-                                   ToolTip="このファイルで状態として使っている enum（遷移の多い順）。選ぶと描き直す" />
+                                   ToolTip="{l:T 'このファイルで状態として使っている enum（遷移の多い順）。選ぶと描き直す'}" />
                         <ComboBox x:Name="StateEnumBox" Width="240" Margin="4,0,12,0" DisplayMemberPath="Text"
                                   SelectionChanged="StateEnumBox_SelectionChanged" />
-                        <Button Content="全体を表示" Padding="8,2" Click="FitStateMachineButton_Click" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Click="FitStateMachineButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,12,0" Click="ResetStateMachineZoomButton_Click" />
-                        <CheckBox x:Name="StateFollowBox" Content="止まったら今の状態を示す" IsChecked="True" VerticalAlignment="Center"
-                                  ToolTip="デバッガで止まったとき、状態の変数（switch している変数）を 1 回読んで、今の状態を黄色で囲む。&#x0a;それまでに止まったときの状態は、丸の中の番号（何回目の停止か）で残す。動かしている間は何もしない" />
+                        <CheckBox x:Name="StateFollowBox" Content="{l:T '止まったら今の状態を示す'}" IsChecked="True" VerticalAlignment="Center"
+                                  ToolTip="{l:T 'デバッガで止まったとき、状態の変数（switch している変数）を 1 回読んで、今の状態を黄色で囲む。&#10;それまでに止まったときの状態は、丸の中の番号（何回目の停止か）で残す。動かしている間は何もしない'}" />
                         <TextBlock x:Name="StateCurrentText" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="Bold" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="StateMachine" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="今のファイルに書いた遷移だけを描きます（ほかの .cpp の遷移は、索引があれば下の一覧に「参考」で出ます）。下の一覧をダブルクリックでコードへ" />
+                                   Text="{l:T '今のファイルに書いた遷移だけを描きます（ほかの .cpp の遷移は、索引があれば下の一覧に「参考」で出ます）。下の一覧をダブルクリックでコードへ'}" />
                     </DockPanel>
                     <Grid>
                         <Grid.RowDefinitions>
@@ -770,14 +771,14 @@
                         <ContentControl x:Name="StateMachineHost" Grid.Row="0" />
                         <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
                                       Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTabBorderKey}}"
-                                      ToolTip="ドラッグで一覧の高さを変える" />
+                                      ToolTip="{l:T 'ドラッグで一覧の高さを変える'}" />
                         <ListView x:Name="StateFindingList" Grid.Row="2" ItemContainerStyle="{StaticResource PipelineRowStyle}"
                                   SelectionChanged="StateFindingList_SelectionChanged" MouseDoubleClick="StateFindingList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="" Width="30" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="場所" Width="140" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="気になる所" Width="900" DisplayMemberBinding="{Binding Message}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="140" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '気になる所'}" Width="900" DisplayMemberBinding="{Binding Message}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -785,46 +786,46 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="ObjectGraphTab" Header="オブジェクト図">
+            <TabItem x:Name="ObjectGraphTab" Header="{l:T 'オブジェクト図'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <Button x:Name="ObjectGraphReadButton" ToolTipService.ShowOnDisabled="True" Content="今の値で描く" Padding="8,2" Click="ObjectGraphReadButton_Click" IsEnabled="False"
-                                ToolTip="デバッガで止まっているとき、this とローカル変数（か、起点の式）からポインタをたどって、実際のオブジェクトを箱、ポインタを矢印で描く&#x0a;押せるのは: デバッガで止まっているとき" />
-                        <TextBlock Text="起点:" Margin="12,0,0,0" VerticalAlignment="Center"
-                                   ToolTip="たどり始める式。空なら this とローカル変数。例: player_、gameScene_->enemies_[0]、*this" />
+                        <Button x:Name="ObjectGraphReadButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '今の値で描く'}" Padding="8,2" Click="ObjectGraphReadButton_Click" IsEnabled="False"
+                                ToolTip="{l:T 'デバッガで止まっているとき、this とローカル変数（か、起点の式）からポインタをたどって、実際のオブジェクトを箱、ポインタを矢印で描く&#10;押せるのは: デバッガで止まっているとき'}" />
+                        <TextBlock Text="{l:T '起点:'}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'たどり始める式。空なら this とローカル変数。例: player_、gameScene_->enemies_[0]、*this'}" />
                         <TextBox x:Name="ObjectRootBox" Width="170" Margin="4,0,12,0" VerticalContentAlignment="Center" KeyDown="ObjectRootBox_KeyDown"
-                                 ToolTip="たどり始める式。空なら this とローカル変数。Enter で描く" />
-                        <TextBlock Text="深さ:" VerticalAlignment="Center" ToolTip="ポインタを何段たどるか（先の箱は、中を読まずに型とアドレスだけ出す）" />
+                                 ToolTip="{l:T 'たどり始める式。空なら this とローカル変数。Enter で描く'}" />
+                        <TextBlock Text="{l:T '深さ:'}" VerticalAlignment="Center" ToolTip="{l:T 'ポインタを何段たどるか（先の箱は、中を読まずに型とアドレスだけ出す）'}" />
                         <ComboBox x:Name="ObjectDepthBox" Width="70" Margin="4,0,12,0" SelectedIndex="1">
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="3 段" Tag="3" />
-                            <ComboBoxItem Content="4 段" Tag="4" />
-                            <ComboBoxItem Content="6 段" Tag="6" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T '3 段'}" Tag="3" />
+                            <ComboBoxItem Content="{l:T '4 段'}" Tag="4" />
+                            <ComboBoxItem Content="{l:T '6 段'}" Tag="6" />
                         </ComboBox>
-                        <TextBlock Text="上限:" VerticalAlignment="Center" ToolTip="箱（オブジェクト）の数の上限。読むたびにデバッガとやり取りするので、多いと時間がかかる" />
+                        <TextBlock Text="{l:T '上限:'}" VerticalAlignment="Center" ToolTip="{l:T '箱（オブジェクト）の数の上限。読むたびにデバッガとやり取りするので、多いと時間がかかる'}" />
                         <ComboBox x:Name="ObjectLimitBox" Width="80" Margin="4,0,12,0" SelectedIndex="0">
-                            <ComboBoxItem Content="40 個" Tag="40" />
-                            <ComboBoxItem Content="80 個" Tag="80" />
-                            <ComboBoxItem Content="150 個" Tag="150" />
+                            <ComboBoxItem Content="{l:T '40 個'}" Tag="40" />
+                            <ComboBoxItem Content="{l:T '80 個'}" Tag="80" />
+                            <ComboBoxItem Content="{l:T '150 個'}" Tag="150" />
                         </ComboBox>
-                        <CheckBox x:Name="ObjectFollowBox" Content="止まったら描き直す" IsChecked="True" VerticalAlignment="Center"
-                                  ToolTip="このタブを開いているときだけ、止まるたびに読み直す（ほかのタブを見ているときは読まないので、ステップ実行は重くならない）" />
-                        <Button Content="全体を表示" Padding="8,2" Margin="12,0,0,0" Click="FitObjectGraphButton_Click" />
+                        <CheckBox x:Name="ObjectFollowBox" Content="{l:T '止まったら描き直す'}" IsChecked="True" VerticalAlignment="Center"
+                                  ToolTip="{l:T 'このタブを開いているときだけ、止まるたびに読み直す（ほかのタブを見ているときは読まないので、ステップ実行は重くならない）'}" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Margin="12,0,0,0" Click="FitObjectGraphButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,0,0" Click="ResetObjectGraphZoomButton_Click" />
                     </WrapPanel>
                     <TextBlock x:Name="ObjectStatusText" DockPanel.Dock="Top" Margin="0,0,0,4" TextWrapping="Wrap"
-                               Text="デバッガで止まると描けます。" />
+                               Text="{l:T 'デバッガで止まると描けます。'}" />
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="ObjectGraph" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="同じアドレスのオブジェクトは 1 つの箱（2 か所から指されていれば線が 2 本）。値のメンバは箱の中、ポインタは矢印。std::list・map の中身はたどりません" />
+                                   Text="{l:T '同じアドレスのオブジェクトは 1 つの箱（2 か所から指されていれば線が 2 本）。値のメンバは箱の中、ポインタは矢印。std::list・map の中身はたどりません'}" />
                     </DockPanel>
                     <Grid>
                         <Grid.RowDefinitions>
@@ -835,13 +836,13 @@
                         <ContentControl x:Name="ObjectGraphHost" Grid.Row="0" />
                         <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
                                       Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTabBorderKey}}"
-                                      ToolTip="ドラッグで一覧の高さを変える" />
+                                      ToolTip="{l:T 'ドラッグで一覧の高さを変える'}" />
                         <ListView x:Name="ObjectFindingList" Grid.Row="2" ItemContainerStyle="{StaticResource PipelineRowStyle}"
                                   SelectionChanged="ObjectFindingList_SelectionChanged">
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="" Width="30" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="気になる所" Width="1000" DisplayMemberBinding="{Binding Message}" />
+                                    <GridViewColumn Header="{l:T '気になる所'}" Width="1000" DisplayMemberBinding="{Binding Message}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -852,73 +853,73 @@
             <TabItem x:Name="IncludeGraphTab" Header="#include">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
-                        <TextBlock Text="読む先:" VerticalAlignment="Center"
-                                   ToolTip="このファイルが #include しているファイル（下に並ぶ）を、何段たどるか" />
+                        <TextBlock Text="{l:T '読む先:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'このファイルが #include しているファイル（下に並ぶ）を、何段たどるか'}" />
                         <ComboBox x:Name="IncludeDownBox" Width="80" Margin="4,0,12,0" SelectedIndex="1"
                                   SelectionChanged="IncludeOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="すべて" Tag="99" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="99" />
                         </ComboBox>
-                        <TextBlock Text="読む元:" VerticalAlignment="Center"
-                                   ToolTip="このファイルを #include しているファイル（上に並ぶ）を、何段さかのぼるか（プロジェクトの索引から）" />
+                        <TextBlock Text="{l:T '読む元:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T 'このファイルを #include しているファイル（上に並ぶ）を、何段さかのぼるか（プロジェクトの索引から）'}" />
                         <ComboBox x:Name="IncludeUpBox" Width="80" Margin="4,0,12,0" SelectedIndex="2"
                                   SelectionChanged="IncludeOption_SelectionChanged">
-                            <ComboBoxItem Content="出さない" Tag="0" />
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="すべて" Tag="99" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="0" />
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="99" />
                         </ComboBox>
-                        <TextBlock Text="システムヘッダ:" VerticalAlignment="Center"
-                                   ToolTip="&lt;vector&gt; や &lt;Windows.h&gt; など。出すときも、その中まではたどらない" />
+                        <TextBlock Text="{l:T 'システムヘッダ:'}" VerticalAlignment="Center"
+                                   ToolTip="{l:T '&lt;vector> や &lt;Windows.h> など。出すときも、その中まではたどらない'}" />
                         <ComboBox x:Name="IncludeSystemBox" Width="80" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="IncludeOption_SelectionChanged">
-                            <ComboBoxItem Content="出す" Tag="True" />
-                            <ComboBoxItem Content="出さない" Tag="False" />
+                            <ComboBoxItem Content="{l:T '出す'}" Tag="True" />
+                            <ComboBoxItem Content="{l:T '出さない'}" Tag="False" />
                         </ComboBox>
-                        <TextBlock Text="上限:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '上限:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="IncludeLimitBox" Width="80" Margin="4,0,12,0" SelectedIndex="0"
                                   SelectionChanged="IncludeOption_SelectionChanged">
-                            <ComboBoxItem Content="80 個" Tag="80" />
-                            <ComboBoxItem Content="150 個" Tag="150" />
-                            <ComboBoxItem Content="300 個" Tag="300" />
+                            <ComboBoxItem Content="{l:T '80 個'}" Tag="80" />
+                            <ComboBoxItem Content="{l:T '150 個'}" Tag="150" />
+                            <ComboBoxItem Content="{l:T '300 個'}" Tag="300" />
                         </ComboBox>
-                        <Button Content="全体を表示" Padding="8,2" Click="FitIncludeGraphButton_Click" />
+                        <Button Content="{l:T '全体を表示'}" Padding="8,2" Click="FitIncludeGraphButton_Click" />
                         <Button Content="100%" Padding="8,2" Margin="6,0,0,0" Click="ResetIncludeGraphZoomButton_Click" />
-                        <Button x:Name="FolderGraphButton" Content="フォルダの依存" Padding="8,2" Margin="16,0,0,0" Click="FolderGraphButton_Click"
-                                ToolTip="#include を、ファイルのあるフォルダごとにまとめた図を描く（.sln のフォルダから数える。カーソル位置は関係ない）。&#x0a;線の数字 = #include の行の数。互いに #include し合うフォルダ（⇄）は橙の枠。エンジンとゲームの分け方が崩れていないかを見る" />
+                        <Button x:Name="FolderGraphButton" Content="{l:T 'フォルダの依存'}" Padding="8,2" Margin="16,0,0,0" Click="FolderGraphButton_Click"
+                                ToolTip="{l:T '#include を、ファイルのあるフォルダごとにまとめた図を描く（.sln のフォルダから数える。カーソル位置は関係ない）。&#10;線の数字 = #include の行の数。互いに #include し合うフォルダ（⇄）は橙の枠。エンジンとゲームの分け方が崩れていないかを見る'}" />
                         <ComboBox x:Name="FolderDepthBox" Width="70" Margin="4,0,0,0" SelectedIndex="0"
-                                  ToolTip="何段目のフォルダまで分けるか（1 段 = Engine・Game、2 段 = Engine/Graphics・Engine/Audio）">
-                            <ComboBoxItem Content="1 段" Tag="1" />
-                            <ComboBoxItem Content="2 段" Tag="2" />
-                            <ComboBoxItem Content="3 段" Tag="3" />
+                                  ToolTip="{l:T '何段目のフォルダまで分けるか（1 段 = Engine・Game、2 段 = Engine/Graphics・Engine/Audio）'}">
+                            <ComboBoxItem Content="{l:T '1 段'}" Tag="1" />
+                            <ComboBoxItem Content="{l:T '2 段'}" Tag="2" />
+                            <ComboBoxItem Content="{l:T '3 段'}" Tag="3" />
                         </ComboBox>
-                        <CheckBox x:Name="FolderOutsideBox" Content="外のフォルダも" Margin="6,0,0,0" VerticalAlignment="Center"
-                                  ToolTip=".sln のフォルダの外（External・エンジンなど）も出す" />
+                        <CheckBox x:Name="FolderOutsideBox" Content="{l:T '外のフォルダも'}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                  ToolTip="{l:T '.sln のフォルダの外（External・エンジンなど）も出す'}" />
                     </WrapPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Mermaid をコピー" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="CopyMermaidButton_Click"
-                                    ToolTip="Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる" />
-                            <Button Content="画像をコピー" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="CopyImageButton_Click"
-                                    ToolTip="図全体を画像（今のテーマの色）でコピーする" />
-                            <Button Content="保存…" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="SaveDiagramButton_Click"
-                                    ToolTip="PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する" />
+                            <Button Content="{l:T 'Mermaid をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="CopyMermaidButton_Click"
+                                    ToolTip="{l:T 'Mermaid（文で書く図）を Markdown の形でコピーする。GitHub・Notion・Obsidian などに貼ると図になる'}" />
+                            <Button Content="{l:T '画像をコピー'}" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="CopyImageButton_Click"
+                                    ToolTip="{l:T '図全体を画像（今のテーマの色）でコピーする'}" />
+                            <Button Content="{l:T '保存…'}" Padding="8,2" Margin="6,0,0,0" Tag="IncludeGraph" Click="SaveDiagramButton_Click"
+                                    ToolTip="{l:T 'PNG 画像、Markdown（Mermaid 入り）、Mermaid のどれかで保存する'}" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="上 = このファイルを #include しているファイル、下 = #include している先。「.cpp n 個が読む」はそのヘッダを変えるとコンパイルし直しになる .cpp の数。ファイルをダブルクリックで開く" />
+                                   Text="{l:T '上 = このファイルを #include しているファイル、下 = #include している先。「.cpp n 個が読む」はそのヘッダを変えるとコンパイルし直しになる .cpp の数。ファイルをダブルクリックで開く'}" />
                     </DockPanel>
                     <ContentControl x:Name="IncludeGraphHost" />
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="InspectTab" Header="仮想関数・配置">
+            <TabItem x:Name="InspectTab" Header="{l:T '仮想関数・配置'}">
                 <DockPanel>
                     <!-- 間違いの可能性があるところ。無ければ隠す。 -->
                     <ListBox x:Name="WarningList" DockPanel.Dock="Top" Margin="0,4,0,0" MaxHeight="110" Visibility="Collapsed"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="WarningList_MouseDoubleClick"
-                             ToolTip="ダブルクリックで該当箇所へ移動">
+                             ToolTip="{l:T 'ダブルクリックで該当箇所へ移動'}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
@@ -937,16 +938,16 @@
                         </Grid.RowDefinitions>
 
                         <DockPanel Grid.Row="0">
-                            <TextBlock DockPanel.Dock="Top" Margin="0,6,0,2" FontWeight="Bold" Text="仮想関数（オーバーライド）" />
+                            <TextBlock DockPanel.Dock="Top" Margin="0,6,0,2" FontWeight="Bold" Text="{l:T '仮想関数（オーバーライド）'}" />
                             <TextBlock x:Name="VirtualSummaryText" DockPanel.Dock="Top" Margin="0,0,0,4" Opacity="0.8" TextWrapping="Wrap" />
                             <ListView x:Name="VirtualList" MouseDoubleClick="InspectList_MouseDoubleClick"
                                       ItemContainerStyle="{StaticResource VirtualRowStyle}">
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="関数" Width="200" DisplayMemberBinding="{Binding Name}" />
-                                        <GridViewColumn Header="このクラスでは" Width="200" DisplayMemberBinding="{Binding State}" />
-                                        <GridViewColumn Header="呼ばれる実装" Width="150" DisplayMemberBinding="{Binding ImplementedIn}" />
-                                        <GridViewColumn Header="最初に virtual にしたクラス" Width="170" DisplayMemberBinding="{Binding IntroducedIn}" />
+                                        <GridViewColumn Header="{l:T '関数'}" Width="200" DisplayMemberBinding="{Binding Name}" />
+                                        <GridViewColumn Header="{l:T 'このクラスでは'}" Width="200" DisplayMemberBinding="{Binding State}" />
+                                        <GridViewColumn Header="{l:T '呼ばれる実装'}" Width="150" DisplayMemberBinding="{Binding ImplementedIn}" />
+                                        <GridViewColumn Header="{l:T '最初に virtual にしたクラス'}" Width="170" DisplayMemberBinding="{Binding IntroducedIn}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -955,20 +956,20 @@
                         <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" />
 
                         <DockPanel Grid.Row="2">
-                            <TextBlock DockPanel.Dock="Top" Margin="0,4,0,2" FontWeight="Bold" Text="メモリ配置" />
+                            <TextBlock DockPanel.Dock="Top" Margin="0,4,0,2" FontWeight="Bold" Text="{l:T 'メモリ配置'}" />
                             <TextBlock x:Name="LayoutSummaryText" DockPanel.Dock="Top" TextWrapping="Wrap" />
                             <ContentControl x:Name="LayoutStripHost" DockPanel.Dock="Top" />
                             <TextBlock DockPanel.Dock="Bottom" Margin="0,4,0,0" Opacity="0.7" TextWrapping="Wrap"
-                                       Text="帯の幅はバイト数に比例（斜線 = 隙間、紫 = コンパイラが足すポインタ）。帯をクリックすると、その行を選びます。行をダブルクリックでコードへ移動。派生クラスはプロジェクト全体（索引ができている分）から探す" />
+                                       Text="{l:T '帯の幅はバイト数に比例（斜線 = 隙間、紫 = コンパイラが足すポインタ）。帯をクリックすると、その行を選びます。行をダブルクリックでコードへ移動。派生クラスはプロジェクト全体（索引ができている分）から探す'}" />
                             <ListView x:Name="LayoutList" MouseDoubleClick="InspectList_MouseDoubleClick"
                                       ItemContainerStyle="{StaticResource LayoutRowStyle}">
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="位置" Width="110" DisplayMemberBinding="{Binding Offset}" />
-                                        <GridViewColumn Header="大きさ" Width="60" DisplayMemberBinding="{Binding Size}" />
-                                        <GridViewColumn Header="名前" Width="200" DisplayMemberBinding="{Binding Name}" />
-                                        <GridViewColumn Header="型" Width="220" DisplayMemberBinding="{Binding TypeName}" />
-                                        <GridViewColumn Header="種類" Width="110" DisplayMemberBinding="{Binding Kind}" />
+                                        <GridViewColumn Header="{l:T '位置'}" Width="110" DisplayMemberBinding="{Binding Offset}" />
+                                        <GridViewColumn Header="{l:T '大きさ'}" Width="60" DisplayMemberBinding="{Binding Size}" />
+                                        <GridViewColumn Header="{l:T '名前'}" Width="200" DisplayMemberBinding="{Binding Name}" />
+                                        <GridViewColumn Header="{l:T '型'}" Width="220" DisplayMemberBinding="{Binding TypeName}" />
+                                        <GridViewColumn Header="{l:T '種類'}" Width="110" DisplayMemberBinding="{Binding Kind}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -977,55 +978,55 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="HistoryTab" Header="履歴">
+            <TabItem x:Name="HistoryTab" Header="{l:T '履歴'}">
                 <DockPanel>
                     <!-- 監視リスト（止まるたびの記録） -->
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <TextBlock DockPanel.Dock="Left" Text="監視する式:" VerticalAlignment="Center" />
-                        <Button x:Name="AddTargetWatchButton" ToolTipService.ShowOnDisabled="True" ToolTip="追跡中の変数を、止まるたびに値を記録する一覧（監視リスト）に足す&#x0a;押せるのは: 「追跡」で値を持つ変数を追跡しているとき" DockPanel.Dock="Right" Content="追跡中の対象を追加" Padding="8,2" Margin="6,0,0,0"
+                        <TextBlock DockPanel.Dock="Left" Text="{l:T '監視する式:'}" VerticalAlignment="Center" />
+                        <Button x:Name="AddTargetWatchButton" ToolTipService.ShowOnDisabled="True" ToolTip="{l:T '追跡中の変数を、止まるたびに値を記録する一覧（監視リスト）に足す&#10;押せるのは: 「追跡」で値を持つ変数を追跡しているとき'}" DockPanel.Dock="Right" Content="{l:T '追跡中の対象を追加'}" Padding="8,2" Margin="6,0,0,0"
                                 IsEnabled="False" Click="AddTargetWatchButton_Click" />
-                        <Button DockPanel.Dock="Right" Content="追加" Padding="8,2" Margin="6,0,0,0" Click="AddWatchButton_Click" />
+                        <Button DockPanel.Dock="Right" Content="{l:T '追加'}" Padding="8,2" Margin="6,0,0,0" Click="AddWatchButton_Click" />
                         <TextBox x:Name="WatchBox" Margin="6,0,0,0" KeyDown="WatchBox_KeyDown"
-                                 ToolTip="ウォッチウィンドウと同じ式（例: player.hp、enemies[0].pos.x）。止まるたびに評価して、変わったら記録する" />
+                                 ToolTip="{l:T 'ウォッチウィンドウと同じ式（例: player.hp、enemies[0].pos.x）。止まるたびに評価して、変わったら記録する'}" />
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button DockPanel.Dock="Right" Content="削除" Padding="8,2" Margin="6,0,0,0" Click="RemoveWatchButton_Click" />
+                        <Button DockPanel.Dock="Right" Content="{l:T '削除'}" Padding="8,2" Margin="6,0,0,0" Click="RemoveWatchButton_Click" />
                         <ListBox x:Name="WatchList" Height="54" />
                     </DockPanel>
                     <TextBlock x:Name="WatchStatusText" DockPanel.Dock="Top" Margin="0,2,0,0" TextWrapping="Wrap" Opacity="0.8" />
 
                     <!-- 変更箇所の記録の状態 -->
                     <DockPanel DockPanel.Dock="Top" Margin="0,6,0,0">
-                        <Button x:Name="StopRecordingButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="記録停止" Padding="8,2"
+                        <Button x:Name="StopRecordingButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="{l:T '記録停止'}" Padding="8,2"
                                 IsEnabled="False" Click="StopRecordingButton_Click"
-                                ToolTip="置いたトレースポイントを消す&#x0a;押せるのは: 「変更箇所で値を記録」で記録しているとき" />
+                                ToolTip="{l:T '置いたトレースポイントを消す&#10;押せるのは: 「変更箇所で値を記録」で記録しているとき'}" />
                         <TextBlock x:Name="RecordingStatusText" VerticalAlignment="Center" TextWrapping="Wrap"
-                                   Text="変更箇所の記録: していません（「追跡」タブの「変更箇所で値を記録」で開始）" />
+                                   Text="{l:T '変更箇所の記録: していません（「追跡」タブの「変更箇所で値を記録」で開始）'}" />
                     </DockPanel>
 
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,6,0,4">
-                        <TextBlock Text="表示:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '表示:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="HistoryFilterBox" Width="160" Margin="6,0,0,0" SelectedIndex="0"
                                   SelectionChanged="HistoryFilterBox_SelectionChanged">
-                            <ComboBoxItem Content="変化した行のみ" Tag="Changed" />
-                            <ComboBoxItem Content="すべて" Tag="All" />
+                            <ComboBoxItem Content="{l:T '変化した行のみ'}" Tag="Changed" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="All" />
                         </ComboBox>
-                        <Button Content="クリア" Padding="8,2" Margin="12,0,0,0" Click="ClearHistoryButton_Click" />
+                        <Button Content="{l:T 'クリア'}" Padding="8,2" Margin="12,0,0,0" Click="ClearHistoryButton_Click" />
                         <TextBlock x:Name="HistoryCountText" Margin="12,0,0,0" VerticalAlignment="Center" Opacity="0.8" />
                     </StackPanel>
 
                     <!-- 数値の履歴のグラフ（開いているときだけ作る） -->
-                    <Expander x:Name="HistoryChartExpander" DockPanel.Dock="Bottom" Header="グラフ" Margin="0,4,0,0"
+                    <Expander x:Name="HistoryChartExpander" DockPanel.Dock="Bottom" Header="{l:T 'グラフ'}" Margin="0,4,0,0"
                               Expanded="HistoryChartExpander_Changed" Collapsed="HistoryChartExpander_Changed"
-                              ToolTip="記録した値のうち数値（int・float・bool、{x=… y=…} のような構造体は成分ごと）を、記録した順に折れ線にする">
+                              ToolTip="{l:T '記録した値のうち数値（int・float・bool、\{x=… y=…\} のような構造体は成分ごと）を、記録した順に折れ線にする'}">
                         <DockPanel Height="230">
                             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,2,0,2">
                                 <ComboBox x:Name="HistoryChartModeBox" Width="190" SelectedIndex="0" Margin="0,0,10,0" SelectionChanged="HistoryChartModeBox_SelectionChanged"
-                                          ToolTip="折れ線 = 選んだ 1 つの式の数の動き。タイミング図 = 全部の式を同じ横軸（記録の番号）で縦に並べ、いつ何が変わったかをそろえて見る">
-                                    <ComboBoxItem Content="折れ線（1 つの式）" Tag="line" />
-                                    <ComboBoxItem Content="タイミング図（全部の式）" Tag="timing" />
+                                          ToolTip="{l:T '折れ線 = 選んだ 1 つの式の数の動き。タイミング図 = 全部の式を同じ横軸（記録の番号）で縦に並べ、いつ何が変わったかをそろえて見る'}">
+                                    <ComboBoxItem Content="{l:T '折れ線（1 つの式）'}" Tag="line" />
+                                    <ComboBoxItem Content="{l:T 'タイミング図（全部の式）'}" Tag="timing" />
                                 </ComboBox>
-                                <TextBlock x:Name="HistoryChartSeriesLabel" Text="式:" VerticalAlignment="Center" />
+                                <TextBlock x:Name="HistoryChartSeriesLabel" Text="{l:T '式:'}" VerticalAlignment="Center" />
                                 <ComboBox x:Name="HistoryChartSeriesBox" Width="260" Margin="6,0,0,0" SelectionChanged="HistoryChartSeriesBox_SelectionChanged" />
                                 <TextBlock x:Name="HistoryChartText" Margin="12,0,0,0" VerticalAlignment="Center" Opacity="0.8" />
                             </StackPanel>
@@ -1045,105 +1046,105 @@
                         <ListView.View>
                             <GridView>
                                 <GridViewColumn Header="#" Width="45" DisplayMemberBinding="{Binding Number}" />
-                                <GridViewColumn Header="きっかけ" Width="90" DisplayMemberBinding="{Binding Trigger}" />
-                                <GridViewColumn Header="式" Width="160" DisplayMemberBinding="{Binding Expression}" />
-                                <GridViewColumn Header="前" Width="130" DisplayMemberBinding="{Binding Before}" />
-                                <GridViewColumn Header="後" Width="130" DisplayMemberBinding="{Binding After}" />
-                                <GridViewColumn Header="関数" Width="160" DisplayMemberBinding="{Binding Function}" />
-                                <GridViewColumn Header="ファイル" Width="120" DisplayMemberBinding="{Binding FileName}" />
-                                <GridViewColumn Header="行" Width="45" DisplayMemberBinding="{Binding Line}" />
+                                <GridViewColumn Header="{l:T 'きっかけ'}" Width="90" DisplayMemberBinding="{Binding Trigger}" />
+                                <GridViewColumn Header="{l:T '式'}" Width="160" DisplayMemberBinding="{Binding Expression}" />
+                                <GridViewColumn Header="{l:T '前'}" Width="130" DisplayMemberBinding="{Binding Before}" />
+                                <GridViewColumn Header="{l:T '後'}" Width="130" DisplayMemberBinding="{Binding After}" />
+                                <GridViewColumn Header="{l:T '関数'}" Width="160" DisplayMemberBinding="{Binding Function}" />
+                                <GridViewColumn Header="{l:T 'ファイル'}" Width="120" DisplayMemberBinding="{Binding FileName}" />
+                                <GridViewColumn Header="{l:T '行'}" Width="45" DisplayMemberBinding="{Binding Line}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="ConditionTab" Header="条件">
+            <TabItem x:Name="ConditionTab" Header="{l:T '条件'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <TextBlock DockPanel.Dock="Left" Text="条件:" VerticalAlignment="Center" />
-                        <Button DockPanel.Dock="Right" Content="追加" Padding="8,2" Margin="6,0,0,0" Click="AddConditionButton_Click" />
+                        <TextBlock DockPanel.Dock="Left" Text="{l:T '条件:'}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="{l:T '追加'}" Padding="8,2" Margin="6,0,0,0" Click="AddConditionButton_Click" />
                         <TextBox x:Name="ConditionBox" Margin="6,0,0,0" KeyDown="ConditionBox_KeyDown"
-                                 ToolTip="成り立っているはずの条件（例: hp_ &gt;= 0、player_ != nullptr、enemies_.size() &lt;= 100）。&#x0a;ブレークポイント・ステップで止まるたびに評価して、破れたら知らせる。実行中は何もしない" />
+                                 ToolTip="{l:T '成り立っているはずの条件（例: hp_ >= 0、player_ != nullptr、enemies_.size() &lt;= 100）。&#10;ブレークポイント・ステップで止まるたびに評価して、破れたら知らせる。実行中は何もしない'}" />
                     </DockPanel>
                     <TextBlock x:Name="ConditionStatusText" DockPanel.Dock="Top" Margin="0,4,0,4" TextWrapping="Wrap" Opacity="0.85" />
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="回数を戻す" Padding="8,2" Margin="6,0,0,0" Click="ResetConditionsButton_Click"
-                                    ToolTip="破れた回数と、破れた範囲を消す（条件は残す）" />
-                            <Button Content="削除" Padding="8,2" Margin="6,0,0,0" Click="RemoveConditionButton_Click" />
+                            <Button Content="{l:T '回数を戻す'}" Padding="8,2" Margin="6,0,0,0" Click="ResetConditionsButton_Click"
+                                    ToolTip="{l:T '破れた回数と、破れた範囲を消す（条件は残す）'}" />
+                            <Button Content="{l:T '削除'}" Padding="8,2" Margin="6,0,0,0" Click="RemoveConditionButton_Click" />
                         </StackPanel>
                         <TextBlock Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Text="「破れた範囲」の 2 か所の間の実行で破れた。間を狭めるには、その間にブレークポイントを足すか、関わる変数を「変更箇所で値を記録」する。破れた・直ったは「履歴」タブにも残る" />
+                                   Text="{l:T '「破れた範囲」の 2 か所の間の実行で破れた。間を狭めるには、その間にブレークポイントを足すか、関わる変数を「変更箇所で値を記録」する。破れた・直ったは「履歴」タブにも残る'}" />
                     </DockPanel>
                     <ListView x:Name="ConditionList" ItemContainerStyle="{StaticResource ConditionRowStyle}"
                               MouseDoubleClick="ConditionList_MouseDoubleClick">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="状態" Width="110" DisplayMemberBinding="{Binding StateText}" />
-                                <GridViewColumn Header="条件" Width="220" DisplayMemberBinding="{Binding Expression}" />
-                                <GridViewColumn Header="破れた回数" Width="70" DisplayMemberBinding="{Binding BrokenCount}" />
-                                <GridViewColumn Header="最後に評価した場所" Width="220" DisplayMemberBinding="{Binding LastChecked}" />
-                                <GridViewColumn Header="破れた範囲（最後）" Width="380" DisplayMemberBinding="{Binding BrokenRange}" />
+                                <GridViewColumn Header="{l:T '状態'}" Width="110" DisplayMemberBinding="{Binding StateText}" />
+                                <GridViewColumn Header="{l:T '条件'}" Width="220" DisplayMemberBinding="{Binding Expression}" />
+                                <GridViewColumn Header="{l:T '破れた回数'}" Width="70" DisplayMemberBinding="{Binding BrokenCount}" />
+                                <GridViewColumn Header="{l:T '最後に評価した場所'}" Width="220" DisplayMemberBinding="{Binding LastChecked}" />
+                                <GridViewColumn Header="{l:T '破れた範囲（最後）'}" Width="380" DisplayMemberBinding="{Binding BrokenRange}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="SnapshotTab" Header="変化">
+            <TabItem x:Name="SnapshotTab" Header="{l:T '変化'}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,0">
-                        <CheckBox x:Name="SnapshotEnabledBox" Content="止まるたびに this のメンバを比べる" VerticalAlignment="Center"
+                        <CheckBox x:Name="SnapshotEnabledBox" Content="{l:T '止まるたびに this のメンバを比べる'}" VerticalAlignment="Center"
                                   Checked="SnapshotEnabledBox_Changed" Unchecked="SnapshotEnabledBox_Changed"
-                                  ToolTip="メンバ関数で止まるたびに、*this のメンバ（400 個・4 段まで）を読んで覚え、同じオブジェクトの前回の停止と比べる。&#x0a;読むのに少し時間がかかる（ステップのたびに読む）ので、使うときだけオンにする" />
-                        <Button x:Name="SnapshotReadButton" ToolTipService.ShowOnDisabled="True" Content="今読む" Padding="8,2" Margin="10,0,0,0" IsEnabled="False" Click="SnapshotReadButton_Click"
-                                ToolTip="止まっている今の *this を読み直す（オンにする前に止まっていたときなど）&#x0a;押せるのは: デバッガで止まっているとき" />
-                        <TextBlock Text="比べる相手:" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                  ToolTip="{l:T 'メンバ関数で止まるたびに、*this のメンバ（400 個・4 段まで）を読んで覚え、同じオブジェクトの前回の停止と比べる。&#10;読むのに少し時間がかかる（ステップのたびに読む）ので、使うときだけオンにする'}" />
+                        <Button x:Name="SnapshotReadButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '今読む'}" Padding="8,2" Margin="10,0,0,0" IsEnabled="False" Click="SnapshotReadButton_Click"
+                                ToolTip="{l:T '止まっている今の *this を読み直す（オンにする前に止まっていたときなど）&#10;押せるのは: デバッガで止まっているとき'}" />
+                        <TextBlock Text="{l:T '比べる相手:'}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <ComboBox x:Name="SnapshotBaseBox" ToolTipService.ShowOnDisabled="True" Width="300" Margin="6,0,0,0" IsEnabled="False" SelectionChanged="SnapshotBaseBox_SelectionChanged"
-                                  ToolTip="同じオブジェクトの前回の停止（既定）か、同じクラスのほかのオブジェクト（前に止まったときの別のインスタンス）&#x0a;選べるのは: 同じクラスのオブジェクトで 2 回以上止まったあと" />
-                        <TextBlock Text="表示:" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                  ToolTip="{l:T '同じオブジェクトの前回の停止（既定）か、同じクラスのほかのオブジェクト（前に止まったときの別のインスタンス）&#10;選べるのは: 同じクラスのオブジェクトで 2 回以上止まったあと'}" />
+                        <TextBlock Text="{l:T '表示:'}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <ComboBox x:Name="SnapshotFilterBox" Width="130" Margin="6,0,0,0" SelectedIndex="0" SelectionChanged="SnapshotFilterBox_SelectionChanged">
-                            <ComboBoxItem Content="変わったものだけ" Tag="Changed" />
-                            <ComboBoxItem Content="すべて" Tag="All" />
+                            <ComboBoxItem Content="{l:T '変わったものだけ'}" Tag="Changed" />
+                            <ComboBoxItem Content="{l:T 'すべて'}" Tag="All" />
                         </ComboBox>
                     </StackPanel>
                     <TextBlock x:Name="SnapshotStatusText" DockPanel.Dock="Top" Margin="0,6,0,4" TextWrapping="Wrap"
-                               Text="「止まるたびに this のメンバを比べる」をオンにしてデバッグすると、メンバ関数で止まるたびに、同じオブジェクトの前回の停止から何が変わったかを出します。" />
+                               Text="{l:T '「止まるたびに this のメンバを比べる」をオンにしてデバッグすると、メンバ関数で止まるたびに、同じオブジェクトの前回の停止から何が変わったかを出します。'}" />
                     <ListView x:Name="SnapshotList" ItemContainerStyle="{StaticResource SnapshotRowStyle}"
                               VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="変化" Width="60" DisplayMemberBinding="{Binding Mark}" />
-                                <GridViewColumn Header="メンバ" Width="240" DisplayMemberBinding="{Binding Path}" />
-                                <GridViewColumn Header="比べる相手" Width="220" DisplayMemberBinding="{Binding Before}" />
-                                <GridViewColumn Header="今" Width="220" DisplayMemberBinding="{Binding After}" />
-                                <GridViewColumn Header="型" Width="200" DisplayMemberBinding="{Binding Type}" />
+                                <GridViewColumn Header="{l:T '変化'}" Width="60" DisplayMemberBinding="{Binding Mark}" />
+                                <GridViewColumn Header="{l:T 'メンバ'}" Width="240" DisplayMemberBinding="{Binding Path}" />
+                                <GridViewColumn Header="{l:T '比べる相手'}" Width="220" DisplayMemberBinding="{Binding Before}" />
+                                <GridViewColumn Header="{l:T '今'}" Width="220" DisplayMemberBinding="{Binding After}" />
+                                <GridViewColumn Header="{l:T '型'}" Width="200" DisplayMemberBinding="{Binding Type}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="MathTab" Header="行列">
+            <TabItem x:Name="MathTab" Header="{l:T '行列'}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,0">
-                        <CheckBox x:Name="MathEnabledBox" Content="止まるたびに読む" VerticalAlignment="Center"
+                        <CheckBox x:Name="MathEnabledBox" Content="{l:T '止まるたびに読む'}" VerticalAlignment="Center"
                                   Checked="MathEnabledBox_Changed" Unchecked="MathEnabledBox_Changed"
-                                  ToolTip="止まるたびに、ローカル変数・this のメンバ・下に入れた式から行列とベクトルを探して読み解く。&#x0a;読むのに少し時間がかかる（ステップのたびに読む）ので、使うときだけオンにする" />
-                        <Button x:Name="MathReadButton" ToolTipService.ShowOnDisabled="True" Content="今読む" Padding="8,2" Margin="10,0,0,0" IsEnabled="False" Click="MathReadButton_Click"
-                                ToolTip="止まっている今の値を読み直す&#x0a;押せるのは: デバッガで止まっているとき" />
-                        <TextBlock Text="式:" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                  ToolTip="{l:T '止まるたびに、ローカル変数・this のメンバ・下に入れた式から行列とベクトルを探して読み解く。&#10;読むのに少し時間がかかる（ステップのたびに読む）ので、使うときだけオンにする'}" />
+                        <Button x:Name="MathReadButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '今読む'}" Padding="8,2" Margin="10,0,0,0" IsEnabled="False" Click="MathReadButton_Click"
+                                ToolTip="{l:T '止まっている今の値を読み直す&#10;押せるのは: デバッガで止まっているとき'}" />
+                        <TextBlock Text="{l:T '式:'}" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <TextBox x:Name="MathExpressionBox" Width="240" Margin="6,0,0,0" KeyDown="MathExpressionBox_KeyDown"
-                                 ToolTip="ウォッチウィンドウと同じ式（例: transformData_->wvp、camera->viewMatrix_、*bones）。&#x0a;型の名前に関係なく、数が 16 個・9 個なら行列、2〜4 個ならベクトルとして読む" />
-                        <Button Content="追加" Padding="8,2" Margin="6,0,0,0" Click="MathAddButton_Click" />
-                        <Button Content="式を消す" Padding="8,2" Margin="6,0,0,0" Click="MathClearButton_Click" />
-                        <CheckBox x:Name="MathProblemsOnlyBox" Content="問題のあるものだけ" Margin="12,0,0,0" VerticalAlignment="Center"
+                                 ToolTip="{l:T 'ウォッチウィンドウと同じ式（例: transformData_->wvp、camera->viewMatrix_、*bones）。&#10;型の名前に関係なく、数が 16 個・9 個なら行列、2〜4 個ならベクトルとして読む'}" />
+                        <Button Content="{l:T '追加'}" Padding="8,2" Margin="6,0,0,0" Click="MathAddButton_Click" />
+                        <Button Content="{l:T '式を消す'}" Padding="8,2" Margin="6,0,0,0" Click="MathClearButton_Click" />
+                        <CheckBox x:Name="MathProblemsOnlyBox" Content="{l:T '問題のあるものだけ'}" Margin="12,0,0,0" VerticalAlignment="Center"
                                   Checked="MathFilter_Changed" Unchecked="MathFilter_Changed" />
                     </StackPanel>
                     <TextBlock x:Name="MathExpressionsText" DockPanel.Dock="Top" Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.8" />
                     <TextBlock x:Name="MathStatusText" DockPanel.Dock="Top" Margin="0,4,0,4" TextWrapping="Wrap"
-                               Text="「止まるたびに読む」をオンにしてデバッグすると、止まった所の行列・ベクトルを、移動・回転・拡大に分けて見せ、おかしい値に印を付けます。" />
+                               Text="{l:T '「止まるたびに読む」をオンにしてデバッグすると、止まった所の行列・ベクトルを、移動・回転・拡大に分けて見せ、おかしい値に印を付けます。'}" />
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="1.2*" MinHeight="60" />
@@ -1153,10 +1154,10 @@
                         <ListView x:Name="MathList" Grid.Row="0" ItemContainerStyle="{StaticResource PipelineRowStyle}" SelectionChanged="MathList_SelectionChanged">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="45" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="名前" Width="240" DisplayMemberBinding="{Binding Name}" />
-                                    <GridViewColumn Header="種類" Width="110" DisplayMemberBinding="{Binding Kind}" />
-                                    <GridViewColumn Header="読み解き" Width="700" DisplayMemberBinding="{Binding Summary}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="45" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T '名前'}" Width="240" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="{l:T '種類'}" Width="110" DisplayMemberBinding="{Binding Kind}" />
+                                    <GridViewColumn Header="{l:T '読み解き'}" Width="700" DisplayMemberBinding="{Binding Summary}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1172,19 +1173,19 @@
                             <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
                             <DockPanel Grid.Column="2">
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                                    <Button x:Name="MathNanButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="NaN の出どころ" Padding="8,2" IsEnabled="False" Click="MathNanButton_Click"
-                                            ToolTip="選んだ行列・ベクトルに値を入れている所（代入・初期化・&amp;x で受け取る所）を探し、&#x0a;そこと、そこから呼ぶ関数の中の、NaN を作りうる計算（0 での割り算・sqrt・acos・正規化・逆行列など）に印を付ける。&#x0a;索引とファイルの文字を使う（ゲームは止まったまま）&#x0a;押せるのは: 上の一覧で、NaN・無限大のある行か × の行を選んだとき（デバッガで止まったまま押す）" />
-                                    <TextBlock x:Name="MathNanStatusText" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Opacity="0.85" Text="NaN・無限大か × の行を選んで押すと、その変数に値を入れている所がここに出ます（止まったまま）。" />
+                                    <Button x:Name="MathNanButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="{l:T 'NaN の出どころ'}" Padding="8,2" IsEnabled="False" Click="MathNanButton_Click"
+                                            ToolTip="{l:T '選んだ行列・ベクトルに値を入れている所（代入・初期化・&amp;x で受け取る所）を探し、&#10;そこと、そこから呼ぶ関数の中の、NaN を作りうる計算（0 での割り算・sqrt・acos・正規化・逆行列など）に印を付ける。&#10;索引とファイルの文字を使う（ゲームは止まったまま）&#10;押せるのは: 上の一覧で、NaN・無限大のある行か × の行を選んだとき（デバッガで止まったまま押す）'}" />
+                                    <TextBlock x:Name="MathNanStatusText" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'NaN・無限大か × の行を選んで押すと、その変数に値を入れている所がここに出ます（止まったまま）。'}" />
                                 </DockPanel>
                                 <ListView x:Name="MathNanList" ItemContainerStyle="{StaticResource PipelineRowStyle}" MouseDoubleClick="MathNanList_MouseDoubleClick">
                                     <ListView.View>
                                         <GridView>
                                             <GridViewColumn Header="" Width="24" DisplayMemberBinding="{Binding StateText}" />
-                                            <GridViewColumn Header="何" Width="110" DisplayMemberBinding="{Binding Kind}" />
-                                            <GridViewColumn Header="関数" Width="170" DisplayMemberBinding="{Binding Function}" />
-                                            <GridViewColumn Header="場所" Width="120" DisplayMemberBinding="{Binding Place}" />
-                                            <GridViewColumn Header="行" Width="320" DisplayMemberBinding="{Binding Text}" />
-                                            <GridViewColumn Header="NaN になりうる理由" Width="420" DisplayMemberBinding="{Binding Risk}" />
+                                            <GridViewColumn Header="{l:T '何'}" Width="110" DisplayMemberBinding="{Binding Kind}" />
+                                            <GridViewColumn Header="{l:T '関数'}" Width="170" DisplayMemberBinding="{Binding Function}" />
+                                            <GridViewColumn Header="{l:T '場所'}" Width="120" DisplayMemberBinding="{Binding Place}" />
+                                            <GridViewColumn Header="{l:T '行'}" Width="320" DisplayMemberBinding="{Binding Text}" />
+                                            <GridViewColumn Header="{l:T 'NaN になりうる理由'}" Width="420" DisplayMemberBinding="{Binding Risk}" />
                                         </GridView>
                                     </ListView.View>
                                 </ListView>
@@ -1194,28 +1195,28 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="BufferTab" Header="バッファ">
+            <TabItem x:Name="BufferTab" Header="{l:T 'バッファ'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <TextBlock Text="読む式:" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T '読む式:'}" VerticalAlignment="Center" />
                         <ComboBox x:Name="BufferExpressionBox" IsEditable="True" Width="260" Margin="6,0,0,4"
-                                  ToolTip="ウォッチウィンドウと同じ式。頂点・インデックス・StructuredBuffer など、数が並んだもの。&#x0a;例: vertexData（Map した先のポインタ）・modelData.vertices（std::vector）・instanceData_・(VertexData*)mapped&#x0a;void* のときは (型*) を付ける" />
-                        <TextBlock Text="個数:" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                  ToolTip="{l:T 'ウォッチウィンドウと同じ式。頂点・インデックス・StructuredBuffer など、数が並んだもの。&#10;例: vertexData（Map した先のポインタ）・modelData.vertices（std::vector）・instanceData_・(VertexData*)mapped&#10;void* のときは (型*) を付ける'}" />
+                        <TextBlock Text="{l:T '個数:'}" Margin="10,0,0,0" VerticalAlignment="Center" />
                         <TextBox x:Name="BufferCountBox" Width="60" Margin="6,0,0,4"
-                                 ToolTip="読む数。空なら、vector・配列はその数、ポインタはメモリの領域の終わりまで（末尾の 0 だけの行は省く）" />
-                        <TextBlock Text="インデックス:" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                 ToolTip="{l:T '読む数。空なら、vector・配列はその数、ポインタはメモリの領域の終わりまで（末尾の 0 だけの行は省く）'}" />
+                        <TextBlock Text="{l:T 'インデックス:'}" Margin="10,0,0,0" VerticalAlignment="Center" />
                         <ComboBox x:Name="BufferIndexBox" IsEditable="True" Width="200" Margin="6,0,0,4"
-                                  ToolTip="（なくてもよい）三角形の頂点の番号が並んだもの。例: indexData・modelData.indices&#x0a;入れると、頂点の数を超える番号・面積 0 の三角形を調べ、その形で線を引く。空なら頂点の順に 3 つずつ" />
-                        <TextBox x:Name="BufferIndexCountBox" Width="60" Margin="6,0,0,4" ToolTip="インデックスの個数（空なら自動）" />
-                        <Button x:Name="BufferFindButton" ToolTipService.ShowOnDisabled="True" Content="候補を探す" Padding="8,2" Margin="10,0,0,4" IsEnabled="False" Click="BufferFindButton_Click"
-                                ToolTip="止まっている所のローカル変数と this のメンバから、ポインタ・vector・配列を探して、上の欄の候補に入れる&#x0a;押せるのは: デバッガで止まっているとき" />
-                        <Button x:Name="BufferReadButton" ToolTipService.ShowOnDisabled="True" Content="読む" Padding="12,2" Margin="6,0,0,4" IsEnabled="False" Click="BufferReadButton_Click"
-                                ToolTip="ゲームのメモリから中身をまとめて読む（ゲームは止まったまま・中身は書き換えない）&#x0a;押せるのは: デバッガで止まっているとき" />
-                        <CheckBox x:Name="BufferProblemsOnlyBox" Content="印のある行だけ" Margin="12,0,0,4" VerticalAlignment="Center"
+                                  ToolTip="{l:T '（なくてもよい）三角形の頂点の番号が並んだもの。例: indexData・modelData.indices&#10;入れると、頂点の数を超える番号・面積 0 の三角形を調べ、その形で線を引く。空なら頂点の順に 3 つずつ'}" />
+                        <TextBox x:Name="BufferIndexCountBox" Width="60" Margin="6,0,0,4" ToolTip="{l:T 'インデックスの個数（空なら自動）'}" />
+                        <Button x:Name="BufferFindButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '候補を探す'}" Padding="8,2" Margin="10,0,0,4" IsEnabled="False" Click="BufferFindButton_Click"
+                                ToolTip="{l:T '止まっている所のローカル変数と this のメンバから、ポインタ・vector・配列を探して、上の欄の候補に入れる&#10;押せるのは: デバッガで止まっているとき'}" />
+                        <Button x:Name="BufferReadButton" ToolTipService.ShowOnDisabled="True" Content="{l:T '読む'}" Padding="12,2" Margin="6,0,0,4" IsEnabled="False" Click="BufferReadButton_Click"
+                                ToolTip="{l:T 'ゲームのメモリから中身をまとめて読む（ゲームは止まったまま・中身は書き換えない）&#10;押せるのは: デバッガで止まっているとき'}" />
+                        <CheckBox x:Name="BufferProblemsOnlyBox" Content="{l:T '印のある行だけ'}" Margin="12,0,0,4" VerticalAlignment="Center"
                                   Checked="BufferFilter_Changed" Unchecked="BufferFilter_Changed" />
                     </WrapPanel>
                     <TextBlock x:Name="BufferStatusText" DockPanel.Dock="Top" Margin="0,2,0,4" TextWrapping="Wrap"
-                               Text="デバッガで止めて、読む式（Map した先のポインタ・頂点の vector など）を入れて「読む」を押すと、中身を表と絵で見せ、NaN・全部 0・長さが 1 でない法線・範囲の外のインデックスなどに印を付けます。" />
+                               Text="{l:T 'デバッガで止めて、読む式（Map した先のポインタ・頂点の vector など）を入れて「読む」を押すと、中身を表と絵で見せ、NaN・全部 0・長さが 1 でない法線・範囲の外のインデックスなどに印を付けます。'}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.3*" MinWidth="120" />
@@ -1231,12 +1232,12 @@
                         <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
                         <DockPanel Grid.Column="2">
                             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,4">
-                                <TextBlock Text="向き:" VerticalAlignment="Center" />
+                                <TextBlock Text="{l:T '向き:'}" VerticalAlignment="Center" />
                                 <ComboBox x:Name="BufferViewBox" Width="90" Margin="6,0,0,0" SelectedIndex="0" SelectionChanged="BufferViewBox_SelectionChanged">
-                                    <ComboBoxItem Content="斜め" />
-                                    <ComboBoxItem Content="正面" />
-                                    <ComboBoxItem Content="上から" />
-                                    <ComboBoxItem Content="横から" />
+                                    <ComboBoxItem Content="{l:T '斜め'}" />
+                                    <ComboBoxItem Content="{l:T '正面'}" />
+                                    <ComboBoxItem Content="{l:T '上から'}" />
+                                    <ComboBoxItem Content="{l:T '横から'}" />
                                 </ComboBox>
                                 <ContentControl x:Name="BufferLegendHost" Margin="10,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
@@ -1246,21 +1247,21 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="LeakTab" Header="メモリリーク">
+            <TabItem x:Name="LeakTab" Header="{l:T 'メモリリーク'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="LeakReadButton" Content="出力から読む" Padding="8,2" Margin="0,0,0,4" Click="LeakReadButton_Click"
-                                ToolTip="出力ウィンドウ（デバッグ）の、いちばん最後の「Detected memory leaks!」の一覧を読む。&#x0a;デバッグを終えたときにも自動で読む" />
-                        <Button x:Name="LeakBreakButton" ToolTipService.ShowOnDisabled="True" Content="この番号で止めてデバッグを始める" Padding="8,2" Margin="8,0,0,4" IsEnabled="False" Click="LeakBreakButton_Click"
-                                ToolTip="次のデバッグで、選んだ番号のメモリを確保した瞬間に止める（_crtBreakAlloc に番号を入れる）。&#x0a;止まったら、呼び出し履歴を上にたどると new・malloc した所が分かる。&#x0a;押せるのは: 一覧で 1 件選んでいて、デバッグしていないとき" />
-                        <Button x:Name="LeakCancelButton" Content="止めるのをやめる" Padding="8,2" Margin="8,0,0,4" Click="LeakCancelButton_Click" Visibility="Collapsed"
-                                ToolTip="次のデバッグで止める予約を取り消す（入れた一時的なブレークポイントも消す）" />
-                        <CheckBox x:Name="LeakGroupBox" Content="同じ大きさ・同じ場所をまとめる" Margin="12,0,0,4" VerticalAlignment="Center" IsChecked="True"
+                        <Button x:Name="LeakReadButton" Content="{l:T '出力から読む'}" Padding="8,2" Margin="0,0,0,4" Click="LeakReadButton_Click"
+                                ToolTip="{l:T '出力ウィンドウ（デバッグ）の、いちばん最後の「Detected memory leaks!」の一覧を読む。&#10;デバッグを終えたときにも自動で読む'}" />
+                        <Button x:Name="LeakBreakButton" ToolTipService.ShowOnDisabled="True" Content="{l:T 'この番号で止めてデバッグを始める'}" Padding="8,2" Margin="8,0,0,4" IsEnabled="False" Click="LeakBreakButton_Click"
+                                ToolTip="{l:T '次のデバッグで、選んだ番号のメモリを確保した瞬間に止める（_crtBreakAlloc に番号を入れる）。&#10;止まったら、呼び出し履歴を上にたどると new・malloc した所が分かる。&#10;押せるのは: 一覧で 1 件選んでいて、デバッグしていないとき'}" />
+                        <Button x:Name="LeakCancelButton" Content="{l:T '止めるのをやめる'}" Padding="8,2" Margin="8,0,0,4" Click="LeakCancelButton_Click" Visibility="Collapsed"
+                                ToolTip="{l:T '次のデバッグで止める予約を取り消す（入れた一時的なブレークポイントも消す）'}" />
+                        <CheckBox x:Name="LeakGroupBox" Content="{l:T '同じ大きさ・同じ場所をまとめる'}" Margin="12,0,0,4" VerticalAlignment="Center" IsChecked="True"
                                   Checked="LeakFilter_Changed" Unchecked="LeakFilter_Changed"
-                                  ToolTip="ループの中で new して消し忘れると、同じ大きさのものがたくさん出る。まとめると、どれが同じ原因か見やすい" />
+                                  ToolTip="{l:T 'ループの中で new して消し忘れると、同じ大きさのものがたくさん出る。まとめると、どれが同じ原因か見やすい'}" />
                     </WrapPanel>
                     <TextBlock x:Name="LeakStatusText" DockPanel.Dock="Top" Margin="0,2,0,4" TextWrapping="Wrap"
-                               Text="デバッグを終えると、出力ウィンドウのメモリリークの一覧（_CrtDumpMemoryLeaks の結果）をここに並べます。" />
+                               Text="{l:T 'デバッグを終えると、出力ウィンドウのメモリリークの一覧（_CrtDumpMemoryLeaks の結果）をここに並べます。'}" />
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="1.5*" MinHeight="60" />
@@ -1271,12 +1272,12 @@
                                   MouseDoubleClick="LeakList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="番号" Width="70" DisplayMemberBinding="{Binding NumberText}" />
-                                    <GridViewColumn Header="大きさ" Width="90" DisplayMemberBinding="{Binding SizeText}" />
-                                    <GridViewColumn Header="数" Width="50" DisplayMemberBinding="{Binding CountText}" />
-                                    <GridViewColumn Header="確保した所" Width="220" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="中身の見当" Width="320" DisplayMemberBinding="{Binding Guess}" />
-                                    <GridViewColumn Header="先頭のバイト" Width="300" DisplayMemberBinding="{Binding DataText}" />
+                                    <GridViewColumn Header="{l:T '番号'}" Width="70" DisplayMemberBinding="{Binding NumberText}" />
+                                    <GridViewColumn Header="{l:T '大きさ'}" Width="90" DisplayMemberBinding="{Binding SizeText}" />
+                                    <GridViewColumn Header="{l:T '数'}" Width="50" DisplayMemberBinding="{Binding CountText}" />
+                                    <GridViewColumn Header="{l:T '確保した所'}" Width="220" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '中身の見当'}" Width="320" DisplayMemberBinding="{Binding Guess}" />
+                                    <GridViewColumn Header="{l:T '先頭のバイト'}" Width="300" DisplayMemberBinding="{Binding DataText}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1290,11 +1291,11 @@
             <TabItem x:Name="GpuTab" Header="GPU">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="GpuCheckButton" DockPanel.Dock="Left" Content="シェーダーと比べる" Padding="8,2" Click="GpuCheckButton_Click"
-                                ToolTip="ソリューションのフォルダの下の .hlsl / .hlsli を読み、cbuffer・ConstantBuffer&lt;T&gt;・StructuredBuffer&lt;T&gt; ごとに、&#x0a;名前の合う C++ の構造体（プロジェクトの索引から）と、何バイト目に何があるかを比べる" />
-                        <CheckBox x:Name="GpuProblemsOnlyBox" DockPanel.Dock="Left" Content="問題のあるものだけ" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <Button x:Name="GpuCheckButton" DockPanel.Dock="Left" Content="{l:T 'シェーダーと比べる'}" Padding="8,2" Click="GpuCheckButton_Click"
+                                ToolTip="{l:T 'ソリューションのフォルダの下の .hlsl / .hlsli を読み、cbuffer・ConstantBuffer&lt;T>・StructuredBuffer&lt;T> ごとに、&#10;名前の合う C++ の構造体（プロジェクトの索引から）と、何バイト目に何があるかを比べる'}" />
+                        <CheckBox x:Name="GpuProblemsOnlyBox" DockPanel.Dock="Left" Content="{l:T '問題のあるものだけ'}" Margin="10,0,0,0" VerticalAlignment="Center"
                                   Checked="GpuFilter_Changed" Unchecked="GpuFilter_Changed" />
-                        <TextBlock x:Name="GpuStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="「シェーダーと比べる」を押すと、cbuffer・StructuredBuffer と C++ の構造体の並びを比べます（索引ができてから）。" />
+                        <TextBlock x:Name="GpuStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T '「シェーダーと比べる」を押すと、cbuffer・StructuredBuffer と C++ の構造体の並びを比べます（索引ができてから）。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1306,44 +1307,44 @@
                                   SelectionChanged="GpuBufferList_SelectionChanged" MouseDoubleClick="GpuBufferList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="80" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="シェーダーのバッファ" Width="260" DisplayMemberBinding="{Binding Title}" />
-                                    <GridViewColumn Header="場所" Width="150" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="C++ の構造体" Width="230" DisplayMemberBinding="{Binding CppName}" />
-                                    <GridViewColumn Header="結果" Width="520" DisplayMemberBinding="{Binding Summary}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="80" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T 'シェーダーのバッファ'}" Width="260" DisplayMemberBinding="{Binding Title}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="150" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T 'C++ の構造体'}" Width="230" DisplayMemberBinding="{Binding CppName}" />
+                                    <GridViewColumn Header="{l:T '結果'}" Width="520" DisplayMemberBinding="{Binding Summary}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
                         <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="Transparent" />
                         <DockPanel Grid.Row="2">
                             <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4">
-                                <TextBlock DockPanel.Dock="Left" Text="比べる C++ の構造体:" VerticalAlignment="Center" />
-                                <Button x:Name="GpuCppButton" ToolTipService.ShowOnDisabled="True" ToolTip="比べている C++ の構造体の定義を開く&#x0a;押せるのは: 上の一覧で、相手の C++ の構造体が見つかったバッファを選んだとき" DockPanel.Dock="Right" Content="C++ の定義へ" Padding="8,2" Margin="6,0,0,0"
+                                <TextBlock DockPanel.Dock="Left" Text="{l:T '比べる C++ の構造体:'}" VerticalAlignment="Center" />
+                                <Button x:Name="GpuCppButton" ToolTipService.ShowOnDisabled="True" ToolTip="{l:T '比べている C++ の構造体の定義を開く&#10;押せるのは: 上の一覧で、相手の C++ の構造体が見つかったバッファを選んだとき'}" DockPanel.Dock="Right" Content="{l:T 'C++ の定義へ'}" Padding="8,2" Margin="6,0,0,0"
                                         IsEnabled="False" Click="GpuCppButton_Click" />
                                 <ComboBox x:Name="GpuCandidateBox" ToolTipService.ShowOnDisabled="True" Margin="6,0,0,0" MinWidth="200" IsEnabled="False"
                                           SelectionChanged="GpuCandidateBox_SelectionChanged"
-                                          ToolTip="名前の似ている順の候補。選び間違えていたら、ここで選び直す&#x0a;選べるのは: 上の一覧で、相手の候補があるバッファを選んだとき" />
+                                          ToolTip="{l:T '名前の似ている順の候補。選び間違えていたら、ここで選び直す&#10;選べるのは: 上の一覧で、相手の候補があるバッファを選んだとき'}" />
                             </DockPanel>
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                                <Button x:Name="GpuReadValuesButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="止まっている所の値を読む" Padding="8,2" IsEnabled="False"
+                                <Button x:Name="GpuReadValuesButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="{l:T '止まっている所の値を読む'}" Padding="8,2" IsEnabled="False"
                                         Click="GpuReadValuesButton_Click"
-                                        ToolTip="デバッガで止まっているとき、この C++ の構造体の変数（ローカル変数・*this のメンバ・Map した先のポインタ）を探して、&#x0a;メンバの値（C++ の値）と、HLSL の位置から GPU が読むはずの値（GPU が読む値）を並べる。ずれていると 2 つが違う&#x0a;押せるのは: 上の一覧で、相手の C++ の構造体が見つかったバッファを選んだとき（読むのはデバッガで止まっているとき）" />
+                                        ToolTip="{l:T 'デバッガで止まっているとき、この C++ の構造体の変数（ローカル変数・*this のメンバ・Map した先のポインタ）を探して、&#10;メンバの値（C++ の値）と、HLSL の位置から GPU が読むはずの値（GPU が読む値）を並べる。ずれていると 2 つが違う&#10;押せるのは: 上の一覧で、相手の C++ の構造体が見つかったバッファを選んだとき（読むのはデバッガで止まっているとき）'}" />
                                 <ComboBox x:Name="GpuInstanceBox" Margin="6,0,0,0" MinWidth="220" IsEditable="True"
-                                          ToolTip="読む変数の式。見つからなければ、*materialData_ のように自分で書く" />
+                                          ToolTip="{l:T '読む変数の式。見つからなければ、*materialData_ のように自分で書く'}" />
                             </DockPanel>
                             <TextBlock x:Name="GpuDetailText" DockPanel.Dock="Top" Margin="0,0,0,4" TextWrapping="Wrap" Opacity="0.85"
-                                       Text="上の一覧でバッファを選ぶと、ここに 1 メンバずつの比較が出ます。デバッガで止まっているときは「止まっている所の値を読む」で値も出ます。" />
+                                       Text="{l:T '上の一覧でバッファを選ぶと、ここに 1 メンバずつの比較が出ます。デバッガで止まっているときは「止まっている所の値を読む」で値も出ます。'}" />
                             <ListView x:Name="GpuRowList" ItemContainerStyle="{StaticResource GpuLayoutRowStyle}" MouseDoubleClick="GpuRowList_MouseDoubleClick">
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="状態" Width="70" DisplayMemberBinding="{Binding StateText}" />
-                                        <GridViewColumn Header="位置" Width="60" DisplayMemberBinding="{Binding OffsetText}" />
-                                        <GridViewColumn Header="レジスタ" Width="60" DisplayMemberBinding="{Binding Register}" />
+                                        <GridViewColumn Header="{l:T '状態'}" Width="70" DisplayMemberBinding="{Binding StateText}" />
+                                        <GridViewColumn Header="{l:T '位置'}" Width="60" DisplayMemberBinding="{Binding OffsetText}" />
+                                        <GridViewColumn Header="{l:T 'レジスタ'}" Width="60" DisplayMemberBinding="{Binding Register}" />
                                         <GridViewColumn Header="HLSL" Width="250" DisplayMemberBinding="{Binding Hlsl}" />
-                                        <GridViewColumn Header="C++（同じ位置）" Width="250" DisplayMemberBinding="{Binding Cpp}" />
-                                        <GridViewColumn Header="C++ の値" Width="200" DisplayMemberBinding="{Binding CppValue}" />
-                                        <GridViewColumn Header="GPU が読む値" Width="200" DisplayMemberBinding="{Binding GpuValue}" />
-                                        <GridViewColumn Header="説明" Width="560" DisplayMemberBinding="{Binding Note}" />
+                                        <GridViewColumn Header="{l:T 'C++（同じ位置）'}" Width="250" DisplayMemberBinding="{Binding Cpp}" />
+                                        <GridViewColumn Header="{l:T 'C++ の値'}" Width="200" DisplayMemberBinding="{Binding CppValue}" />
+                                        <GridViewColumn Header="{l:T 'GPU が読む値'}" Width="200" DisplayMemberBinding="{Binding GpuValue}" />
+                                        <GridViewColumn Header="{l:T '説明'}" Width="560" DisplayMemberBinding="{Binding Note}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -1352,15 +1353,15 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="PipelineTab" Header="パイプライン">
+            <TabItem x:Name="PipelineTab" Header="{l:T 'パイプライン'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="PipelineCheckButton" DockPanel.Dock="Left" Content="パイプラインを調べる" Padding="8,2" Click="PipelineCheckButton_Click"
-                                ToolTip="CreateGraphicsPipelineState を呼んでいる所ごとに、C++ で組み立てた設定（ルートシグネチャ・入力レイアウト・レンダーターゲット）と、&#x0a;そこで使うシェーダー（.hlsl）の使うレジスタ・入力・出力を突き合わせる（索引を使う。シェーダーはソリューションのフォルダの下から読む）" />
-                        <CheckBox x:Name="PipelineProblemsOnlyBox" DockPanel.Dock="Left" Content="問題のある行だけ" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <Button x:Name="PipelineCheckButton" DockPanel.Dock="Left" Content="{l:T 'パイプラインを調べる'}" Padding="8,2" Click="PipelineCheckButton_Click"
+                                ToolTip="{l:T 'CreateGraphicsPipelineState を呼んでいる所ごとに、C++ で組み立てた設定（ルートシグネチャ・入力レイアウト・レンダーターゲット）と、&#10;そこで使うシェーダー（.hlsl）の使うレジスタ・入力・出力を突き合わせる（索引を使う。シェーダーはソリューションのフォルダの下から読む）'}" />
+                        <CheckBox x:Name="PipelineProblemsOnlyBox" DockPanel.Dock="Left" Content="{l:T '問題のある行だけ'}" Margin="10,0,0,0" VerticalAlignment="Center"
                                   Checked="PipelineFilter_Changed" Unchecked="PipelineFilter_Changed"
-                                  ToolTip="下の一覧を、× と ! と読めなかった行だけにする" />
-                        <TextBlock x:Name="PipelineStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="「パイプラインを調べる」を押すと、PSO の設定（ルートシグネチャ・入力レイアウトなど）とシェーダーを突き合わせます。" />
+                                  ToolTip="{l:T '下の一覧を、× と ! と読めなかった行だけにする'}" />
+                        <TextBlock x:Name="PipelineStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T '「パイプラインを調べる」を押すと、PSO の設定（ルートシグネチャ・入力レイアウトなど）とシェーダーを突き合わせます。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1372,32 +1373,32 @@
                                   SelectionChanged="PipelineList_SelectionChanged" MouseDoubleClick="PipelineList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="90" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="作っている関数" Width="260" DisplayMemberBinding="{Binding Function}" />
-                                    <GridViewColumn Header="シェーダー" Width="300" DisplayMemberBinding="{Binding Shaders}" />
-                                    <GridViewColumn Header="ルートシグネチャ" Width="170" DisplayMemberBinding="{Binding RootSignature}" />
-                                    <GridViewColumn Header="結果" Width="560" DisplayMemberBinding="{Binding Summary}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="90" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T '作っている関数'}" Width="260" DisplayMemberBinding="{Binding Function}" />
+                                    <GridViewColumn Header="{l:T 'シェーダー'}" Width="300" DisplayMemberBinding="{Binding Shaders}" />
+                                    <GridViewColumn Header="{l:T 'ルートシグネチャ'}" Width="170" DisplayMemberBinding="{Binding RootSignature}" />
+                                    <GridViewColumn Header="{l:T '結果'}" Width="560" DisplayMemberBinding="{Binding Summary}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
                         <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="Transparent" />
                         <DockPanel Grid.Row="2">
                             <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4">
-                                <Button x:Name="PipelineShaderButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="シェーダーへ" Padding="8,2" Margin="6,0,0,0" IsEnabled="False"
-                                        Click="PipelineShaderButton_Click" ToolTip="選んだ行のシェーダー側（宣言・入出力の構造体）を開く&#x0a;押せるのは: 下の一覧で、シェーダー側の場所がある行を選んだとき" />
-                                <Button x:Name="PipelineCppButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="C++ へ" Padding="8,2" Margin="6,0,0,0" IsEnabled="False"
-                                        Click="PipelineCppButton_Click" ToolTip="選んだ行の C++ 側（ルートパラメータ・入力レイアウトの要素・RTVFormats を書いた行）を開く&#x0a;押せるのは: 下の一覧で、C++ 側の場所がある行を選んだとき" />
+                                <Button x:Name="PipelineShaderButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="{l:T 'シェーダーへ'}" Padding="8,2" Margin="6,0,0,0" IsEnabled="False"
+                                        Click="PipelineShaderButton_Click" ToolTip="{l:T '選んだ行のシェーダー側（宣言・入出力の構造体）を開く&#10;押せるのは: 下の一覧で、シェーダー側の場所がある行を選んだとき'}" />
+                                <Button x:Name="PipelineCppButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Right" Content="{l:T 'C++ へ'}" Padding="8,2" Margin="6,0,0,0" IsEnabled="False"
+                                        Click="PipelineCppButton_Click" ToolTip="{l:T '選んだ行の C++ 側（ルートパラメータ・入力レイアウトの要素・RTVFormats を書いた行）を開く&#10;押せるのは: 下の一覧で、C++ 側の場所がある行を選んだとき'}" />
                                 <TextBlock x:Name="PipelineDetailText" VerticalAlignment="Center" TextWrapping="Wrap" Opacity="0.85" />
                             </DockPanel>
                             <ListView x:Name="PipelineRowList" ItemContainerStyle="{StaticResource PipelineRowStyle}"
                                       SelectionChanged="PipelineRowList_SelectionChanged" MouseDoubleClick="PipelineRowList_MouseDoubleClick">
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="状態" Width="45" DisplayMemberBinding="{Binding StateText}" />
-                                        <GridViewColumn Header="項目" Width="100" DisplayMemberBinding="{Binding Section}" />
+                                        <GridViewColumn Header="{l:T '状態'}" Width="45" DisplayMemberBinding="{Binding StateText}" />
+                                        <GridViewColumn Header="{l:T '項目'}" Width="100" DisplayMemberBinding="{Binding Section}" />
                                         <GridViewColumn Header="C++" Width="300" DisplayMemberBinding="{Binding Cpp}" />
-                                        <GridViewColumn Header="シェーダー" Width="300" DisplayMemberBinding="{Binding Shader}" />
-                                        <GridViewColumn Header="説明" Width="620" DisplayMemberBinding="{Binding Message}" />
+                                        <GridViewColumn Header="{l:T 'シェーダー'}" Width="300" DisplayMemberBinding="{Binding Shader}" />
+                                        <GridViewColumn Header="{l:T '説明'}" Width="620" DisplayMemberBinding="{Binding Message}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -1409,18 +1410,18 @@
             <TabItem x:Name="D3dTab" Header="D3D">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <CheckBox x:Name="D3dEnabledBox" DockPanel.Dock="Left" Content="止まったとき・終えたときに読む" IsChecked="True" VerticalAlignment="Center"
-                                  ToolTip="デバッガで止まったときとデバッグを終えたときに、出力ウィンドウ（デバッグ）の続きを読み、D3D12・DXGI のエラーと警告を集める。&#x0a;ゲームが動いている間は何もしない" />
-                        <Button DockPanel.Dock="Left" Content="今読む" Padding="8,2" Margin="10,0,0,0" Click="D3dReadButton_Click"
-                                ToolTip="出力ウィンドウ（デバッグ）の続きを今読む（動いている間でも読める）" />
-                        <Button DockPanel.Dock="Left" Content="消す" Padding="8,2" Margin="6,0,0,0" Click="D3dClearButton_Click" ToolTip="一覧を空にする（出力ウィンドウはそのまま）" />
-                        <CheckBox x:Name="D3dWarningsBox" DockPanel.Dock="Left" Content="警告も出す" IsChecked="True" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <CheckBox x:Name="D3dEnabledBox" DockPanel.Dock="Left" Content="{l:T '止まったとき・終えたときに読む'}" IsChecked="True" VerticalAlignment="Center"
+                                  ToolTip="{l:T 'デバッガで止まったときとデバッグを終えたときに、出力ウィンドウ（デバッグ）の続きを読み、D3D12・DXGI のエラーと警告を集める。&#10;ゲームが動いている間は何もしない'}" />
+                        <Button DockPanel.Dock="Left" Content="{l:T '今読む'}" Padding="8,2" Margin="10,0,0,0" Click="D3dReadButton_Click"
+                                ToolTip="{l:T '出力ウィンドウ（デバッグ）の続きを今読む（動いている間でも読める）'}" />
+                        <Button DockPanel.Dock="Left" Content="{l:T '消す'}" Padding="8,2" Margin="6,0,0,0" Click="D3dClearButton_Click" ToolTip="{l:T '一覧を空にする（出力ウィンドウはそのまま）'}" />
+                        <CheckBox x:Name="D3dWarningsBox" DockPanel.Dock="Left" Content="{l:T '警告も出す'}" IsChecked="True" Margin="10,0,0,0" VerticalAlignment="Center"
                                   Checked="D3dFilter_Changed" Unchecked="D3dFilter_Changed" />
-                        <Button x:Name="D3dPipelineButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="パイプラインタブで調べる" Padding="8,2" Margin="10,0,0,0" IsEnabled="False"
+                        <Button x:Name="D3dPipelineButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="{l:T 'パイプラインタブで調べる'}" Padding="8,2" Margin="10,0,0,0" IsEnabled="False"
                                 Click="D3dPipelineButton_Click"
-                                ToolTip="ルートシグネチャ・入力レイアウト・VS → PS・出力の形式などのエラーのとき、パイプラインタブへ移り、止まった所に近い PSO を選ぶ（まだなら調べる）&#x0a;押せるのは: 一覧で、パイプラインに関わるエラー（ルートシグネチャ・入力レイアウト・出力の形式など）を選んだとき" />
+                                ToolTip="{l:T 'ルートシグネチャ・入力レイアウト・VS → PS・出力の形式などのエラーのとき、パイプラインタブへ移り、止まった所に近い PSO を選ぶ（まだなら調べる）&#10;押せるのは: 一覧で、パイプラインに関わるエラー（ルートシグネチャ・入力レイアウト・出力の形式など）を選んだとき'}" />
                         <TextBlock x:Name="D3dStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85"
-                                   Text="D3D12・DXGI のエラー・警告はまだ出ていません。" />
+                                   Text="{l:T 'D3D12・DXGI のエラー・警告はまだ出ていません。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1433,12 +1434,12 @@
                                   SelectionChanged="D3dList_SelectionChanged" MouseDoubleClick="D3dList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="種類" Width="110" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="回数" Width="45" DisplayMemberBinding="{Binding CountText}" />
-                                    <GridViewColumn Header="関数" Width="280" DisplayMemberBinding="{Binding Function}" />
-                                    <GridViewColumn Header="内容" Width="300" DisplayMemberBinding="{Binding Summary}" />
-                                    <GridViewColumn Header="場所" Width="150" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="本文" Width="700" DisplayMemberBinding="{Binding Body}" />
+                                    <GridViewColumn Header="{l:T '種類'}" Width="110" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T '回数'}" Width="45" DisplayMemberBinding="{Binding CountText}" />
+                                    <GridViewColumn Header="{l:T '関数'}" Width="280" DisplayMemberBinding="{Binding Function}" />
+                                    <GridViewColumn Header="{l:T '内容'}" Width="300" DisplayMemberBinding="{Binding Summary}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="150" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '本文'}" Width="700" DisplayMemberBinding="{Binding Body}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1449,9 +1450,9 @@
                         <ListView x:Name="D3dSiteList" Grid.Row="3" ItemContainerStyle="{StaticResource PipelineRowStyle}" MouseDoubleClick="D3dSiteList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="候補" Width="230" DisplayMemberBinding="{Binding Kind}" />
-                                    <GridViewColumn Header="場所" Width="180" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="行" Width="700" DisplayMemberBinding="{Binding Text}" />
+                                    <GridViewColumn Header="{l:T '候補'}" Width="230" DisplayMemberBinding="{Binding Kind}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="180" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '行'}" Width="700" DisplayMemberBinding="{Binding Text}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1459,15 +1460,15 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="FrameTab" Header="毎フレーム">
+            <TabItem x:Name="FrameTab" Header="{l:T '毎フレーム'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="FrameCheckButton" DockPanel.Dock="Left" Content="毎フレームの重い処理を探す" Padding="8,2" Click="FrameCheckButton_Click"
-                                ToolTip="メインループ（PeekMessage・ProcessMessage を呼ぶループなど）から呼び出しをたどり、毎フレーム呼ばれる関数の中の&#x0a;GPU のリソースを作る・シェーダーのコンパイル・ファイルを読む・new・OutputDebugString などを探す（索引を使う）" />
-                        <CheckBox x:Name="FrameShowInfoBox" DockPanel.Dock="Left" Content="参考（・）も出す" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <Button x:Name="FrameCheckButton" DockPanel.Dock="Left" Content="{l:T '毎フレームの重い処理を探す'}" Padding="8,2" Click="FrameCheckButton_Click"
+                                ToolTip="{l:T 'メインループ（PeekMessage・ProcessMessage を呼ぶループなど）から呼び出しをたどり、毎フレーム呼ばれる関数の中の&#10;GPU のリソースを作る・シェーダーのコンパイル・ファイルを読む・new・OutputDebugString などを探す（索引を使う）'}" />
+                        <CheckBox x:Name="FrameShowInfoBox" DockPanel.Dock="Left" Content="{l:T '参考（・）も出す'}" Margin="10,0,0,0" VerticalAlignment="Center"
                                   Checked="FrameFilter_Changed" Unchecked="FrameFilter_Changed"
-                                  ToolTip="条件しだいで通る new・OutputDebugString も出す" />
-                        <TextBlock x:Name="FrameStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="「毎フレームの重い処理を探す」を押すと、メインループから毎フレーム呼ばれる重い処理を探します（索引ができてから）。" />
+                                  ToolTip="{l:T '条件しだいで通る new・OutputDebugString も出す'}" />
+                        <TextBlock x:Name="FrameStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T '「毎フレームの重い処理を探す」を押すと、メインループから毎フレーム呼ばれる重い処理を探します（索引ができてから）。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1480,13 +1481,13 @@
                                   SelectionChanged="FrameList_SelectionChanged" MouseDoubleClick="FrameList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="40" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="いつ" Width="120" DisplayMemberBinding="{Binding When}" />
-                                    <GridViewColumn Header="種類" Width="160" DisplayMemberBinding="{Binding Kind}" />
-                                    <GridViewColumn Header="呼んでいるもの" Width="190" DisplayMemberBinding="{Binding Call}" />
-                                    <GridViewColumn Header="関数" Width="230" DisplayMemberBinding="{Binding Function}" />
-                                    <GridViewColumn Header="場所" Width="150" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="行" Width="600" DisplayMemberBinding="{Binding Text}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="40" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T 'いつ'}" Width="120" DisplayMemberBinding="{Binding When}" />
+                                    <GridViewColumn Header="{l:T '種類'}" Width="160" DisplayMemberBinding="{Binding Kind}" />
+                                    <GridViewColumn Header="{l:T '呼んでいるもの'}" Width="190" DisplayMemberBinding="{Binding Call}" />
+                                    <GridViewColumn Header="{l:T '関数'}" Width="230" DisplayMemberBinding="{Binding Function}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="150" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '行'}" Width="600" DisplayMemberBinding="{Binding Text}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1497,8 +1498,8 @@
                         <ListView x:Name="FramePathList" Grid.Row="3" ItemContainerStyle="{StaticResource PipelineRowStyle}" MouseDoubleClick="FramePathList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="メインループからの道すじ" Width="420" DisplayMemberBinding="{Binding Function}" />
-                                    <GridViewColumn Header="呼んでいる所" Width="180" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T 'メインループからの道すじ'}" Width="420" DisplayMemberBinding="{Binding Function}" />
+                                    <GridViewColumn Header="{l:T '呼んでいる所'}" Width="180" DisplayMemberBinding="{Binding Place}" />
                                     <GridViewColumn Header="" Width="160" DisplayMemberBinding="{Binding Note}" />
                                 </GridView>
                             </ListView.View>
@@ -1507,38 +1508,38 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="SmellTab" Header="気になる所">
+            <TabItem x:Name="SmellTab" Header="{l:T '気になる所'}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="SmellCheckButton" DockPanel.Dock="Left" Content="調べる" Padding="8,2" Click="SmellCheckButton_Click"
-                                ToolTip="動くけれど、あまりよろしくない所を探す（コードもファイルも書き換えない）。&#x0a;・delete し忘れ（索引を使う）&#x0a;・エラーは出ないのに絵がおかしい（バリア・定数バッファの上書き・デスクリプタ・深度・行列の向き）&#x0a;・memcpy の大きさ・Map した先からのはみ出し&#x0a;・通信（メインのスレッドで待つ・証明書・http://・API キー）&#x0a;・コードや .mtl が読むファイル（無い・絶対パス・.gitignore で除外されている など）&#x0a;・ファイル名（日本語・空白・記号・打ち間違い）&#x0a;・ゴミ（壊れたマクロの跡のフォルダ・制作用のファイル など）&#x0a;デバッグ中は調べない" />
+                        <Button x:Name="SmellCheckButton" DockPanel.Dock="Left" Content="{l:T '調べる'}" Padding="8,2" Click="SmellCheckButton_Click"
+                                ToolTip="{l:T '動くけれど、あまりよろしくない所を探す（コードもファイルも書き換えない）。&#10;・delete し忘れ（索引を使う）&#10;・エラーは出ないのに絵がおかしい（バリア・定数バッファの上書き・デスクリプタ・深度・行列の向き）&#10;・memcpy の大きさ・Map した先からのはみ出し&#10;・通信（メインのスレッドで待つ・証明書・http://・API キー）&#10;・コードや .mtl が読むファイル（無い・絶対パス・.gitignore で除外されている など）&#10;・ファイル名（日本語・空白・記号・打ち間違い）&#10;・ゴミ（壊れたマクロの跡のフォルダ・制作用のファイル など）&#10;デバッグ中は調べない'}" />
                         <CheckBox x:Name="SmellDeleteBox" DockPanel.Dock="Left" Content="delete" IsChecked="True" Margin="10,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="new したものを delete し忘れていないか" />
-                        <CheckBox x:Name="SmellDrawBox" DockPanel.Dock="Left" Content="描画" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="エラーは出ないのに絵がおかしい：同じ定数バッファの上書き・バリアの状態の食い違い・GPU を待たずに Reset・デスクリプタの番号・何も描かれない設定・行列の向き" />
-                        <CheckBox x:Name="SmellMemoryBox" DockPanel.Dock="Left" Content="メモリ" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="memcpy・memset の大きさの間違い（sizeof(ポインタ)・要素の数）・Map した先からのはみ出し・GPU がコピーする前に消える中間バッファ" />
-                        <CheckBox x:Name="SmellNetworkBox" DockPanel.Dock="Left" Content="通信" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="HTTP・HTTPS：メインのスレッドで返事を待つ・証明書の確認を切る・http://・ハンドルの閉じ忘れ・API キーの書き込み" />
-                        <CheckBox x:Name="SmellReferenceBox" DockPanel.Dock="Left" Content="読むファイル" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="コード・.obj・.mtl・.hlsl が読むファイル" />
-                        <CheckBox x:Name="SmellNameBox" DockPanel.Dock="Left" Content="ファイル名" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="日本語・空白・記号・打ち間違い" />
-                        <CheckBox x:Name="SmellJunkBox" DockPanel.Dock="Left" Content="ゴミ" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="壊れたマクロの跡のフォルダ・ゲームが読まない制作用のファイル・使っていない素材・重すぎる素材など" />
-                        <CheckBox x:Name="SmellCodeBox" DockPanel.Dock="Left" Content="コード" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="度とラジアンの取り違え・ImGui の Begin/End などの呼び忘れ・Release でだけ壊れる所" />
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'new したものを delete し忘れていないか'}" />
+                        <CheckBox x:Name="SmellDrawBox" DockPanel.Dock="Left" Content="{l:T '描画'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'エラーは出ないのに絵がおかしい：同じ定数バッファの上書き・バリアの状態の食い違い・GPU を待たずに Reset・デスクリプタの番号・何も描かれない設定・行列の向き'}" />
+                        <CheckBox x:Name="SmellMemoryBox" DockPanel.Dock="Left" Content="{l:T 'メモリ'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'memcpy・memset の大きさの間違い（sizeof(ポインタ)・要素の数）・Map した先からのはみ出し・GPU がコピーする前に消える中間バッファ'}" />
+                        <CheckBox x:Name="SmellNetworkBox" DockPanel.Dock="Left" Content="{l:T '通信'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'HTTP・HTTPS：メインのスレッドで返事を待つ・証明書の確認を切る・http://・ハンドルの閉じ忘れ・API キーの書き込み'}" />
+                        <CheckBox x:Name="SmellReferenceBox" DockPanel.Dock="Left" Content="{l:T '読むファイル'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'コード・.obj・.mtl・.hlsl が読むファイル'}" />
+                        <CheckBox x:Name="SmellNameBox" DockPanel.Dock="Left" Content="{l:T 'ファイル名'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T '日本語・空白・記号・打ち間違い'}" />
+                        <CheckBox x:Name="SmellJunkBox" DockPanel.Dock="Left" Content="{l:T 'ゴミ'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T '壊れたマクロの跡のフォルダ・ゲームが読まない制作用のファイル・使っていない素材・重すぎる素材など'}" />
+                        <CheckBox x:Name="SmellCodeBox" DockPanel.Dock="Left" Content="{l:T 'コード'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T '度とラジアンの取り違え・ImGui の Begin/End などの呼び忘れ・Release でだけ壊れる所'}" />
                         <CheckBox x:Name="SmellD3dBox" DockPanel.Dock="Left" Content="D3D12" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="SetName で名前を付けていないリソース" />
-                        <CheckBox x:Name="SmellSubmitBox" DockPanel.Dock="Left" Content="提出" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="clone した直後の状態で動くか（git add し忘れ・.vcxproj の絶対パス・コミットしていない変更など）" />
-                        <Button x:Name="SmellZipButton" DockPanel.Dock="Left" Content="提出用 zip…" Padding="8,2" Margin="12,0,0,0" Click="SmellZipButton_Click"
-                                ToolTip="ビルドの出力・.vs・git で除外したもの・ゴミを除いて zip にする（git なら、git に入っているものと add していないが除外もしていないもの）" />
-                        <CheckBox x:Name="SmellInfoBox" DockPanel.Dock="Left" Content="参考も出す" IsChecked="True" Margin="12,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="困らないが、避けたほうがよいもの" />
-                        <CheckBox x:Name="SmellHiddenBox" DockPanel.Dock="Left" Content="出さないにした件も出す" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="右クリックの「この件は出さない」で隠したものも出す（右クリックで戻せる）" />
-                        <TextBlock x:Name="SmellStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="デバッグしていないときに「調べる」を押すと、気になる所がここに並びます。提出前は「提出用 zip…」も。" />
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'SetName で名前を付けていないリソース'}" />
+                        <CheckBox x:Name="SmellSubmitBox" DockPanel.Dock="Left" Content="{l:T '提出'}" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T 'clone した直後の状態で動くか（git add し忘れ・.vcxproj の絶対パス・コミットしていない変更など）'}" />
+                        <Button x:Name="SmellZipButton" DockPanel.Dock="Left" Content="{l:T '提出用 zip…'}" Padding="8,2" Margin="12,0,0,0" Click="SmellZipButton_Click"
+                                ToolTip="{l:T 'ビルドの出力・.vs・git で除外したもの・ゴミを除いて zip にする（git なら、git に入っているものと add していないが除外もしていないもの）'}" />
+                        <CheckBox x:Name="SmellInfoBox" DockPanel.Dock="Left" Content="{l:T '参考も出す'}" IsChecked="True" Margin="12,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T '困らないが、避けたほうがよいもの'}" />
+                        <CheckBox x:Name="SmellHiddenBox" DockPanel.Dock="Left" Content="{l:T '出さないにした件も出す'}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="SmellFilter_Changed" Unchecked="SmellFilter_Changed" ToolTip="{l:T '右クリックの「この件は出さない」で隠したものも出す（右クリックで戻せる）'}" />
+                        <TextBlock x:Name="SmellStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T 'デバッグしていないときに「調べる」を押すと、気になる所がここに並びます。提出前は「提出用 zip…」も。'}" />
                     </WrapPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1551,15 +1552,15 @@
                                   SelectionChanged="SmellList_SelectionChanged" MouseDoubleClick="SmellList_MouseDoubleClick">
                             <ListView.ContextMenu>
                                 <ContextMenu Opened="SmellContextMenu_Opened">
-                                    <MenuItem x:Name="SmellHideMenuItem" Header="この件は出さない" Click="SmellHide_Click" />
+                                    <MenuItem x:Name="SmellHideMenuItem" Header="{l:T 'この件は出さない'}" Click="SmellHide_Click" />
                                 </ContextMenu>
                             </ListView.ContextMenu>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="印" Width="40" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="種類" Width="90" DisplayMemberBinding="{Binding Category}" />
-                                    <GridViewColumn Header="中身" Width="620" DisplayMemberBinding="{Binding Title}" />
-                                    <GridViewColumn Header="場所" Width="200" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '印'}" Width="40" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T '種類'}" Width="90" DisplayMemberBinding="{Binding Category}" />
+                                    <GridViewColumn Header="{l:T '中身'}" Width="620" DisplayMemberBinding="{Binding Title}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="200" DisplayMemberBinding="{Binding Place}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1570,9 +1571,9 @@
                         <ListView x:Name="SmellEvidenceList" Grid.Row="3" ItemContainerStyle="{StaticResource PipelineRowStyle}" MouseDoubleClick="SmellEvidenceList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="根拠" Width="100" DisplayMemberBinding="{Binding Kind}" />
-                                    <GridViewColumn Header="場所" Width="200" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="中身" Width="700" DisplayMemberBinding="{Binding Text}" />
+                                    <GridViewColumn Header="{l:T '根拠'}" Width="100" DisplayMemberBinding="{Binding Kind}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="200" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '中身'}" Width="700" DisplayMemberBinding="{Binding Text}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1580,25 +1581,25 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="ListTab" Header="一覧">
+            <TabItem x:Name="ListTab" Header="{l:T '一覧'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="ListBuildButton" DockPanel.Dock="Left" Content="一覧を作る" Padding="8,2" Click="ListBuildButton_Click"
-                                ToolTip="索引から、キー操作・当たり判定・ImGui の部品・調整値・シーンの切り替えを集める（clang で解析し直さないので速い）" />
+                        <Button x:Name="ListBuildButton" DockPanel.Dock="Left" Content="{l:T '一覧を作る'}" Padding="8,2" Click="ListBuildButton_Click"
+                                ToolTip="{l:T '索引から、キー操作・当たり判定・ImGui の部品・調整値・シーンの切り替えを集める（clang で解析し直さないので速い）'}" />
                         <ComboBox x:Name="ListKindBox" DockPanel.Dock="Left" Width="150" Margin="10,0,0,0" VerticalAlignment="Center" SelectionChanged="ListKindBox_SelectionChanged">
-                            <ComboBoxItem Tag="input" IsSelected="True" ToolTip="PushKey(DIK_…)・TriggerKey・XInput のボタン・自分で作った Action の enum を、シーン（クラス）ごとに">キー操作</ComboBoxItem>
-                            <ComboBoxItem Tag="collision" ToolTip="IsCollision・Intersect・OnCollision などの呼び出しを、当たる 2 つの組み合わせごとに">当たり判定の組み合わせ</ComboBoxItem>
-                            <ComboBoxItem Tag="imgui" ToolTip="ImGui::Begin のウィンドウ名と、中の部品（ラベル → 変える変数 → コード）">ImGui の部品</ComboBoxItem>
-                            <ComboBoxItem Tag="tuning" ToolTip="const・constexpr の数と、数の初期値を持つメンバ変数（0 で埋めるだけのものは除く）">調整値</ComboBoxItem>
-                            <ComboBoxItem Tag="scene" ToolTip="new XScene・make_unique&lt;XScene&gt;・ChangeScene(…) を、どのシーンから・どんな条件で">シーンの切り替え</ComboBoxItem>
+                            <ComboBoxItem Tag="input" IsSelected="True" ToolTip="{l:T 'PushKey(DIK_…)・TriggerKey・XInput のボタン・自分で作った Action の enum を、シーン（クラス）ごとに'}" Content="{l:T 'キー操作'}" />
+                            <ComboBoxItem Tag="collision" ToolTip="{l:T 'IsCollision・Intersect・OnCollision などの呼び出しを、当たる 2 つの組み合わせごとに'}" Content="{l:T '当たり判定の組み合わせ'}" />
+                            <ComboBoxItem Tag="imgui" ToolTip="{l:T 'ImGui::Begin のウィンドウ名と、中の部品（ラベル → 変える変数 → コード）'}" Content="{l:T 'ImGui の部品'}" />
+                            <ComboBoxItem Tag="tuning" ToolTip="{l:T 'const・constexpr の数と、数の初期値を持つメンバ変数（0 で埋めるだけのものは除く）'}" Content="{l:T '調整値'}" />
+                            <ComboBoxItem Tag="scene" ToolTip="{l:T 'new XScene・make_unique&lt;XScene>・ChangeScene(…) を、どのシーンから・どんな条件で'}" Content="{l:T 'シーンの切り替え'}" />
                         </ComboBox>
                         <TextBox x:Name="ListFilterBox" DockPanel.Dock="Left" Width="140" Margin="8,0,0,0" VerticalAlignment="Center" TextChanged="ListFilter_Changed"
-                                 ToolTip="この文字を含む行だけ（クラス名・キー・ラベルなど）" />
-                        <CheckBox x:Name="ListNoteOnlyBox" DockPanel.Dock="Left" Content="メモがある行だけ" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Checked="ListFilter_Changed" Unchecked="ListFilter_Changed" ToolTip="重複・ImGui で変えられる など、メモが付いた行だけ" />
-                        <Button x:Name="ListSceneGraphButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="図にする" Padding="8,2" Margin="8,0,0,0" Click="ListSceneGraphButton_Click"
-                                IsEnabled="False" ToolTip="シーンの切り替えを、「状態遷移」タブに図で描く&#x0a;押せるのは: 「一覧を作る」で、シーンの切り替え（new XScene・ChangeScene など）が見つかったとき" />
-                        <TextBlock x:Name="ListStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="「一覧を作る」を押すと、キー操作・当たり判定・ImGui・調整値・シーンの切り替えを集めます（索引ができてから）。" />
+                                 ToolTip="{l:T 'この文字を含む行だけ（クラス名・キー・ラベルなど）'}" />
+                        <CheckBox x:Name="ListNoteOnlyBox" DockPanel.Dock="Left" Content="{l:T 'メモがある行だけ'}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                  Checked="ListFilter_Changed" Unchecked="ListFilter_Changed" ToolTip="{l:T '重複・ImGui で変えられる など、メモが付いた行だけ'}" />
+                        <Button x:Name="ListSceneGraphButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="{l:T '図にする'}" Padding="8,2" Margin="8,0,0,0" Click="ListSceneGraphButton_Click"
+                                IsEnabled="False" ToolTip="{l:T 'シーンの切り替えを、「状態遷移」タブに図で描く&#10;押せるのは: 「一覧を作る」で、シーンの切り替え（new XScene・ChangeScene など）が見つかったとき'}" />
+                        <TextBlock x:Name="ListStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T '「一覧を作る」を押すと、キー操作・当たり判定・ImGui・調整値・シーンの切り替えを集めます（索引ができてから）。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1610,17 +1611,17 @@
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="" Width="24" DisplayMemberBinding="{Binding Mark}" />
-                                    <GridViewColumn x:Name="ListGroupColumn" Header="シーン" Width="140" DisplayMemberBinding="{Binding Group}" />
-                                    <GridViewColumn x:Name="ListNameColumn" Header="キー" Width="190" DisplayMemberBinding="{Binding Name}" />
-                                    <GridViewColumn x:Name="ListDetailColumn" Header="押し方" Width="130" DisplayMemberBinding="{Binding Detail}" />
-                                    <GridViewColumn x:Name="ListExtraColumn" Header="呼んでいる関数" Width="170" DisplayMemberBinding="{Binding Extra}" />
-                                    <GridViewColumn Header="メモ" Width="260" DisplayMemberBinding="{Binding Note}" />
-                                    <GridViewColumn Header="場所" Width="150" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="行" Width="500" DisplayMemberBinding="{Binding Text}" />
+                                    <GridViewColumn x:Name="ListGroupColumn" Header="{l:T 'シーン'}" Width="140" DisplayMemberBinding="{Binding Group}" />
+                                    <GridViewColumn x:Name="ListNameColumn" Header="{l:T 'キー'}" Width="190" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn x:Name="ListDetailColumn" Header="{l:T '押し方'}" Width="130" DisplayMemberBinding="{Binding Detail}" />
+                                    <GridViewColumn x:Name="ListExtraColumn" Header="{l:T '呼んでいる関数'}" Width="170" DisplayMemberBinding="{Binding Extra}" />
+                                    <GridViewColumn Header="{l:T 'メモ'}" Width="260" DisplayMemberBinding="{Binding Note}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="150" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '行'}" Width="500" DisplayMemberBinding="{Binding Text}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
-                        <TextBox x:Name="ListDetailText" Grid.Row="1" IsReadOnly="True" Text="「一覧を作る」を押すと、ここに並びます。行を選ぶとコードの行とメモ、ダブルクリックでその行へ移動します。" TextWrapping="Wrap" MaxHeight="90" VerticalScrollBarVisibility="Auto"
+                        <TextBox x:Name="ListDetailText" Grid.Row="1" IsReadOnly="True" Text="{l:T '「一覧を作る」を押すと、ここに並びます。行を選ぶとコードの行とメモ、ダブルクリックでその行へ移動します。'}" TextWrapping="Wrap" MaxHeight="90" VerticalScrollBarVisibility="Auto"
                                  Margin="0,2,0,4" BorderThickness="0" Background="Transparent"
                                  Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}" />
                     </Grid>
@@ -1630,12 +1631,12 @@
             <TabItem x:Name="ComTab" Header="COM">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                        <Button x:Name="ComCheckButton" DockPanel.Dock="Left" Content="持ち方を調べる" Padding="8,2" Click="ComCheckButton_Click"
-                                ToolTip="プロジェクトのクラスのメンバ変数のうち、COM オブジェクト（ID3D12Device など）を持つものを集め、&#x0a;作る所・Release する所・ComPtr の Get() から受け取る所から、持ち方を判定する（索引を使う）" />
-                        <Button x:Name="ComRefCountButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="今の参照カウント" Padding="8,2" Margin="6,0,0,0"
+                        <Button x:Name="ComCheckButton" DockPanel.Dock="Left" Content="{l:T '持ち方を調べる'}" Padding="8,2" Click="ComCheckButton_Click"
+                                ToolTip="{l:T 'プロジェクトのクラスのメンバ変数のうち、COM オブジェクト（ID3D12Device など）を持つものを集め、&#10;作る所・Release する所・ComPtr の Get() から受け取る所から、持ち方を判定する（索引を使う）'}" />
+                        <Button x:Name="ComRefCountButton" ToolTipService.ShowOnDisabled="True" DockPanel.Dock="Left" Content="{l:T '今の参照カウント'}" Padding="8,2" Margin="6,0,0,0"
                                 IsEnabled="False" Click="ComRefCountButton_Click"
-                                ToolTip="デバッガで止まっているとき、止まっている関数のクラスのメンバの参照カウントを読む。&#x0a;AddRef() と Release() を 1 回ずつ呼んで、Release() が返した数を出す（数は元に戻る）&#x0a;押せるのは: 「持ち方を調べる」で COM の持ち主が見つかっていて、デバッガで止まっているとき" />
-                        <TextBlock x:Name="ComStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="「持ち方を調べる」を押すと、COM の持ち方と解放漏れを調べます。止まっているときは「今の参照カウント」も押せます。" />
+                                ToolTip="{l:T 'デバッガで止まっているとき、止まっている関数のクラスのメンバの参照カウントを読む。&#10;AddRef() と Release() を 1 回ずつ呼んで、Release() が返した数を出す（数は元に戻る）&#10;押せるのは: 「持ち方を調べる」で COM の持ち主が見つかっていて、デバッガで止まっているとき'}" />
+                        <TextBlock x:Name="ComStatusText" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.85" Text="{l:T '「持ち方を調べる」を押すと、COM の持ち方と解放漏れを調べます。止まっているときは「今の参照カウント」も押せます。'}" />
                     </DockPanel>
                     <Grid Margin="0,4,0,0">
                         <Grid.RowDefinitions>
@@ -1650,13 +1651,13 @@
                                   SelectionChanged="ComHolderList_SelectionChanged" MouseDoubleClick="ComHolderList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="60" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="クラス" Width="170" DisplayMemberBinding="{Binding ClassName}" />
-                                    <GridViewColumn Header="メンバ" Width="150" DisplayMemberBinding="{Binding Member}" />
-                                    <GridViewColumn Header="インターフェース" Width="170" DisplayMemberBinding="{Binding Interface}" />
-                                    <GridViewColumn Header="持ち方" Width="150" DisplayMemberBinding="{Binding HoldText}" />
-                                    <GridViewColumn Header="参照カウント" Width="90" DisplayMemberBinding="{Binding RefCount}" />
-                                    <GridViewColumn Header="説明" Width="560" DisplayMemberBinding="{Binding Note}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="60" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T 'クラス'}" Width="170" DisplayMemberBinding="{Binding ClassName}" />
+                                    <GridViewColumn Header="{l:T 'メンバ'}" Width="150" DisplayMemberBinding="{Binding Member}" />
+                                    <GridViewColumn Header="{l:T 'インターフェース'}" Width="170" DisplayMemberBinding="{Binding Interface}" />
+                                    <GridViewColumn Header="{l:T '持ち方'}" Width="150" DisplayMemberBinding="{Binding HoldText}" />
+                                    <GridViewColumn Header="{l:T '参照カウント'}" Width="90" DisplayMemberBinding="{Binding RefCount}" />
+                                    <GridViewColumn Header="{l:T '説明'}" Width="560" DisplayMemberBinding="{Binding Note}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1664,27 +1665,27 @@
                         <ListView x:Name="ComEvidenceList" Grid.Row="2" MouseDoubleClick="ComEvidenceList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="何を" Width="80" DisplayMemberBinding="{Binding Kind}" />
-                                    <GridViewColumn Header="コード" Width="420" DisplayMemberBinding="{Binding LineText}" />
-                                    <GridViewColumn Header="関数" Width="200" DisplayMemberBinding="{Binding Function}" />
-                                    <GridViewColumn Header="場所" Width="160" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '何を'}" Width="80" DisplayMemberBinding="{Binding Kind}" />
+                                    <GridViewColumn Header="{l:T 'コード'}" Width="420" DisplayMemberBinding="{Binding LineText}" />
+                                    <GridViewColumn Header="{l:T '関数'}" Width="200" DisplayMemberBinding="{Binding Function}" />
+                                    <GridViewColumn Header="{l:T '場所'}" Width="160" DisplayMemberBinding="{Binding Place}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
                         <GridSplitter Grid.Row="3" HorizontalAlignment="Stretch" Background="Transparent" />
                         <TextBlock x:Name="ComLeakText" Grid.Row="4" Margin="0,2,0,4" TextWrapping="Wrap" Opacity="0.85"
-                                   Text="解放漏れ: デバッグを終えたとき、出力ウィンドウ（デバッグ）の D3D12 / DXGI の「Live …」の報告（ReportLiveObjects）をここに並べます。" />
+                                   Text="{l:T '解放漏れ: デバッグを終えたとき、出力ウィンドウ（デバッグ）の D3D12 / DXGI の「Live …」の報告（ReportLiveObjects）をここに並べます。'}" />
                         <ListView x:Name="ComLeakList" Grid.Row="5" ItemContainerStyle="{StaticResource ComRowStyle}"
                                   MouseDoubleClick="ComLeakList_MouseDoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="状態" Width="60" DisplayMemberBinding="{Binding StateText}" />
-                                    <GridViewColumn Header="種類" Width="190" DisplayMemberBinding="{Binding Type}" />
-                                    <GridViewColumn Header="名前（SetName）" Width="200" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="{l:T '状態'}" Width="60" DisplayMemberBinding="{Binding StateText}" />
+                                    <GridViewColumn Header="{l:T '種類'}" Width="190" DisplayMemberBinding="{Binding Type}" />
+                                    <GridViewColumn Header="{l:T '名前（SetName）'}" Width="200" DisplayMemberBinding="{Binding Name}" />
                                     <GridViewColumn Header="Refcount" Width="70" DisplayMemberBinding="{Binding RefCount}" />
                                     <GridViewColumn Header="IntRef" Width="60" DisplayMemberBinding="{Binding IntRef}" />
-                                    <GridViewColumn Header="名前を付けた所" Width="200" DisplayMemberBinding="{Binding Place}" />
-                                    <GridViewColumn Header="説明" Width="460" DisplayMemberBinding="{Binding Note}" />
+                                    <GridViewColumn Header="{l:T '名前を付けた所'}" Width="200" DisplayMemberBinding="{Binding Place}" />
+                                    <GridViewColumn Header="{l:T '説明'}" Width="460" DisplayMemberBinding="{Binding Note}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -1692,14 +1693,14 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem x:Name="DeclarationsTab" Header="宣言">
+            <TabItem x:Name="DeclarationsTab" Header="{l:T '宣言'}">
                 <ListView x:Name="DeclarationList" MouseDoubleClick="List_MouseDoubleClick">
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="種類" Width="110" DisplayMemberBinding="{Binding Kind}" />
-                            <GridViewColumn Header="名前" Width="420" DisplayMemberBinding="{Binding Text}" />
-                            <GridViewColumn Header="ファイル" Width="150" DisplayMemberBinding="{Binding FileName}" />
-                            <GridViewColumn Header="行" Width="50" DisplayMemberBinding="{Binding Line}" />
+                            <GridViewColumn Header="{l:T '種類'}" Width="110" DisplayMemberBinding="{Binding Kind}" />
+                            <GridViewColumn Header="{l:T '名前'}" Width="420" DisplayMemberBinding="{Binding Text}" />
+                            <GridViewColumn Header="{l:T 'ファイル'}" Width="150" DisplayMemberBinding="{Binding FileName}" />
+                            <GridViewColumn Header="{l:T '行'}" Width="50" DisplayMemberBinding="{Binding Line}" />
                         </GridView>
                     </ListView.View>
                 </ListView>

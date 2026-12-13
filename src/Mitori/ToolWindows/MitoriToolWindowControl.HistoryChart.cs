@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using Mitori.Diagrams;
 using Mitori.ValueHistory;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -131,11 +132,11 @@ namespace Mitori.ToolWindows
                 }
             }
 
-            timingChart.Message = "記録がまだありません（「監視する式」か「変更箇所で値を記録」で記録すると、ここに出ます）。";
+            timingChart.Message = L("記録がまだありません（「監視する式」か「変更箇所で値を記録」で記録すると、ここに出ます）。");
             timingChart.Lanes = order.Select(n => lanes[n]).ToList();
             HistoryChartText.Text = lanes.Count == 0
                 ? ""
-                : $"{lanes.Count} 段{(lanes.Count >= MaxTimingLanes ? $"（{MaxTimingLanes} 段まで）" : "")}　横 = 記録の番号（値は次の記録まで同じとみなす）　点にマウスで値、クリックで履歴の行へ";
+                : F($"{lanes.Count} 段{(lanes.Count >= MaxTimingLanes ? F($"（{MaxTimingLanes} 段まで）") : "")}　横 = 記録の番号（値は次の記録まで同じとみなす）　点にマウスで値、クリックで履歴の行へ");
         }
 
         private void HistoryChartSeriesBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -183,7 +184,7 @@ namespace Mitori.ToolWindows
                         series[name] = list;
                     }
 
-                    list.Add(new ChartPoint(row.Number, value, $"{name} = {value.ToString("0.#####", CultureInfo.InvariantCulture)}（{row.Trigger}・{row.Function}）", row));
+                    list.Add(new ChartPoint(row.Number, value, F($"{name} = {value.ToString("0.#####", CultureInfo.InvariantCulture)}（{row.Trigger}・{row.Function}）"), row));
                 }
             }
 
@@ -200,7 +201,7 @@ namespace Mitori.ToolWindows
             var current = HistoryChartSeriesBox.SelectedItem as string;
             if (current is null)
             {
-                historyChart.Message = "数値の記録がまだありません（「監視する式」か「変更箇所で値を記録」で記録すると、ここに出ます）。";
+                historyChart.Message = L("数値の記録がまだありません（「監視する式」か「変更箇所で値を記録」で記録すると、ここに出ます）。");
                 historyChart.Points = Array.Empty<ChartPoint>();
                 HistoryChartText.Text = "";
                 return;
@@ -208,7 +209,7 @@ namespace Mitori.ToolWindows
 
             var points = series[current];
             historyChart.Points = points;
-            HistoryChartText.Text = $"{points.Count} 点　最小 {points.Min(p => p.Value):0.###}　最大 {points.Max(p => p.Value):0.###}　最後 {points[points.Count - 1].Value:0.###}";
+            HistoryChartText.Text = F($"{points.Count} 点　最小 {points.Min(p => p.Value):0.###}　最大 {points.Max(p => p.Value):0.###}　最後 {points[points.Count - 1].Value:0.###}");
         }
 
         /// <summary>値の文字列から数を取り出す。構造体なら成分ごと（"pos.x" など）。ポインタ・文字列は数にしない。</summary>

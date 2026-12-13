@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -77,14 +78,14 @@ namespace Mitori.Diagrams
             InvalidateVisual();
         }
 
-        /// <summary>向きを決める（"正面"・"上から"・"横から"・"斜め"）。</summary>
-        public void View(string name)
+        /// <summary>向きを決める（0 = 斜め・1 = 正面・2 = 上から・3 = 横から。「向き」の選択肢の順）。</summary>
+        public void View(int index)
         {
-            (yaw, pitch) = name switch
+            (yaw, pitch) = index switch
             {
-                "正面" => (0.0, 0.0),
-                "上から" => (0.0, 90.0),
-                "横から" => (90.0, 0.0),
+                1 => (0.0, 0.0),
+                2 => (0.0, 90.0),
+                3 => (90.0, 0.0),
                 _ => (30.0, 20.0),
             };
             zoom = 1;
@@ -194,8 +195,7 @@ namespace Mitori.Diagrams
                 dc.DrawText(Text($"#{Selected} ({Format(p[0])}, {Format(p[1])}, {Format(p[2])})", foreground, 11), new Point(projected[Selected].X + 8, projected[Selected].Y - 8));
             }
 
-            var info = $"頂点 {positions.Length}・三角形 {triangles.Length / 3}" + (edges >= MaxEdges ? "（多いので途中まで）" : "")
-                + "　ドラッグで回す・ホイールで拡大・クリックで頂点を選ぶ";
+            var info = F($"頂点 {positions.Length}・三角形 {triangles.Length / 3}{((edges >= MaxEdges ? L("（多いので途中まで）") : ""))}　ドラッグで回す・ホイールで拡大・クリックで頂点を選ぶ");
             dc.DrawText(Text(info, foreground, 11), new Point(6, height - 18));
         }
 

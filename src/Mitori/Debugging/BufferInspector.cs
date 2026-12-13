@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -97,14 +98,14 @@ namespace Mitori.Debugging
                 }
                 else if (row.Any(double.IsInfinity))
                 {
-                    rowReport.Add(3, "無限大");
-                    report.Count("無限大");
+                    rowReport.Add(3, L("無限大"));
+                    report.Count(L("無限大"));
                 }
 
                 if (row.Length > 1 && row.All(v => v == 0))
                 {
-                    rowReport.Add(2, "全部 0");
-                    report.Count("全部 0");
+                    rowReport.Add(2, L("全部 0"));
+                    report.Count(L("全部 0"));
                     continue;
                 }
 
@@ -113,26 +114,26 @@ namespace Mitori.Debugging
                     var length = Math.Sqrt(normal.Sum(i => row[i] * row[i]));
                     if (length < 1e-6)
                     {
-                        rowReport.Add(3, "法線が 0");
-                        report.Count("法線が 0");
+                        rowReport.Add(3, L("法線が 0"));
+                        report.Count(L("法線が 0"));
                     }
                     else if (Math.Abs(length - 1) > 0.02)
                     {
-                        rowReport.Add(2, $"法線の長さ {length:0.###}");
-                        report.Count("法線の長さが 1 でない");
+                        rowReport.Add(2, F($"法線の長さ {length:0.###}"));
+                        report.Count(L("法線の長さが 1 でない"));
                     }
                 }
 
                 if (uv is not null && uv.Any(i => row[i] < -0.001 || row[i] > 1.001))
                 {
-                    rowReport.Add(1, "UV が 0〜1 の外");
-                    report.Count("UV が 0〜1 の外");
+                    rowReport.Add(1, L("UV が 0〜1 の外"));
+                    report.Count(L("UV が 0〜1 の外"));
                 }
 
                 if (color is not null && color.Any(i => row[i] < -0.001 || row[i] > 1.001))
                 {
-                    rowReport.Add(1, "色が 0〜1 の外");
-                    report.Count("色が 0〜1 の外");
+                    rowReport.Add(1, L("色が 0〜1 の外"));
+                    report.Count(L("色が 0〜1 の外"));
                 }
             }
 
@@ -156,12 +157,12 @@ namespace Mitori.Debugging
 
                 if (outside > 0)
                 {
-                    report.IndexNotes.Add($"× 頂点の数（{vertexCount}）を超える番号 {outside} 個（読んだ頂点の数が足りないか、インデックスが壊れている）");
+                    report.IndexNotes.Add(F($"× 頂点の数（{vertexCount}）を超える番号 {outside} 個（読んだ頂点の数が足りないか、インデックスが壊れている）"));
                 }
 
                 if (indices.Length % 3 != 0)
                 {
-                    report.IndexNotes.Add($"! インデックスの数 {indices.Length} が 3 の倍数でない（三角形のリストなら端数は描かれない）");
+                    report.IndexNotes.Add(F($"! インデックスの数 {indices.Length} が 3 の倍数でない（三角形のリストなら端数は描かれない）"));
                 }
             }
             else
@@ -197,14 +198,14 @@ namespace Mitori.Debugging
                     report.BadTriangles.Add(t / 3);
                     foreach (var v in new[] { a, b, c })
                     {
-                        report.Rows[v].Add(1, "面積 0 の三角形の頂点");
+                        report.Rows[v].Add(1, L("面積 0 の三角形の頂点"));
                     }
                 }
             }
 
             if (degenerate > 0)
             {
-                report.IndexNotes.Add($"! 面積が 0 の三角形 {degenerate} 個（同じ頂点を 2 回使っている・3 点が一直線。描いても見えない）");
+                report.IndexNotes.Add(F($"! 面積が 0 の三角形 {degenerate} 個（同じ頂点を 2 回使っている・3 点が一直線。描いても見えない）"));
             }
 
             return report;

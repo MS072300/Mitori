@@ -14,6 +14,7 @@ using Microsoft.VisualStudio.Shell;
 using MsCurves = Microsoft.Msagl.Core.Geometry.Curves;
 using MsGeometry = Microsoft.Msagl.Core.Geometry;
 using MsLayout = Microsoft.Msagl.Core.Layout;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -343,7 +344,7 @@ namespace Mitori.Diagrams
             }
             catch (Exception e) when (hasFrames && !(e is OutOfMemoryException))
             {
-                warning = $"枠でまとめた配置に失敗したので、枠なしで描きました（{e.GetType().Name}: {e.Message}）";
+                warning = F($"枠でまとめた配置に失敗したので、枠なしで描きました（{e.GetType().Name}: {e.Message}）");
                 layout = CalculateLayout(graph, sizes, null);
             }
 
@@ -651,7 +652,7 @@ namespace Mitori.Diagrams
 
             if (!IsFinite(left) || !IsFinite(right) || !IsFinite(bottom) || !IsFinite(top) || right < left || top < bottom)
             {
-                throw new InvalidOperationException("図の配置の計算に失敗しました（位置が数になりませんでした）。");
+                throw new InvalidOperationException(L("図の配置の計算に失敗しました（位置が数になりませんでした）。"));
             }
 
             return new MsGeometry.Rectangle(left, bottom, right, top);
@@ -1010,7 +1011,7 @@ namespace Mitori.Diagrams
             var tip = visual.Edge.Description;
             if (visual.Edge.Location is not null)
             {
-                tip = (tip is null ? "" : tip + "\n") + "（ダブルクリックでコードへ移動）";
+                tip = F($"{((tip is null ? "" : tip + "\n"))}（ダブルクリックでコードへ移動）");
             }
 
             foreach (var element in visual.Labels.OfType<FrameworkElement>().Append(hit))
@@ -1286,7 +1287,7 @@ namespace Mitori.Diagrams
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Child = new TextBlock
                     {
-                        Text = node.Attributes.TryGetValue("outer", out var outerName) ? $"中心（{outerName} の中の型）" : "中心",
+                        Text = node.Attributes.TryGetValue("outer", out var outerName) ? F($"中心（{outerName} の中の型）") : L("中心"),
                         FontSize = 10,
                         FontWeight = FontWeights.Bold,
                     },
@@ -1331,7 +1332,7 @@ namespace Mitori.Diagrams
 
             if (node.Attributes.TryGetValue("signature", out var signature))
             {
-                header.ToolTip = node.Location is null ? signature : signature + "\n（ダブルクリックでコードへ移動）";
+                header.ToolTip = node.Location is null ? signature : F($"{signature}\n（ダブルクリックでコードへ移動）");
             }
 
             AttachNavigation(header, node.Location);
@@ -1355,7 +1356,7 @@ namespace Mitori.Diagrams
                         FontFamily = new FontFamily("Consolas"),
                         FontSize = 12,
                         Padding = new Thickness(0, 1, 0, 1),
-                        ToolTip = location is null ? (shortened == full ? null : full) : full + "\n（ダブルクリックでコードへ移動）",
+                        ToolTip = location is null ? (shortened == full ? null : full) : F($"{full}\n（ダブルクリックでコードへ移動）"),
                     };
                     AttachNavigation(line, location);
                     section.Children.Add(line);
@@ -1483,7 +1484,7 @@ namespace Mitori.Diagrams
                 : null;
             if (node.Location is { } location)
             {
-                tip = (tip is null ? "" : tip + "\n") + $"{System.IO.Path.GetFileName(location.FilePath)}:{location.Line}（ダブルクリックでコードへ移動）";
+                tip = F($"{((tip is null ? "" : tip + "\n"))}{System.IO.Path.GetFileName(location.FilePath)}:{location.Line}（ダブルクリックでコードへ移動）");
             }
 
             if (tip is not null)

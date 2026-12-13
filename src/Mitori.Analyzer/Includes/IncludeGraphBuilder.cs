@@ -3,6 +3,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Includes;
 
@@ -157,7 +158,7 @@ internal static class IncludeGraphBuilder
         var graph = new Graph
         {
             Kind = GraphKind.IncludeGraph,
-            Title = Path.GetFileName(root) + " の #include グラフ",
+            Title = F($"{Path.GetFileName(root)} の #include グラフ"),
         };
 
         var outgoing = edges.ToLookup(e => e.From, StringComparer.OrdinalIgnoreCase);
@@ -190,7 +191,7 @@ internal static class IncludeGraphBuilder
                 var direct = outgoing[file].Select(e => e.To).Distinct(StringComparer.OrdinalIgnoreCase).Count();
                 if (direct > 0)
                 {
-                    notes.Add($"#include {direct} 個");
+                    notes.Add(F($"#include {direct} 個"));
                 }
 
                 if (!IsSource(file))
@@ -198,7 +199,7 @@ internal static class IncludeGraphBuilder
                     var sources = SourcesReading(file, incoming);
                     if (sources > 0)
                     {
-                        notes.Add($".cpp {sources} 個が読む");
+                        notes.Add(F($".cpp {sources} 個が読む"));
                     }
                 }
 
@@ -215,7 +216,7 @@ internal static class IncludeGraphBuilder
                 SourceId = edge.From,
                 TargetId = edge.To,
                 Kind = EdgeKind.Include,
-                Description = $"{Path.GetFileName(edge.From)} の {edge.Line} 行目: #include {(edge.ToSystem ? "<" + edge.Spelling + ">" : "\"" + edge.Spelling + "\"")}",
+                Description = F($"{Path.GetFileName(edge.From)} の {edge.Line} 行目: #include {(edge.ToSystem ? "<" + edge.Spelling + ">" : "\"" + edge.Spelling + "\"")}"),
                 Location = new SourceLocation { FilePath = edge.From, Line = edge.Line, Column = 1 },
             });
         }

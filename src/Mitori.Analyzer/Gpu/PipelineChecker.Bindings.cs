@@ -1,6 +1,7 @@
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -20,7 +21,7 @@ namespace Mitori.Analyzer.Gpu;
 /// </remarks>
 internal static partial class PipelineChecker
 {
-    private const string BindingSection = "描画で渡すもの";
+    private static string BindingSection => L("描画で渡すもの");
     private const int MaxCallerDepth = 4;
 
     /// <summary>1 つの関数で渡しているルートパラメータと、そのとき効いているルートシグネチャ。</summary>
@@ -133,8 +134,8 @@ internal static partial class PipelineChecker
                 Basis = sure
                     ? chosenBasis
                     : candidates.Count == 0
-                        ? $"ルートシグネチャは、SetGraphicsRootSignature をたどれなかったので、番号と種類がいちばん合う {RootName(chosen)}（{chosen.Function}）だと推測しました"
-                        : $"ルートシグネチャは、{basis}。番号と種類がいちばん合う {RootName(chosen)}（{chosen.Function}）だと推測しました",
+                        ? F($"ルートシグネチャは、SetGraphicsRootSignature をたどれなかったので、番号と種類がいちばん合う {RootName(chosen)}（{chosen.Function}）だと推測しました")
+                        : F($"ルートシグネチャは、{basis}。番号と種類がいちばん合う {RootName(chosen)}（{chosen.Function}）だと推測しました"),
             };
 
             if (!context.SitesByRoot.TryGetValue(site2.RootKey, out var bucket))
@@ -155,7 +156,7 @@ internal static partial class PipelineChecker
         var own = uses[function].ToList();
         if (own.Count > 0)
         {
-            return (own.Select(u => u.RootKey).Distinct().ToList(), "同じ関数で SetGraphicsRootSignature しています");
+            return (own.Select(u => u.RootKey).Distinct().ToList(), L("同じ関数で SetGraphicsRootSignature しています"));
         }
 
         var visited = new HashSet<string>(StringComparer.Ordinal) { function };
@@ -181,8 +182,8 @@ internal static partial class PipelineChecker
             {
                 var keys = found.Select(u => u.RootKey).Distinct().ToList();
                 return (keys, keys.Count == 1
-                    ? $"呼び出し元の流れで {found[0].Function} が SetGraphicsRootSignature しています"
-                    : $"呼び出し元の流れで {keys.Count} つのルートシグネチャを設定しています（{string.Join("・", found.Select(u => u.Function).Distinct())}）");
+                    ? F($"呼び出し元の流れで {found[0].Function} が SetGraphicsRootSignature しています")
+                    : F($"呼び出し元の流れで {keys.Count} つのルートシグネチャを設定しています（{string.Join(L("・"), found.Select(u => u.Function).Distinct())}）"));
             }
 
             level = next;
@@ -287,8 +288,7 @@ internal static partial class PipelineChecker
             }
 
             rows.Add(Row(BindingSection, PipelineRowState.Note, $"[{parameter.Index}] {ParameterKind(parameter.Type)}", UsersText(users),
-                "描画の関数で、この番号に値を渡している所が見つかりません。渡し忘れていると、前の描画の値か、でたらめな値を読みます"
-                + "（自作の関数を通して番号を渡しているなら、見つけられないだけです）。",
+                F($"描画の関数で、この番号に値を渡している所が見つかりません。渡し忘れていると、前の描画の値か、でたらめな値を読みます（自作の関数を通して番号を渡しているなら、見つけられないだけです）。"),
                 parameter.Location, At(users[0].Binding)));
         }
     }
@@ -301,22 +301,20 @@ internal static partial class PipelineChecker
         if (index < 0 || index >= root.Parameters.Count)
         {
             return Row(BindingSection, PipelineRowState.Error, cpp, "",
-                $"ルートシグネチャ {RootName(root)} のパラメータは {root.Parameters.Count} 個（[0]〜[{root.Parameters.Count - 1}]）なので、[{index}] はありません。描画のときにエラーになります。{guess}",
+                F($"ルートシグネチャ {RootName(root)} のパラメータは {root.Parameters.Count} 個（[0]〜[{root.Parameters.Count - 1}]）なので、[{index}] はありません。描画のときにエラーになります。{guess}"),
                 call.Location, null);
         }
 
         var parameter = root.Parameters[(int)index];
         var users = ShaderUsers(parameter, programs);
-        var shader = users.Count == 0 ? "（このパイプラインのシェーダーは使っていません）" : UsersText(users);
+        var shader = users.Count == 0 ? L("（このパイプラインのシェーダーは使っていません）") : UsersText(users);
         var shaderAt = users.Count == 0 ? parameter.Location : At(users[0].Binding);
         var expected = PipelineExtractor.BindingMethods[call.Method];
         if (parameter.Type != expected)
         {
             var others = root.Parameters.Where(p => p.Type == expected).Select(p => $"[{p.Index}]").ToList();
             return Row(BindingSection, PipelineRowState.Error, cpp, shader,
-                $"[{index}] は {ParameterKind(parameter.Type)} ですが、{call.Method} で {ParameterKind(expected)} として渡しています。種類が違うので、描画のときにエラーになります。"
-                + (others.Count > 0 ? $"{ParameterKind(expected)} を受けるのは {string.Join("・", others)} です。番号を取り違えていませんか。" : "")
-                + guess,
+                F($"[{index}] は {ParameterKind(parameter.Type)} ですが、{call.Method} で {ParameterKind(expected)} として渡しています。種類が違うので、描画のときにエラーになります。{((others.Count > 0 ? F($"{ParameterKind(expected)} を受けるのは {string.Join(L("・"), others)} です。番号を取り違えていませんか。") : ""))}{guess}"),
                 call.Location, shaderAt);
         }
 
@@ -326,7 +324,7 @@ internal static partial class PipelineChecker
             if (call.Count is { } count && parameter.Num32BitValues is { } capacity && count > capacity)
             {
                 return Row(BindingSection, PipelineRowState.Error, cpp, shader,
-                    $"[{index}] の Num32BitValues は {capacity} なのに、{count} 個（{count * 4} バイト）書いています。描画のときにエラーになります。{guess}",
+                    F($"[{index}] の Num32BitValues は {capacity} なのに、{count} 個（{count * 4} バイト）書いています。描画のときにエラーになります。{guess}"),
                     call.Location, shaderAt);
             }
 
@@ -342,17 +340,17 @@ internal static partial class PipelineChecker
 
         if (expected is not (1 or 2))
         {
-            return Row(BindingSection, PipelineRowState.Match, cpp, shader, "種類が合っています", call.Location, shaderAt);
+            return Row(BindingSection, PipelineRowState.Match, cpp, shader, L("種類が合っています"), call.Location, shaderAt);
         }
 
         var constant = users.FirstOrDefault(u => u.Binding.Class == 'b');
         var shaderType = constant is null ? null : context.TypeOf(constant.Binding);
         if (cppType is null || constant is null || shaderType is null)
         {
-            var reason = cppType is null ? "渡しているバッファに何を書いているかは分かりませんでした"
-                : constant is null ? "このパイプラインのシェーダーは、この番号を使っていません"
-                : "シェーダー側の型を読めませんでした";
-            return Row(BindingSection, PipelineRowState.Match, cpp, shader, $"種類が合っています（{reason}）", call.Location, shaderAt);
+            var reason = cppType is null ? L("渡しているバッファに何を書いているかは分かりませんでした")
+                : constant is null ? L("このパイプラインのシェーダーは、この番号を使っていません")
+                : L("シェーダー側の型を読めませんでした");
+            return Row(BindingSection, PipelineRowState.Match, cpp, shader, F($"種類が合っています（{reason}）"), call.Location, shaderAt);
         }
 
         cpp += $"（{cppType.Name}{SizeText(cppType.Size)}）";
@@ -361,10 +359,10 @@ internal static partial class PipelineChecker
         {
             return cppType.Size is { } a && shaderType.Size is { } b && a < b
                 ? Row(BindingSection, PipelineRowState.Note, cpp, shader,
-                    $"型の名前は同じ {shaderType.Name} ですが、C++ は {a} バイト、シェーダーは {b} バイトです。後ろのメンバは、書いていない値を読みます（並びは「GPU」タブで確かめられます）。{guess}",
+                    F($"型の名前は同じ {shaderType.Name} ですが、C++ は {a} バイト、シェーダーは {b} バイトです。後ろのメンバは、書いていない値を読みます（並びは「GPU」タブで確かめられます）。{guess}"),
                     call.Location, shaderAt)
                 : Row(BindingSection, PipelineRowState.Match, cpp, shader,
-                    $"{cppType.Name} {(expected == 1 ? "を直接" : "を書いたバッファを")}渡していて、シェーダーも {shaderName} で受けています", call.Location, shaderAt);
+                    F($"{cppType.Name} {(expected == 1 ? L("を直接") : L("を書いたバッファを"))}渡していて、シェーダーも {shaderName} で受けています"), call.Location, shaderAt);
         }
 
         // 同じルートシグネチャの別の番号で、この型を受けているか（番号の取り違え）。
@@ -377,24 +375,22 @@ internal static partial class PipelineChecker
         if (swapped.Count > 0)
         {
             return Row(BindingSection, PipelineRowState.Error, cpp, shader,
-                $"[{index}] でシェーダーが受けるのは {shaderName}（{constant.Stage}: {constant.Binding.Name}）ですが、{cppType.Name} {(expected == 1 ? "を直接" : "を書いたバッファを")}渡しています。"
-                + $"{cppType.Name} を受けるのは [{swapped[0]}] です。番号を取り違えていませんか（エラーにはならず、変な値で描かれます）。{guess}",
+                F($"[{index}] でシェーダーが受けるのは {shaderName}（{constant.Stage}: {constant.Binding.Name}）ですが、{cppType.Name} {(expected == 1 ? L("を直接") : L("を書いたバッファを"))}渡しています。{cppType.Name} を受けるのは [{swapped[0]}] です。番号を取り違えていませんか（エラーにはならず、変な値で描かれます）。{guess}"),
                 call.Location, shaderAt);
         }
 
         if (cppType.Size is not { } cppSize || shaderType.Size is not { } shaderSize || HlslLayout.AlignUp(cppSize, 16) == HlslLayout.AlignUp(shaderSize, 16))
         {
             return Row(BindingSection, PipelineRowState.Match, cpp, shader,
-                $"C++ は {cppType.Name}、シェーダーは {shaderType.Name} で名前は違いますが、大きさは同じです", call.Location, shaderAt);
+                F($"C++ は {cppType.Name}、シェーダーは {shaderType.Name} で名前は違いますが、大きさは同じです"), call.Location, shaderAt);
         }
 
         return cppSize < shaderSize
             ? Row(BindingSection, PipelineRowState.Error, cpp, shader,
-                $"C++ の {cppType.Name}（{cppSize} バイト）は、シェーダーが受ける {shaderType.Name}（{shaderSize} バイト）より小さいので、後ろは書いていない値を読みます。"
-                + $"渡すバッファを取り違えていないか確かめてください。{guess}",
+                F($"C++ の {cppType.Name}（{cppSize} バイト）は、シェーダーが受ける {shaderType.Name}（{shaderSize} バイト）より小さいので、後ろは書いていない値を読みます。渡すバッファを取り違えていないか確かめてください。{guess}"),
                 call.Location, shaderAt)
             : Row(BindingSection, PipelineRowState.Note, cpp, shader,
-                $"C++ の {cppType.Name}（{cppSize} バイト）と、シェーダーが受ける {shaderType.Name}（{shaderSize} バイト）は大きさが違います。渡すバッファを取り違えていないか確かめてください。{guess}",
+                F($"C++ の {cppType.Name}（{cppSize} バイト）と、シェーダーが受ける {shaderType.Name}（{shaderSize} バイト）は大きさが違います。渡すバッファを取り違えていないか確かめてください。{guess}"),
                 call.Location, shaderAt);
     }
 
@@ -468,12 +464,12 @@ internal static partial class PipelineChecker
 
     private static string ParameterKind(long? type) => type switch
     {
-        0 => "ディスクリプタテーブル",
-        1 => "ルート定数",
+        0 => L("ディスクリプタテーブル"),
+        1 => L("ルート定数"),
         2 => "CBV",
         3 => "SRV",
         4 => "UAV",
-        _ => "（読めない種類）",
+        _ => L("（読めない種類）"),
     };
 
     /// <summary>ルートシグネチャの変数名。読めなかったときは USR（c:@S@Object3dCommon@FI@rootSignature_）から Object3dCommon::rootSignature_ を作る。</summary>
@@ -490,7 +486,7 @@ internal static partial class PipelineChecker
         return owner >= 0 && owner + 1 < parts.Length - 1 ? $"{parts[owner + 1]}::{name}" : name;
     }
 
-    private static string SizeText(long? size) => size is { } value ? $"、{value} バイト" : "";
+    private static string SizeText(long? size) => size is { } value ? F($"、{value} バイト") : "";
 
     // 定数バッファの型の名前によく付く飾り（ConstBufferDataCamera ↔ CameraData）。長いものから外す。
     private static readonly string[] NameDecorations =

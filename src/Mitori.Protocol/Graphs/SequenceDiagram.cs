@@ -32,6 +32,9 @@ namespace Mitori.Protocol.Graphs
         /// <summary>"GameScene::Update(float) のシーケンス図" など。</summary>
         public string Title { get; set; } = "";
 
+        /// <summary>起点の関数のシグネチャ（"GameScene::Update(float)"）。コミュニケーション図の題に使う。</summary>
+        public string Subject { get; set; } = "";
+
         /// <summary>左から並べる順。最初が中心の関数のオブジェクト。</summary>
         public List<SequenceLifeline> Lifelines { get; set; } = new List<SequenceLifeline>();
 

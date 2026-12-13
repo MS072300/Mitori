@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Mitori.Debugging;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -80,7 +81,7 @@ namespace Mitori.ToolWindows
             var snapshot = ObjectSnapshotReader.Read(package.Debugger.Dte, stop, stopNumber);
             if (snapshot is null)
             {
-                SnapshotStatusText.Text = $"{ConditionChecker.ShortFunction(stop.FunctionName ?? "")} はメンバ関数ではない（this が無い）ので、読みませんでした。";
+                SnapshotStatusText.Text = F($"{ConditionChecker.ShortFunction(stop.FunctionName ?? "")} はメンバ関数ではない（this が無い）ので、読みませんでした。");
                 return;
             }
 
@@ -168,26 +169,23 @@ namespace Mitori.ToolWindows
 
             var where = Describe(current);
             var text = baseSnapshot is null
-                ? $"{current.ClassName}（{current.Address}）: {where}。このオブジェクトで止まったのは初めてなので、比べる相手がありません（次に止まったときから比べます）。"
-                : $"{current.ClassName}（{current.Address}）: {where} ↔ "
-                    + (baseSnapshot.Address == current.Address ? "前回 " : $"別のオブジェクト {baseSnapshot.Address} ")
-                    + $"{Describe(baseSnapshot)}　変わったもの {changed} / {current.Values.Count}";
+                ? F($"{current.ClassName}（{current.Address}）: {where}。このオブジェクトで止まったのは初めてなので、比べる相手がありません（次に止まったときから比べます）。")
+                : F($"{current.ClassName}（{current.Address}）: {where} ↔ {((baseSnapshot.Address == current.Address ? L("前回 ") : F($"別のオブジェクト {baseSnapshot.Address} ")))}{Describe(baseSnapshot)}　変わったもの {changed} / {current.Values.Count}");
             if (current.Truncated)
             {
-                text += $"（メンバが多いので {ObjectSnapshotReader.MaxValues} 個・4 段・1 つの配列 32 要素までで切りました）";
+                text += F($"（メンバが多いので {ObjectSnapshotReader.MaxValues} 個・4 段・1 つの配列 32 要素までで切りました）");
             }
 
             if (elapsed is { } ms)
             {
-                text += $"　読むのに {ms} ms";
+                text += F($"　読むのに {ms} ms");
             }
 
             SnapshotStatusText.Text = text;
         }
 
         private static string Describe(ObjectSnapshot snapshot) =>
-            $"{snapshot.StopNumber} 回目の停止（{ConditionChecker.ShortFunction(snapshot.Function ?? "")}"
-            + (snapshot.Location is { } at ? $" {Path.GetFileName(at.FilePath)}:{at.Line}" : "") + "）";
+            F($"{snapshot.StopNumber} 回目の停止（{ConditionChecker.ShortFunction(snapshot.Function ?? "")}{((snapshot.Location is { } at ? $" {Path.GetFileName(at.FilePath)}:{at.Line}" : ""))}）");
 
         private sealed class SnapshotBaseItem
         {
@@ -201,8 +199,7 @@ namespace Mitori.ToolWindows
             public bool IsSame { get; }
 
             public override string ToString() =>
-                (IsSame ? "前回（同じオブジェクト）" : $"別の {Snapshot.ClassName} {Snapshot.Address}")
-                + $" {Snapshot.StopNumber} 回目の停止";
+                F($"{((IsSame ? L("前回（同じオブジェクト）") : F($"別の {Snapshot.ClassName} {Snapshot.Address}")))} {Snapshot.StopNumber} 回目の停止");
         }
 
         private sealed class SnapshotRow
@@ -211,8 +208,8 @@ namespace Mitori.ToolWindows
             {
                 Path = path;
                 Type = type;
-                Before = before ?? (hasBase ? "（無い）" : "");
-                After = after ?? "（無い）";
+                Before = before ?? (hasBase ? L("（無い）") : "");
+                After = after ?? L("（無い）");
                 IsOneSided = hasBase && (before is null || after is null);
                 IsChanged = hasBase && before is not null && after is not null && before != after;
             }
@@ -224,9 +221,9 @@ namespace Mitori.ToolWindows
             public bool IsChanged { get; }
             public bool IsOneSided { get; }
 
-            public string Mark => IsOneSided ? (After == "（無い）" ? "消えた" : "増えた") : IsChanged ? "●" : "";
+            public string Mark => IsOneSided ? (After == L("（無い）") ? L("消えた") : L("増えた")) : IsChanged ? "●" : "";
 
-            public string Tip => $"{Path} : {Type}\n比べる相手: {Before}\n今: {After}";
+            public string Tip => F($"{Path} : {Type}\n比べる相手: {Before}\n今: {After}");
         }
     }
 }

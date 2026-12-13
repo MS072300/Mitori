@@ -5,6 +5,7 @@ using EnvDTE;
 using EnvDTE80;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -25,7 +26,7 @@ namespace Mitori.Diagrams
     internal static class DiagramGroups
     {
         /// <summary>プロジェクトに入っていないファイル（エンジンやライブラリのヘッダ）のクラスをまとめる枠の名前。</summary>
-        public const string OutsideProject = "プロジェクト外（エンジン・ライブラリ）";
+        public static string OutsideProject => L("プロジェクト外（エンジン・ライブラリ）");
 
         /// <returns>ノード ID → 枠の名前。枠に入れないノードは null（フォルダ直下・グローバル名前空間）。</returns>
         public static Dictionary<string, string?> Resolve(DTE2 dte, Graph graph, DiagramGrouping grouping)

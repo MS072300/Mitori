@@ -1,5 +1,6 @@
 using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -73,7 +74,7 @@ internal static class CppGpuLayout
                     var name = ClangInterop.Take(child.Spelling);
 
                     // std::array<T, N> の中身（MSVC では _Elems）は、名前を付けずに配列として扱う（"lights[0]"）。
-                    var path = name == "_Elems" ? prefix : Join(prefix, string.IsNullOrEmpty(name) ? "(無名)" : name);
+                    var path = name == "_Elems" ? prefix : Join(prefix, string.IsNullOrEmpty(name) ? L("(無名)") : name);
                     ok = AddType(child.Type, offset + bits / 8, path, ClangInterop.Take(child.Type.Spelling), runs, depth + 1);
                     break;
                 }

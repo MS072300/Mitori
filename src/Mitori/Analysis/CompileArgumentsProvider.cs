@@ -8,6 +8,7 @@ using EnvDTE80;
 using Mitori.Protocol;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.VCProjectEngine;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analysis
 {
@@ -31,13 +32,13 @@ namespace Mitori.Analysis
             var filePath = document.FullName;
             if (!TryFindVCProjectItem(dte, document, out var item, out var project, out var reason))
             {
-                label = "プロジェクトの設定を読めません: " + reason;
+                label = F($"プロジェクトの設定を読めません: {reason}");
                 return null;
             }
 
             if (!(project.ActiveConfiguration is VCConfiguration configuration))
             {
-                label = $"プロジェクトの設定を読めません: {project.Name} のアクティブな構成を取得できません";
+                label = F($"プロジェクトの設定を読めません: {project.Name} のアクティブな構成を取得できません");
                 return null;
             }
 
@@ -292,12 +293,12 @@ namespace Mitori.Analysis
             var reasons = new List<string>();
             var candidates = new[]
             {
-                ("ドキュメント", (Func<ProjectItem?>)(() =>
+                (L("ドキュメント"), (Func<ProjectItem?>)(() =>
                 {
                     ThreadHelper.ThrowIfNotOnUIThread();
                     return document.ProjectItem;
                 })),
-                ("ソリューション検索", () =>
+                (L("ソリューション検索"), () =>
                 {
                     ThreadHelper.ThrowIfNotOnUIThread();
                     return dte.Solution?.FindProjectItem(document.FullName);
@@ -311,7 +312,7 @@ namespace Mitori.Analysis
                     var candidate = getItem();
                     if (candidate is null)
                     {
-                        reasons.Add($"{source}: 見つからない");
+                        reasons.Add(F($"{source}: 見つからない"));
                         continue;
                     }
 
@@ -327,7 +328,7 @@ namespace Mitori.Analysis
 
                     // COM オブジェクトでも、TypeDescriptor なら実際のクラス名がわかる。
                     var typeName = projectObject is null ? "null" : System.ComponentModel.TypeDescriptor.GetClassName(projectObject);
-                    reasons.Add($"{source}: プロジェクト '{containingProject?.Name}' (種類 {containingProject?.Kind}, {typeName}) は C++ プロジェクトとして読めない");
+                    reasons.Add(F($"{source}: プロジェクト '{containingProject?.Name}' (種類 {containingProject?.Kind}, {typeName}) は C++ プロジェクトとして読めない"));
                 }
                 catch (Exception e) when (e is COMException || e is InvalidCastException || e is NotImplementedException)
                 {

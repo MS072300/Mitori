@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel.Design;
 using Microsoft.VisualStudio.Shell;
 using Task = System.Threading.Tasks.Task;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -28,7 +29,7 @@ namespace Mitori.ToolWindows
                 var window = await package.ShowToolWindowAsync(typeof(MitoriToolWindow), 0, create: true, package.DisposalToken);
                 if (window?.Frame is null)
                 {
-                    throw new NotSupportedException("Mitori のツールウィンドウを作れませんでした。");
+                    throw new NotSupportedException(L("Mitori のツールウィンドウを作れませんでした。"));
                 }
             }).FileAndForget("Mitori/ShowToolWindow");
         }

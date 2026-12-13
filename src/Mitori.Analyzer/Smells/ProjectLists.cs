@@ -3,6 +3,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -44,10 +45,9 @@ internal static class ProjectLists
             TotalFiles = status.TotalFiles,
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
             Message = status.TotalFiles == 0
-                ? "索引がまだありません。ソリューションを開いて、索引ができてから押してください。"
-                : string.Join("・", Count(ProjectListKinds.Input, "キー"), Count(ProjectListKinds.Collision, "当たり判定"), Count(ProjectListKinds.ImGui, "ImGui"),
-                      Count(ProjectListKinds.Tuning, "調整値"), Count(ProjectListKinds.Scene, "シーン切り替え"))
-                  + $"（索引 {status.IndexedFiles} / {status.TotalFiles} ファイル）",
+                ? L("索引がまだありません。ソリューションを開いて、索引ができてから押してください。")
+                : F($"{(string.Join(L("・"), Count(ProjectListKinds.Input, L("キー")), Count(ProjectListKinds.Collision, L("当たり判定")), Count(ProjectListKinds.ImGui, "ImGui"),
+                      Count(ProjectListKinds.Tuning, L("調整値")), Count(ProjectListKinds.Scene, L("シーン切り替え"))))}（索引 {status.IndexedFiles} / {status.TotalFiles} ファイル）"),
         };
     }
 
@@ -75,12 +75,12 @@ internal static class ProjectLists
             var warning = false;
             if (group.Count() > 1 && functions.Count > 1)
             {
-                note = $"同じシーンの {functions.Count} 個の関数で見ている（{string.Join("・", functions.Select(ShortFunction))}）。1 回押すと両方動かないか確かめる";
-                warning = styles.Contains("押した瞬間") && functions.Count > 1;
+                note = F($"同じシーンの {functions.Count} 個の関数で見ている（{string.Join(L("・"), functions.Select(ShortFunction))}）。1 回押すと両方動かないか確かめる");
+                warning = styles.Contains(L("押した瞬間")) && functions.Count > 1;
             }
             else if (styles.Count > 1)
             {
-                note = $"{string.Join("と", styles)}の両方で見ている";
+                note = F($"{string.Join(L("と"), styles)}の両方で見ている");
             }
 
             foreach (var fact in group)
@@ -110,7 +110,7 @@ internal static class ProjectLists
             foreach (var fact in group)
             {
                 var row = Row(fact, group.Key.Item1, $"{group.Key.Item1} × {group.Key.Item2}", fact.C + "()", fact.FunctionName);
-                row.Note = count > 1 ? $"この組み合わせを {count} か所で判定" : "";
+                row.Note = count > 1 ? F($"この組み合わせを {count} か所で判定") : "";
                 yield return row;
             }
         }
@@ -129,10 +129,10 @@ internal static class ProjectLists
                 .ToHashSet(StringComparer.Ordinal);
             foreach (var fact in window)
             {
-                var row = Row(fact, fact.A, fact.B == "Begin" ? $"ウィンドウ「{fact.A}」" : fact.C, fact.B, fact.D);
+                var row = Row(fact, fact.A, fact.B == "Begin" ? F($"ウィンドウ「{fact.A}」") : fact.C, fact.B, fact.D);
                 if (labels.Contains(fact.C))
                 {
-                    row.Note = "同じウィンドウに同じラベルがある。ImGui はラベルを ID に使うので、片方しか動かないことがある（\"名前##1\" のように ## で区別する）。ループで作るなら PushID(i) で囲めば問題ない";
+                    row.Note = L("同じウィンドウに同じラベルがある。ImGui はラベルを ID に使うので、片方しか動かないことがある（\"名前##1\" のように ## で区別する）。ループで作るなら PushID(i) で囲めば問題ない");
                     row.IsWarning = true;
                 }
 
@@ -151,7 +151,7 @@ internal static class ProjectLists
             var row = Row(fact, fact.D, fact.A, fact.B, fact.C);
             if (fact.Key.Length > 0 && editable.TryGetValue(fact.Key, out var widget))
             {
-                row.Note = widget.A.StartsWith("（", StringComparison.Ordinal) ? $"ImGui の「{widget.C}」{widget.A}で変えられる" : $"ImGui の「{widget.C}」（{widget.A}）で変えられる";
+                row.Note = widget.A.StartsWith("（", StringComparison.Ordinal) ? F($"ImGui の「{widget.C}」{widget.A}で変えられる") : F($"ImGui の「{widget.C}」（{widget.A}）で変えられる");
             }
 
             yield return row;
@@ -167,13 +167,13 @@ internal static class ProjectLists
             return null;
         }
 
-        var graph = new Graph { Title = "シーンの切り替え", Kind = GraphKind.StateMachine };
+        var graph = new Graph { Title = L("シーンの切り替え"), Kind = GraphKind.StateMachine };
         var nodes = new Dictionary<string, GraphNode>(StringComparer.Ordinal);
         void Node(string name, SourceLocation? at)
         {
             if (!nodes.ContainsKey(name))
             {
-                var isStart = name == "開始";
+                var isStart = name == L("開始");
                 nodes[name] = new GraphNode
                 {
                     Id = "scene:" + name,
@@ -196,8 +196,8 @@ internal static class ProjectLists
                 SourceId = "scene:" + first.A,
                 TargetId = "scene:" + first.B,
                 Kind = EdgeKind.Flow,
-                Label = conditions.Count == 0 ? null : conditions[0] + (conditions.Count > 1 ? $" ほか {conditions.Count - 1}" : ""),
-                Description = $"{first.FunctionName}: {first.Text}" + (conditions.Count > 0 ? "\n条件: " + string.Join(" / ", conditions) : ""),
+                Label = conditions.Count == 0 ? null : conditions[0] + (conditions.Count > 1 ? F($" ほか {conditions.Count - 1}") : ""),
+                Description = $"{first.FunctionName}: {first.Text}" + (conditions.Count > 0 ? F($"\n条件: {(string.Join(" / ", conditions))}") : ""),
                 Location = first.Location,
             });
         }

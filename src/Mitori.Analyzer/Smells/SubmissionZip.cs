@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.RegularExpressions;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -22,7 +23,7 @@ internal static class SubmissionZip
         var folders = request.Projects.Where(p => File.Exists(p.ProjectFile)).Select(p => new ProjectFolder(p)).ToList();
         if (folders.Count == 0)
         {
-            return new SubmissionZipResult { Message = "プロジェクトが見つかりません。" };
+            return new SubmissionZipResult { Message = L("プロジェクトが見つかりません。") };
         }
 
         var solutionDirectory = File.Exists(request.SolutionFile) ? Path.GetDirectoryName(Path.GetFullPath(request.SolutionFile))! : folders[0].SolutionDirectory.TrimEnd('\\');
@@ -46,7 +47,7 @@ internal static class SubmissionZip
             var ignoredCount = ignored.Split('\0', StringSplitOptions.RemoveEmptyEntries).Length;
             if (ignoredCount > 0)
             {
-                skipped["git で除外しているもの（.gitignore）"] = ignoredCount;
+                skipped[L("git で除外しているもの（.gitignore）")] = ignoredCount;
             }
         }
         else
@@ -70,13 +71,13 @@ internal static class SubmissionZip
 
                         if (folders.Any(f => f.IsBuildOutput(directory)))
                         {
-                            Skip("ビルドの出力: " + Path.GetRelativePath(root, directory));
+                            Skip(F($"ビルドの出力: {Path.GetRelativePath(root, directory)}"));
                             continue;
                         }
 
                         if (BrokenMacro.IsMatch(name))
                         {
-                            Skip("壊れたマクロの跡のフォルダ: " + Path.GetRelativePath(root, directory));
+                            Skip(F($"壊れたマクロの跡のフォルダ: {Path.GetRelativePath(root, directory)}"));
                             continue;
                         }
 
@@ -109,14 +110,14 @@ internal static class SubmissionZip
 
             if (folders.Any(f => f.IsBuildOutput(Path.GetDirectoryName(file)!)))
             {
-                Skip("ビルドの出力");
+                Skip(L("ビルドの出力"));
                 continue;
             }
 
             if (JunkExtensions.Contains(Path.GetExtension(name)) || name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase)
                 || name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".VC.db", StringComparison.OrdinalIgnoreCase))
             {
-                Skip("ゴミ（" + Path.GetExtension(name).ToLowerInvariant() + "）");
+                Skip(F($"ゴミ（{Path.GetExtension(name).ToLowerInvariant()}）"));
                 continue;
             }
 
@@ -181,7 +182,7 @@ internal static class SubmissionZip
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new SubmissionZipResult { Message = "zip を作れませんでした: " + e.Message, Root = root };
+            return new SubmissionZipResult { Message = F($"zip を作れませんでした: {e.Message}"), Root = root };
         }
 
         return new SubmissionZipResult
@@ -190,11 +191,9 @@ internal static class SubmissionZip
             Root = root,
             FileCount = picked.Count,
             Bytes = bytes,
-            Skipped = skipped.OrderByDescending(s => s.Value).Select(s => $"{s.Key}  {s.Value} 個").ToList(),
+            Skipped = skipped.OrderByDescending(s => s.Value).Select(s => F($"{s.Key}  {s.Value} 個")).ToList(),
             Outside = outside,
-            Message = $"{picked.Count} ファイル（元の大きさ {bytes / 1024.0 / 1024.0:F1} MB）を {Path.GetFileName(request.OutputPath)} に入れました"
-                + (git is not null ? "（git に入っているものと、add していないが除外もしていないもの）" : "")
-                + (outside.Count > 0 ? $"。.vcxproj が読む {outside.Count} フォルダが zip の外にあります（出力ウィンドウ）" : "。"),
+            Message = F($"{picked.Count} ファイル（元の大きさ {bytes / 1024.0 / 1024.0:F1} MB）を {Path.GetFileName(request.OutputPath)} に入れました{((git is not null ? L("（git に入っているものと、add していないが除外もしていないもの）") : ""))}{((outside.Count > 0 ? F($"。.vcxproj が読む {outside.Count} フォルダが zip の外にあります（出力ウィンドウ）") : "。"))}"),
         };
     }
 }

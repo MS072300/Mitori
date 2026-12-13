@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -112,23 +113,23 @@ namespace Mitori.Debugging
 
             if (data.All(b => b == 0xCD))
             {
-                return "確保しただけで、中身を入れていない（CD のまま）";
+                return L("確保しただけで、中身を入れていない（CD のまま）");
             }
 
             if (data.All(b => b == 0))
             {
-                return "中身が全部 0";
+                return L("中身が全部 0");
             }
 
             var printable = data.TakeWhile(b => b != 0).Count(b => b >= 0x20 && b < 0x7F);
             if (printable >= 4 && printable >= data.TakeWhile(b => b != 0).Count() - 1)
             {
-                return $"文字列らしい（\"{Encoding.ASCII.GetString(data.TakeWhile(b => b != 0 && b >= 0x20 && b < 0x7F).ToArray())}\"）";
+                return F($"文字列らしい（\"{Encoding.ASCII.GetString(data.TakeWhile(b => b != 0 && b >= 0x20 && b < 0x7F).ToArray())}\"）");
             }
 
             if (data.Length >= 8 && data[7] == 0 && data[6] == 0 && (data[5] == 0x7F || data[5] == 0x7E) && leak.Bytes >= 8)
             {
-                return "先頭がポインタ（仮想関数のあるクラス・ポインタを持つ構造体らしい）";
+                return L("先頭がポインタ（仮想関数のあるクラス・ポインタを持つ構造体らしい）");
             }
 
             if (data.Length >= 4 && leak.Bytes % 4 == 0)
@@ -140,7 +141,7 @@ namespace Mitori.Debugging
                 if (floats.All(f => !float.IsNaN(f) && Math.Abs(f) < 1e6 && (f == 0 || Math.Abs(f) > 1e-6)) && floats.Any(f => f != 0)
                     && ints.Any(n => Math.Abs((long)n) > 1_000_000))
                 {
-                    return "小数が並んでいる（座標・色・行列らしい）: " + string.Join(", ", floats.Select(f => f.ToString("0.###", CultureInfo.InvariantCulture)));
+                    return F($"小数が並んでいる（座標・色・行列らしい）: {(string.Join(", ", floats.Select(f => f.ToString("0.###", CultureInfo.InvariantCulture))))}");
                 }
             }
 

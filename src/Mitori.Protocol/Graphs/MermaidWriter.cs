@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Protocol.Graphs
 {
@@ -69,7 +70,7 @@ namespace Mitori.Protocol.Graphs
                     EdgeKind.Composition => $"{source} *-- {target}",
                     EdgeKind.Aggregation => $"{source} o-- {target}",
                     EdgeKind.Dependency => $"{source} ..> {target}",
-                    EdgeKind.Nesting => $"{source} -- {target} : 入れ子",
+                    EdgeKind.Nesting => F($"{source} -- {target} : 入れ子"),
                     _ => $"{source} --> {target}",
                 };
 

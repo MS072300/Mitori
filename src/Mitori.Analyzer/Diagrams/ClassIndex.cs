@@ -5,6 +5,7 @@ using Mitori.Analyzer.Classes;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Diagrams;
 
@@ -436,7 +437,7 @@ internal sealed unsafe class ClassIndex
             if (parent.Kind == CXCursorKind.CXCursor_Namespace)
             {
                 var name = ClangInterop.Take(parent.Spelling);
-                names.Insert(0, string.IsNullOrEmpty(name) ? "(無名)" : name);
+                names.Insert(0, string.IsNullOrEmpty(name) ? L("(無名)") : name);
             }
         }
 

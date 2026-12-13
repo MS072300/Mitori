@@ -3,6 +3,7 @@ using Mitori.Analyzer.Calls;
 using Mitori.Analyzer.Diagrams;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol.Performance;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Performance;
 
@@ -36,7 +37,7 @@ internal static class FrameCostChecker
             var facts = project.FrameFacts;
             if (facts.Count == 0)
             {
-                result.Message = "索引に関数の中身がまだありません。索引ができるまで待ってから、もう一度押してください。";
+                result.Message = L("索引に関数の中身がまだありません。索引ができるまで待ってから、もう一度押してください。");
                 return result;
             }
 
@@ -131,7 +132,7 @@ internal static class FrameCostChecker
                     var name = model.Name[(model.Name.LastIndexOf("::", StringComparison.Ordinal) is var i and >= 0 ? i + 2 : 0)..];
                     if (model.ClassKey is not null && RootNames.Contains(name) && callsByCaller.ContainsKey(usr) | opsByFunction.ContainsKey(usr))
                     {
-                        result.Roots.Add(new FrameRootInfo { Function = model.Name, Location = model.Location, Reason = "名前が " + name });
+                        result.Roots.Add(new FrameRootInfo { Function = model.Name, Location = model.Location, Reason = F($"名前が {name}") });
                         Enqueue(usr, new Reach(true, false, null, null));
                     }
                 }
@@ -240,9 +241,9 @@ internal static class FrameCostChecker
             var problems = findings.Count(f => f.State == FrameCostState.Problem);
             var warnings = findings.Count(f => f.State == FrameCostState.Warning);
             var roots = result.GuessedRoots
-                ? $"メインループが見つからないので、名前が Update・Draw などのメンバ関数 {result.Roots.Count} 個から"
-                : "メインループ（" + string.Join("、", result.Roots.Select(r => $"{r.Function} {System.IO.Path.GetFileName(r.Location?.FilePath)}:{r.Location?.Line}")) + "）から";
-            result.Message = $"{roots}たどった関数 {result.ReachedFunctions} 個（毎フレーム必ず {result.EveryFrameFunctions} 個）。重い処理: × {problems}・! {warnings}";
+                ? F($"メインループが見つからないので、名前が Update・Draw などのメンバ関数 {result.Roots.Count} 個から")
+                : F($"メインループ（{(string.Join("、", result.Roots.Select(r => $"{r.Function} {System.IO.Path.GetFileName(r.Location?.FilePath)}:{r.Location?.Line}")))}）から");
+            result.Message = F($"{roots}たどった関数 {result.ReachedFunctions} 個（毎フレーム必ず {result.EveryFrameFunctions} 個）。重い処理: × {problems}・! {warnings}");
             result.Succeeded = true;
             return result;
         }
@@ -254,44 +255,40 @@ internal static class FrameCostChecker
 
     private static string KindText(string kind) => kind switch
     {
-        "gpu" => "GPU のリソースを作る",
-        "shader" => "シェーダーのコンパイル",
-        "file" => "ファイルを読む",
-        "os" => "OS のオブジェクトを作る",
-        "alloc" => "メモリの確保",
-        "log" => "デバッグ出力",
+        "gpu" => L("GPU のリソースを作る"),
+        "shader" => L("シェーダーのコンパイル"),
+        "file" => L("ファイルを読む"),
+        "os" => L("OS のオブジェクトを作る"),
+        "alloc" => L("メモリの確保"),
+        "log" => L("デバッグ出力"),
         _ => kind,
     };
 
-    private static int KindOrder(string text) => text switch
+    /// <summary>種類の並び順。KindLabel で訳した後の文字と比べる。</summary>
+    private static readonly string[] KindOrderLabels = { "シェーダーのコンパイル", "GPU のリソースを作る", "ファイルを読む", "OS のオブジェクトを作る", "メモリの確保" };
+
+    private static int KindOrder(string text)
     {
-        "シェーダーのコンパイル" => 0,
-        "GPU のリソースを作る" => 1,
-        "ファイルを読む" => 2,
-        "OS のオブジェクトを作る" => 3,
-        "メモリの確保" => 4,
-        _ => 5,
-    };
+        var index = Array.FindIndex(KindOrderLabels, label => L(label) == text);
+        return index < 0 ? KindOrderLabels.Length : index;
+    }
 
     private static string Explain(string kind, bool everyFrame, bool inLoop)
     {
         var what = kind switch
         {
-            "gpu" => "GPU のリソース（バッファ・テクスチャ・ヒープ・PSO など）を作っています。作るのは重く（1 回で数 ms かかることもある）、"
-                + "作り直すたびに前のものを捨てるとメモリが増え続けたり、GPU が使っている最中に解放してエラーになったりします。初期化で 1 回作って使い回してください。",
-            "shader" => "シェーダーをコンパイルしています。1 回で数十〜数百 ms かかり、フレームが止まります。初期化で 1 回だけにしてください。",
-            "file" => "ファイルを読んでいます。ディスクを読むのは遅く、フレームが止まります。初期化で読んでおくか、読み込み済みなら読まない（キャッシュ）ようにしてください。",
-            "os" => "OS のオブジェクト（イベント・スレッドなど）を作っています。CloseHandle しないとハンドルが増え続けます。初期化で 1 回作って使い回してください。",
-            "alloc" => "メモリを確保しています（new・make_unique など）。毎フレーム確保と解放を繰り返すと遅くなり、delete を忘れるとメモリが増え続けます。"
-                + "使い回せるなら、メンバに持っておく・reserve しておくなどで確保を減らせます。",
-            "log" => "OutputDebugString を呼んでいます。デバッガをつないでいると 1 回ごとに重く、出力ウィンドウもあふれます（D3D12 のメッセージが埋もれる）。",
+            "gpu" => F($"GPU のリソース（バッファ・テクスチャ・ヒープ・PSO など）を作っています。作るのは重く（1 回で数 ms かかることもある）、作り直すたびに前のものを捨てるとメモリが増え続けたり、GPU が使っている最中に解放してエラーになったりします。初期化で 1 回作って使い回してください。"),
+            "shader" => L("シェーダーをコンパイルしています。1 回で数十〜数百 ms かかり、フレームが止まります。初期化で 1 回だけにしてください。"),
+            "file" => L("ファイルを読んでいます。ディスクを読むのは遅く、フレームが止まります。初期化で読んでおくか、読み込み済みなら読まない（キャッシュ）ようにしてください。"),
+            "os" => L("OS のオブジェクト（イベント・スレッドなど）を作っています。CloseHandle しないとハンドルが増え続けます。初期化で 1 回作って使い回してください。"),
+            "alloc" => F($"メモリを確保しています（new・make_unique など）。毎フレーム確保と解放を繰り返すと遅くなり、delete を忘れるとメモリが増え続けます。使い回せるなら、メンバに持っておく・reserve しておくなどで確保を減らせます。"),
+            "log" => L("OutputDebugString を呼んでいます。デバッガをつないでいると 1 回ごとに重く、出力ウィンドウもあふれます（D3D12 のメッセージが埋もれる）。"),
             _ => "",
         };
 
         var when = everyFrame
-            ? "メインループから条件を通らずに来るので、毎フレーム必ず通ります。"
-            : "途中に条件（if など）があるので、毎フレームではないかもしれません。最初の 1 回だけ・読み込み済みなら飛ばす、などになっていれば問題ありません。"
-                + "その条件が毎フレーム成り立っていないか確かめてください。";
-        return what + when + (inLoop ? "途中にループがあるので、1 フレームに何回も通ります。" : "");
+            ? L("メインループから条件を通らずに来るので、毎フレーム必ず通ります。")
+            : F($"途中に条件（if など）があるので、毎フレームではないかもしれません。最初の 1 回だけ・読み込み済みなら飛ばす、などになっていれば問題ありません。その条件が毎フレーム成り立っていないか確かめてください。");
+        return what + when + (inLoop ? L("途中にループがあるので、1 フレームに何回も通ります。") : "");
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Protocol.Smells
 {
@@ -75,6 +76,23 @@ namespace Mitori.Protocol.Smells
 
         /// <summary>clone した直後の状態で動くか（git add していないファイル・.vcxproj の絶対パスなど）。</summary>
         public const string Submit = "提出";
+
+        /// <summary>
+        /// 画面に出す名前（今の言葉）。種類そのもの（上の const）はデータの鍵なので訳さない
+        /// （「この件は出さない」の記録・絞り込みのチェックと比べるため）。
+        /// </summary>
+        public static string DisplayName(string category) => category switch
+        {
+            FileName => L("ファイル名"),
+            Reference => L("読むファイル"),
+            Junk => L("ゴミ"),
+            Code => L("コード"),
+            Draw => L("描画"),
+            Memory => L("メモリ"),
+            Network => L("通信"),
+            Submit => L("提出"),
+            _ => category,
+        };
     }
 
     public sealed class SmellFinding

@@ -11,6 +11,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -28,7 +29,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             var version = ++pipelineVersion;
             PipelineCheckButton.IsEnabled = false;
-            PipelineStatusText.Text = "パイプラインとシェーダーを読んでいます…";
+            PipelineStatusText.Text = L("パイプラインとシェーダーを読んでいます…");
 
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -47,8 +48,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    PipelineStatusText.Text = "調べられませんでした: " + ex.Message;
-                    package.Output.WriteLine("[パイプライン] " + ex);
+                    PipelineStatusText.Text = F($"調べられませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[パイプライン] {ex}"));
                 }
                 finally
                 {
@@ -66,17 +67,15 @@ namespace Mitori.ToolWindows
             PipelineList.ItemsSource = pipelineRows;
 
             var broken = pipelineRows.Count(r => r.Info.State == GpuMatchState.Mismatch);
-            PipelineTab.Header = broken > 0 ? $"パイプライン ×{broken}" : "パイプライン";
+            PipelineTab.Header = broken > 0 ? F($"パイプライン ×{broken}") : L("パイプライン");
             if (!result.Succeeded || pipelineRows.Count == 0)
             {
-                PipelineStatusText.Text = result.Message ?? "調べられませんでした。";
+                PipelineStatusText.Text = result.Message ?? L("調べられませんでした。");
                 ShowPipeline(null);
                 return;
             }
 
-            PipelineStatusText.Text = $"合わない {broken} / 注意 {pipelineRows.Count(r => r.Info.State == GpuMatchState.Note)}"
-                + $" / 合っている {pipelineRows.Count(r => r.Info.State == GpuMatchState.Match)}（パイプライン {pipelineRows.Count}・シェーダー {result.ShaderFileCount} ファイル）"
-                + $"　{result.ElapsedMilliseconds:F0} ms";
+            PipelineStatusText.Text = F($"合わない {broken} / 注意 {pipelineRows.Count(r => r.Info.State == GpuMatchState.Note)} / 合っている {pipelineRows.Count(r => r.Info.State == GpuMatchState.Match)}（パイプライン {pipelineRows.Count}・シェーダー {result.ShaderFileCount} ファイル）　{result.ElapsedMilliseconds:F0} ms");
             PipelineStatusText.ToolTip = result.Scope;
 
             var select = pipelineRows.FirstOrDefault(r => r.Key == previous) ?? pipelineRows[0];
@@ -113,7 +112,7 @@ namespace Mitori.ToolWindows
 
             var info = row.Info;
             PipelineDetailText.Text = $"{info.Function}（{FileAndLine(info.Location)}）　{info.ShaderText}"
-                + (info.RootSignatureText.Length > 0 ? $"　ルートシグネチャ: {info.RootSignatureText}" : "");
+                + (info.RootSignatureText.Length > 0 ? F($"　ルートシグネチャ: {info.RootSignatureText}") : "");
             var onlyProblems = PipelineProblemsOnlyBox.IsChecked == true;
             PipelineRowList.ItemsSource = info.Rows
                 .Where(r => !onlyProblems || r.State != PipelineRowState.Match)
@@ -192,15 +191,15 @@ namespace Mitori.ToolWindows
             {
                 GpuMatchState.Mismatch => $"× {Info.ErrorCount}" + (Info.WarningCount > 0 ? $"  ! {Info.WarningCount}" : ""),
                 GpuMatchState.Note => $"! {Info.WarningCount}",
-                GpuMatchState.Unreadable => "? 読めない",
-                _ => "○ 合っている",
+                GpuMatchState.Unreadable => L("? 読めない"),
+                _ => L("○ 合っている"),
             };
 
             public string Function => Info.Function;
             public string Shaders => Info.ShaderText;
             public string RootSignature => Info.RootSignatureText;
             public string Summary => Info.Summary;
-            public string Tip => $"{Info.Function}（{FileAndLine(Info.Location)}）\n{Info.ShaderText}\n{Info.Summary}\nダブルクリックで CreateGraphicsPipelineState の行へ";
+            public string Tip => F($"{Info.Function}（{FileAndLine(Info.Location)}）\n{Info.ShaderText}\n{Info.Summary}\nダブルクリックで CreateGraphicsPipelineState の行へ");
         }
 
         private sealed class PipelineDetailRow
@@ -226,7 +225,7 @@ namespace Mitori.ToolWindows
             public string Shader => Row.Shader;
             public string Message => Row.Message;
 
-            public string Tip => $"{Row.Message}\nC++: {Row.Cpp}（{FileAndLine(Row.CppLocation)}）\nシェーダー: {Row.Shader}（{FileAndLine(Row.ShaderLocation)}）";
+            public string Tip => F($"{Row.Message}\nC++: {Row.Cpp}（{FileAndLine(Row.CppLocation)}）\nシェーダー: {Row.Shader}（{FileAndLine(Row.ShaderLocation)}）");
         }
     }
 }

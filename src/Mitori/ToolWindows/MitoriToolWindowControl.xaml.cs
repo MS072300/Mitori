@@ -20,6 +20,7 @@ using Mitori.ValueHistory;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -73,7 +74,7 @@ namespace Mitori.ToolWindows
             this.package = package;
             analyzer = new ActiveDocumentAnalyzer(package);
             InitializeComponent();
-            SummaryText.Text = "変数や関数の名前にカーソルを置いて「カーソル位置を追跡」を押すか、エディタの右クリックメニューから「Mitori: カーソル位置を追跡」を選んでください。";
+            SummaryText.Text = L("変数や関数の名前にカーソルを置いて「カーソル位置を追跡」を押すか、エディタの右クリックメニューから「Mitori: カーソル位置を追跡」を選んでください。");
 
             // 履歴。「後」は後から埋まるので、絞り込みは行の値が変わるたびに付け直す（ライブフィルタ）。
             historyView = (ListCollectionView)CollectionViewSource.GetDefaultView(package.History.Rows);
@@ -127,13 +128,13 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             package.Indexer.Rebuild();
-            IndexStatusText.Text = "索引: .cpp の一覧と設定を集めています…";
+            IndexStatusText.Text = L("索引: .cpp の一覧と設定を集めています…");
         }
 
         // ---- クラス図 ----
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task ShowClassDiagramAsync() => RunAsync(ClassDiagramButton, "クラス図を作成中…", async () =>
+        internal Task ShowClassDiagramAsync() => RunAsync(ClassDiagramButton, L("クラス図を作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = ReadDiagramOptions();
@@ -164,7 +165,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(ClassDiagramButton, "クラス図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(ClassDiagramButton, L("クラス図を作成中…"), async () =>
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 var options = ReadDiagramOptions();
@@ -227,7 +228,7 @@ namespace Mitori.ToolWindows
 
             if (!result.Succeeded || result.Graph is not { } graph)
             {
-                SummaryText.Text = result.Message ?? "クラス図を作れませんでした。";
+                SummaryText.Text = result.Message ?? L("クラス図を作れませんでした。");
                 return;
             }
 
@@ -235,13 +236,8 @@ namespace Mitori.ToolWindows
             TargetText.Text = graph.Title;
             // どれを中心にしたかを先頭に出す（変数の上にカーソルがあると、その型が中心になるため）。
             var center = graph.Nodes.FirstOrDefault(n => n.Attributes.TryGetValue("role", out var role) && role == "root");
-            SummaryText.Text = (center is null ? ""
-                    : $"中心: {center.Label}"
-                        + (center.Attributes.TryGetValue("outer", out var outer) ? $"（{outer} の中で宣言された型）" : "")
-                        + "　")
-                + $"クラス {graph.Nodes.Count} 個　{result.ElapsedMilliseconds:F0} ms"
-                + (result.Scope is { } scope ? "　" + scope : "")
-                + (result.Truncated ? "　※上限（40 個）に達したので、中心から遠いクラスは出していません。範囲を狭めてください" : "");
+            SummaryText.Text = F($"{((center is null ? ""
+                    : F($"中心: {center.Label}{((center.Attributes.TryGetValue("outer", out var outer) ? F($"（{outer} の中で宣言された型）") : ""))}　")))}クラス {graph.Nodes.Count} 個　{result.ElapsedMilliseconds:F0} ms{((result.Scope is { } scope ? "　" + scope : ""))}{((result.Truncated ? L("　※上限（40 個）に達したので、中心から遠いクラスは出していません。範囲を狭めてください") : ""))}");
 
             try
             {
@@ -253,15 +249,15 @@ namespace Mitori.ToolWindows
                 if (diagram.Show(graph, groups) is { } warning)
                 {
                     SummaryText.Text += "\n" + warning;
-                    package.Output.WriteLine("クラス図: " + warning);
+                    package.Output.WriteLine(F($"クラス図: {warning}"));
                 }
             }
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 // 描画に失敗しても VS を巻き込まないよう、ここで止めて画面と出力ウィンドウに出す。
                 diagram.Clear();
-                SummaryText.Text = "クラス図を描けませんでした: " + ex.Message;
-                package.Output.WriteLine("クラス図の描画に失敗: " + ex);
+                SummaryText.Text = F($"クラス図を描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"クラス図の描画に失敗: {ex}"));
                 return;
             }
 
@@ -288,7 +284,7 @@ namespace Mitori.ToolWindows
             var version = ++classDetailsVersion;
             var name = diagram.CurrentGraph?.Nodes.FirstOrDefault(n => n.Id == classKey)?.Label ?? "";
             var centerKey = diagram.CurrentGraph?.Nodes.FirstOrDefault(n => n.Attributes.TryGetValue("role", out var role) && role == "root")?.Id;
-            classDetails.ShowMessage($"{name} の詳細を調べています…");
+            classDetails.ShowMessage(F($"{name} の詳細を調べています…"));
 
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -312,10 +308,10 @@ namespace Mitori.ToolWindows
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                     if (version == classDetailsVersion)
                     {
-                        classDetails.ShowMessage("詳細を取得できませんでした: " + ex.Message);
+                        classDetails.ShowMessage(F($"詳細を取得できませんでした: {ex.Message}"));
                     }
 
-                    package.Output.WriteLine("クラスの詳細の取得に失敗: " + ex);
+                    package.Output.WriteLine(F($"クラスの詳細の取得に失敗: {ex}"));
                 }
             }).FileAndForget("Mitori/ClassDetails");
         }
@@ -339,7 +335,7 @@ namespace Mitori.ToolWindows
         // ---- 呼び出しグラフ ----
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task ShowCallGraphAsync() => RunAsync(CallGraphButton, "呼び出しグラフを作成中…", async () =>
+        internal Task ShowCallGraphAsync() => RunAsync(CallGraphButton, L("呼び出しグラフを作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = ReadCallOptions();
@@ -360,7 +356,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(CallGraphButton, "呼び出しグラフを作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(CallGraphButton, L("呼び出しグラフを作成中…"), async () =>
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 var options = ReadCallOptions();
@@ -398,18 +394,14 @@ namespace Mitori.ToolWindows
 
             if (!result.Succeeded || result.Graph is not { } graph)
             {
-                SummaryText.Text = result.Message ?? "呼び出しグラフを作れませんでした。";
+                SummaryText.Text = result.Message ?? L("呼び出しグラフを作れませんでした。");
                 return;
             }
 
             TargetText.Text = graph.Title;
             var callers = graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "caller");
             var callees = graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "callee");
-            SummaryText.Text = $"呼ぶ側 {callers} 個 / 呼ばれる側 {callees} 個"
-                + (result.HiddenTrivialCount > 0 ? $"（細かい関数 {result.HiddenTrivialCount} 個は省略）" : "")
-                + $"　{result.ElapsedMilliseconds:F0} ms"
-                + (result.Scope is { } scope ? "　" + scope : "")
-                + (result.Truncated ? $"　※上限（{lastCallRequest?.MaxNodes ?? 40} 個）に達したので、中心から遠い関数は出していません。段数を減らすか上限を上げてください" : "");
+            SummaryText.Text = F($"呼ぶ側 {callers} 個 / 呼ばれる側 {callees} 個{((result.HiddenTrivialCount > 0 ? F($"（細かい関数 {result.HiddenTrivialCount} 個は省略）") : ""))}　{result.ElapsedMilliseconds:F0} ms{((result.Scope is { } scope ? "　" + scope : ""))}{((result.Truncated ? F($"　※上限（{lastCallRequest?.MaxNodes ?? 40} 個）に達したので、中心から遠い関数は出していません。段数を減らすか上限を上げてください") : ""))}");
 
             try
             {
@@ -422,8 +414,8 @@ namespace Mitori.ToolWindows
             {
                 // 描画に失敗しても VS を巻き込まないよう、ここで止めて画面と出力ウィンドウに出す。
                 callGraph.Clear();
-                SummaryText.Text = "呼び出しグラフを描けませんでした: " + ex.Message;
-                package.Output.WriteLine("呼び出しグラフの描画に失敗: " + ex);
+                SummaryText.Text = F($"呼び出しグラフを描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"呼び出しグラフの描画に失敗: {ex}"));
                 return;
             }
 
@@ -440,7 +432,7 @@ namespace Mitori.ToolWindows
             var solution = package.Debugger.Dte.Solution?.FullName ?? "";
             if (solution.Length == 0)
             {
-                SummaryText.Text = "ソリューションを開いてから押してください。";
+                SummaryText.Text = L("ソリューションを開いてから押してください。");
                 return;
             }
 
@@ -452,7 +444,7 @@ namespace Mitori.ToolWindows
                 Depth = Math.Min(2, Math.Max(options.CallerDepth, options.CalleeDepth)),
             };
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(ChangeGraphButton, "変更の図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(ChangeGraphButton, L("変更の図を作成中…"), async () =>
             {
                 await TaskScheduler.Default;
                 var service = await package.Analyzer.GetServiceAsync(package.DisposalToken);
@@ -460,26 +452,26 @@ namespace Mitori.ToolWindows
 
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 CallGraphTab.IsSelected = true;
-                package.Output.WriteLine($"[変更の図] {result.Message}");
+                package.Output.WriteLine(F($"[変更の図] {result.Message}"));
                 foreach (var line in result.ChangedFunctions)
                 {
-                    package.Output.WriteLine("[変更の図] 変えた関数: " + line);
+                    package.Output.WriteLine(F($"[変更の図] 変えた関数: {line}"));
                 }
 
                 foreach (var line in result.OutsideFunctions)
                 {
-                    package.Output.WriteLine("[変更の図] 関数の外の変更: " + line);
+                    package.Output.WriteLine(F($"[変更の図] 関数の外の変更: {line}"));
                 }
 
                 if (result.Graph is not { } graph)
                 {
                     callGraph.Clear();
-                    SummaryText.Text = result.Message ?? "変更の図を作れませんでした。";
+                    SummaryText.Text = result.Message ?? L("変更の図を作れませんでした。");
                     return;
                 }
 
                 TargetText.Text = graph.Title;
-                SummaryText.Text = (result.Message ?? "") + $"　{result.ElapsedMilliseconds:F0} ms　橙 = 変えた関数・緑 = 新しい関数（一覧は出力ウィンドウ）";
+                SummaryText.Text = F($"{((result.Message ?? ""))}　{result.ElapsedMilliseconds:F0} ms　橙 = 変えた関数・緑 = 新しい関数（一覧は出力ウィンドウ）");
                 try
                 {
                     if (callGraph.Show(graph) is { } warning)
@@ -490,8 +482,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     callGraph.Clear();
-                    SummaryText.Text = "変更の図を描けませんでした: " + ex.Message;
-                    package.Output.WriteLine("変更の図の描画に失敗: " + ex);
+                    SummaryText.Text = F($"変更の図を描けませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"変更の図の描画に失敗: {ex}"));
                     return;
                 }
 
@@ -504,7 +496,7 @@ namespace Mitori.ToolWindows
         // ---- フローチャートと複雑度 ----
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task ShowFlowchartAsync() => RunAsync(FlowchartButton, "フローチャートを作成中…", async () =>
+        internal Task ShowFlowchartAsync() => RunAsync(FlowchartButton, L("フローチャートを作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = ReadFlowOptions();
@@ -546,7 +538,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(FlowchartButton, "フローチャートを作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(FlowchartButton, L("フローチャートを作成中…"), async () =>
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 var options = ReadFlowOptions();
@@ -575,15 +567,13 @@ namespace Mitori.ToolWindows
             lastMetrics = result.Succeeded ? result.Functions : new List<FunctionMetrics>();
             if (!result.Succeeded)
             {
-                MetricsSummaryText.Text = result.Message ?? "複雑さを調べられませんでした。";
+                MetricsSummaryText.Text = result.Message ?? L("複雑さを調べられませんでした。");
                 MetricsList.ItemsSource = null;
                 return;
             }
 
             var complex = result.Functions.Count(f => MetricRow.LevelOf(f.Complexity) >= 2);
-            MetricsSummaryText.Text = $"このファイルの関数 {result.Functions.Count} 個（複雑度の高い順）"
-                + (complex > 0 ? $"　複雑度 21 以上が {complex} 個" : "")
-                + $"　{result.ElapsedMilliseconds:F0} ms";
+            MetricsSummaryText.Text = F($"このファイルの関数 {result.Functions.Count} 個（複雑度の高い順）{((complex > 0 ? F($"　複雑度 21 以上が {complex} 個") : ""))}　{result.ElapsedMilliseconds:F0} ms");
             ShowMetricRows(null);
         }
 
@@ -612,15 +602,14 @@ namespace Mitori.ToolWindows
 
             if (!result.Succeeded || result.Graph is not { } graph)
             {
-                SummaryText.Text = result.Message ?? "フローチャートを作れませんでした。";
+                SummaryText.Text = result.Message ?? L("フローチャートを作れませんでした。");
                 return;
             }
 
             TargetText.Text = graph.Title;
-            SummaryText.Text = (result.Metrics is { } m
-                    ? $"複雑度 {m.Complexity}（{MetricRow.Describe(m.Complexity)}）　入れ子 {m.MaxNesting} 段　{m.Lines} 行　"
-                    : "")
-                + $"箱 {graph.Nodes.Count} 個　{result.ElapsedMilliseconds:F0} ms";
+            SummaryText.Text = F($"{((result.Metrics is { } m
+                    ? F($"複雑度 {m.Complexity}（{MetricRow.Describe(m.Complexity)}）　入れ子 {m.MaxNesting} 段　{m.Lines} 行　")
+                    : ""))}箱 {graph.Nodes.Count} 個　{result.ElapsedMilliseconds:F0} ms");
 
             try
             {
@@ -632,12 +621,12 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 flowchart.Clear();
-                SummaryText.Text = "フローチャートを描けませんでした: " + ex.Message;
-                package.Output.WriteLine("フローチャートの描画に失敗: " + ex);
+                SummaryText.Text = F($"フローチャートを描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"フローチャートの描画に失敗: {ex}"));
                 return;
             }
 
-            nsChart.Show(graph.Title.Replace(" のフローチャート", " の N-S チャート"), result.NsChart);
+            nsChart.Show(graph.Subject.Length > 0 ? F($"{graph.Subject} の N-S チャート") : graph.Title, result.NsChart);
             ShowFlowExecution();
             FitLater(flowchart, ShowFlowExecution);
         }
@@ -649,7 +638,7 @@ namespace Mitori.ToolWindows
         // ---- #include グラフ ----
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task ShowIncludeGraphAsync() => RunAsync(IncludeGraphButton, "#include グラフを作成中…", async () =>
+        internal Task ShowIncludeGraphAsync() => RunAsync(IncludeGraphButton, L("#include グラフを作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = ReadIncludeOptions();
@@ -670,7 +659,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(IncludeGraphButton, "#include グラフを作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(IncludeGraphButton, L("#include グラフを作成中…"), async () =>
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 var options = ReadIncludeOptions();
@@ -702,17 +691,14 @@ namespace Mitori.ToolWindows
 
             if (!result.Succeeded || result.Graph is not { } graph)
             {
-                SummaryText.Text = result.Message ?? "#include グラフを作れませんでした。";
+                SummaryText.Text = result.Message ?? L("#include グラフを作れませんでした。");
                 return;
             }
 
             TargetText.Text = graph.Title;
             var up = graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "up");
             var down = graph.Nodes.Count(n => n.Attributes.TryGetValue("role", out var role) && role == "down");
-            SummaryText.Text = $"このファイルをコンパイルすると {result.TotalFiles} 個のファイルを読む（システムヘッダ以外 {result.UserFiles} 個）"
-                + $"　図: 読む元 {up} 個 / 読む先 {down} 個　{result.ElapsedMilliseconds:F0} ms"
-                + (result.Scope is { } scope ? "　" + scope : "")
-                + (result.Truncated ? $"　※上限（{lastIncludeRequest?.MaxNodes ?? 80} 個）に達したので、遠いファイルは出していません" : "");
+            SummaryText.Text = F($"このファイルをコンパイルすると {result.TotalFiles} 個のファイルを読む（システムヘッダ以外 {result.UserFiles} 個）　図: 読む元 {up} 個 / 読む先 {down} 個　{result.ElapsedMilliseconds:F0} ms{((result.Scope is { } scope ? "　" + scope : ""))}{((result.Truncated ? F($"　※上限（{lastIncludeRequest?.MaxNodes ?? 80} 個）に達したので、遠いファイルは出していません") : ""))}");
 
             try
             {
@@ -724,8 +710,8 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 includeGraph.Clear();
-                SummaryText.Text = "#include グラフを描けませんでした: " + ex.Message;
-                package.Output.WriteLine("#include グラフの描画に失敗: " + ex);
+                SummaryText.Text = F($"#include グラフを描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"#include グラフの描画に失敗: {ex}"));
                 return;
             }
 
@@ -750,7 +736,7 @@ namespace Mitori.ToolWindows
 
         private void CopyMermaidButton_Click(object sender, RoutedEventArgs e) =>
             SummaryText.Text = IsNsShown(sender)
-                ? "N-S チャートは Mermaid にできません（Mermaid に N-S チャートの書き方が無いため）。「画像をコピー」か「保存…」を使ってください。"
+                ? L("N-S チャートは Mermaid にできません（Mermaid に N-S チャートの書き方が無いため）。「画像をコピー」か「保存…」を使ってください。")
                 : DiagramExporter.CopyMermaid(CanvasOf(sender));
 
         private void CopyImageButton_Click(object sender, RoutedEventArgs e) =>
@@ -779,7 +765,7 @@ namespace Mitori.ToolWindows
         // ---- 仮想関数・配置 ----
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task InspectClassAsync() => RunAsync(InspectButton, "クラスを調べています…", async () =>
+        internal Task InspectClassAsync() => RunAsync(InspectButton, L("クラスを調べています…"), async () =>
         {
             var result = await analyzer.InspectClassAtCaretAsync(package.DisposalToken);
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -797,16 +783,12 @@ namespace Mitori.ToolWindows
 
             if (!result.Succeeded)
             {
-                SummaryText.Text = result.Message ?? "クラスを調べられませんでした。";
+                SummaryText.Text = result.Message ?? L("クラスを調べられませんでした。");
                 return;
             }
 
-            TargetText.Text = $"{result.ClassName}（クラス）";
-            SummaryText.Text = $"仮想関数 {result.VirtualFunctions.Count} 個"
-                + (result.Layout is { } l ? $"　sizeof {l.Size} バイト" : "")
-                + (result.Warnings.Count > 0 ? $"　注意 {result.Warnings.Count} 件" : "")
-                + $"　{result.ElapsedMilliseconds:F0} ms"
-                + (result.Scope is { } scope ? "　" + scope : "");
+            TargetText.Text = F($"{result.ClassName}（クラス）");
+            SummaryText.Text = F($"仮想関数 {result.VirtualFunctions.Count} 個{((result.Layout is { } l ? F($"　sizeof {l.Size} バイト") : ""))}{((result.Warnings.Count > 0 ? F($"　注意 {result.Warnings.Count} 件") : ""))}　{result.ElapsedMilliseconds:F0} ms{((result.Scope is { } scope ? "　" + scope : ""))}");
 
             // 注意
             WarningList.ItemsSource = result.Warnings;
@@ -838,7 +820,7 @@ namespace Mitori.ToolWindows
             // メモリ配置
             if (result.Layout is not { } layout)
             {
-                LayoutSummaryText.Text = result.LayoutUnavailableReason ?? "配置を出せませんでした。";
+                LayoutSummaryText.Text = result.LayoutUnavailableReason ?? L("配置を出せませんでした。");
                 LayoutStripHost.Content = null;
                 LayoutList.ItemsSource = null;
                 return;
@@ -863,26 +845,23 @@ namespace Mitori.ToolWindows
             var functions = result.VirtualFunctions;
             if (functions.Count == 0)
             {
-                return "仮想関数はありません（このクラスにも、基底クラスにも）。";
+                return L("仮想関数はありません（このクラスにも、基底クラスにも）。");
             }
 
             var own = functions.Count(f => f.State is VirtualFunctionState.Introduced or VirtualFunctionState.Overridden);
             var inherited = functions.Count(f => f.State == VirtualFunctionState.Inherited);
             var pure = functions.Count(f => f.IsPure);
-            return $"このクラスで書いている {own} / 受け継いだまま {inherited}"
-                + (pure > 0 ? $" / 純粋仮想のまま {pure}（このクラスは抽象クラスで、new できません）" : "")
-                + "。太字 = このクラスで書いている関数、橙 = 直したほうがよいかもしれない行。マウスを乗せると宣言が出ます。";
+            return F($"このクラスで書いている {own} / 受け継いだまま {inherited}{((pure > 0 ? F($" / 純粋仮想のまま {pure}（このクラスは抽象クラスで、new できません）") : ""))}。太字 = このクラスで書いている関数、橙 = 直したほうがよいかもしれない行。マウスを乗せると宣言が出ます。");
         }
 
         private static string LayoutSummary(MemoryLayoutInfo layout)
         {
             var percent = layout.Size == 0 ? 0 : layout.PaddingBytes * 100.0 / layout.Size;
             var target = layout.PointerSize == 4 ? "x86" : "x64";
-            var text = $"sizeof {layout.Size} バイト / alignof {layout.Alignment} / 隙間 {layout.PaddingBytes} バイト（{percent:F0}%）　※ {target} の MSVC でビルドしたときの配置";
+            var text = F($"sizeof {layout.Size} バイト / alignof {layout.Alignment} / 隙間 {layout.PaddingBytes} バイト（{percent:F0}%）　※ {target} の MSVC でビルドしたときの配置");
             if (layout.ReorderedSize is { } reordered)
             {
-                text += $"\nメンバ変数を大きい型から順に並べると {reordered} バイトになります（{layout.Size - reordered} バイト減る）。"
-                    + "配列でたくさん持つクラスや、GPU に送る構造体なら効きます。";
+                text += F($"\nメンバ変数を大きい型から順に並べると {reordered} バイトになります（{layout.Size - reordered} バイト減る）。配列でたくさん持つクラスや、GPU に送る構造体なら効きます。");
             }
 
             return text;
@@ -914,7 +893,7 @@ namespace Mitori.ToolWindows
         }
 
         /// <summary>右クリックメニューのコマンドからも呼ばれる。</summary>
-        internal Task TrackAsync() => RunAsync(TrackButton, "追跡中…", async () =>
+        internal Task TrackAsync() => RunAsync(TrackButton, L("追跡中…"), async () =>
         {
             var outcome = await analyzer.TrackAtCaretAsync(package.DisposalToken);
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -925,7 +904,7 @@ namespace Mitori.ToolWindows
             package.JoinableTaskFactory.RunAsync(TrackAsync).FileAndForget("Mitori/Track");
 
         private void AnalyzeButton_Click(object sender, RoutedEventArgs e) =>
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(AnalyzeButton, "解析中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(AnalyzeButton, L("解析中…"), async () =>
             {
                 var outcome = await analyzer.AnalyzeAsync(package.DisposalToken);
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -933,7 +912,7 @@ namespace Mitori.ToolWindows
             })).FileAndForget("Mitori/Analyze");
 
         private void InfoButton_Click(object sender, RoutedEventArgs e) =>
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(InfoButton, "接続中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(InfoButton, L("接続中…"), async () =>
             {
                 await TaskScheduler.Default;
                 var service = await package.Analyzer.GetServiceAsync(package.DisposalToken);
@@ -941,7 +920,7 @@ namespace Mitori.ToolWindows
 
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 SummaryText.Text =
-                    $"{info.ClangVersion}\nresource-dir: {info.ResourceDirectory ?? "(見つかりません)"}\npid: {info.ProcessId}";
+                    $"{info.ClangVersion}\nresource-dir: {info.ResourceDirectory ?? L("(見つかりません)")}\npid: {info.ProcessId}";
             })).FileAndForget("Mitori/Info");
 
         /// <summary>ボタンを押せなくして処理を走らせ、失敗したら画面と出力ウィンドウに出す。</summary>
@@ -958,8 +937,8 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                SummaryText.Text = "失敗しました: " + ex.Message;
-                package.Output.WriteLine("失敗しました: " + ex);
+                SummaryText.Text = F($"失敗しました: {ex.Message}");
+                package.Output.WriteLine(F($"失敗しました: {ex}"));
             }
             finally
             {
@@ -983,7 +962,7 @@ namespace Mitori.ToolWindows
             if (!result.Succeeded || result.Target is null)
             {
                 TargetText.Text = "";
-                SummaryText.Text = result.Message ?? "見つかりませんでした。";
+                SummaryText.Text = result.Message ?? L("見つかりませんでした。");
                 ShowAccuracy(result.ParseErrorCount);
                 allReferences = new List<ListRow>();
                 ApplyFilter();
@@ -998,8 +977,7 @@ namespace Mitori.ToolWindows
             var reads = references.Count(r => r.Kind == ReferenceKind.Read);
             var calls = references.Count(r => r.Kind == ReferenceKind.Call);
             SummaryText.Text =
-                $"参照 {references.Count} 件（変更 {modifications} / 読み取り {reads} / 呼び出し {calls}）"
-                + $"　{result.Scope ?? "範囲: このファイルと、#include しているヘッダ"}　{result.ElapsedMilliseconds:F0} ms";
+                F($"参照 {references.Count} 件（変更 {modifications} / 読み取り {reads} / 呼び出し {calls}）　{result.Scope ?? L("範囲: このファイルと、#include しているヘッダ")}　{result.ElapsedMilliseconds:F0} ms");
             ShowAccuracy(result.ParseErrorCount);
 
             allReferences = references
@@ -1024,25 +1002,25 @@ namespace Mitori.ToolWindows
             var result = outcome.Result;
             if (!result.Succeeded)
             {
-                SummaryText.Text = result.FailureMessage ?? "解析に失敗しました。";
+                SummaryText.Text = result.FailureMessage ?? L("解析に失敗しました。");
                 AccuracyText.Text = "";
                 DeclarationList.ItemsSource = null;
                 return;
             }
 
-            SummaryText.Text = $"宣言 {result.Declarations.Count} 件 / {result.ElapsedMilliseconds:F0} ms";
+            SummaryText.Text = F($"宣言 {result.Declarations.Count} 件 / {result.ElapsedMilliseconds:F0} ms");
             ShowAccuracy(result.Diagnostics.Count(d => d.Severity >= DiagnosticSeverity.Error));
 
             DeclarationList.ItemsSource = result.Declarations
-                .Select(s => new ListRow(SymbolKindText(s.Kind), s.QualifiedName + (s.IsDefinition ? "" : "（宣言のみ）"), s.Location))
+                .Select(s => new ListRow(SymbolKindText(s.Kind), s.QualifiedName + (s.IsDefinition ? "" : L("（宣言のみ）")), s.Location))
                 .ToList();
         }
 
         private void ShowAccuracy(int errorCount)
         {
             AccuracyText.Text = errorCount == 0
-                ? "読み取り: 正常"
-                : $"読み取り: 解析エラー {errorCount} 件。コードを正しく読めていない可能性があり、結果が欠けることがあります（詳細は出力ウィンドウの「Mitori」で「ファイルを解析」）";
+                ? L("読み取り: 正常")
+                : F($"読み取り: 解析エラー {errorCount} 件。コードを正しく読めていない可能性があり、結果が欠けることがあります（詳細は出力ウィンドウの「Mitori」で「ファイルを解析」）");
         }
 
         private void FilterBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1107,9 +1085,8 @@ namespace Mitori.ToolWindows
             var recording = package.Tracepoints.IsRecording;
             StopRecordingButton.IsEnabled = recording;
             RecordingStatusText.Text = recording
-                ? "変更箇所の記録: " + package.Tracepoints.Status
-                : "変更箇所の記録: していません（「追跡」タブの「変更箇所で値を記録」で開始）"
-                  + (string.IsNullOrEmpty(package.Tracepoints.Status) ? "" : "　" + package.Tracepoints.Status);
+                ? F($"変更箇所の記録: {package.Tracepoints.Status}")
+                : F($"変更箇所の記録: していません（「追跡」タブの「変更箇所で値を記録」で開始）{((string.IsNullOrEmpty(package.Tracepoints.Status) ? "" : "　" + package.Tracepoints.Status))}");
         }
 
         private void AddWatchButton_Click(object sender, RoutedEventArgs e) => AddWatch(WatchBox.Text, clearBox: true);
@@ -1185,7 +1162,7 @@ namespace Mitori.ToolWindows
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync(alwaysYield: true);
                 historyRefreshPending = false;
                 var rows = package.History.Rows;
-                HistoryCountText.Text = $"{rows.Count} 件" + (package.History.IsFull ? "（上限）" : "");
+                HistoryCountText.Text = F($"{rows.Count} 件{((package.History.IsFull ? L("（上限）") : ""))}");
 
                 // 新しい行が見えるように、いちばん下まで送る。
                 if (rows.Count > 0)
@@ -1208,24 +1185,24 @@ namespace Mitori.ToolWindows
 
         private static string SymbolKindText(SymbolKind kind) => kind switch
         {
-            SymbolKind.Namespace => "名前空間",
-            SymbolKind.Class => "クラス",
-            SymbolKind.Struct => "構造体",
-            SymbolKind.Union => "共用体",
-            SymbolKind.Enum => "列挙型",
-            SymbolKind.EnumConstant => "列挙子",
-            SymbolKind.Function => "関数",
-            SymbolKind.Method => "メンバ関数",
-            SymbolKind.Constructor => "コンストラクタ",
-            SymbolKind.Destructor => "デストラクタ",
-            SymbolKind.Field => "メンバ変数",
-            SymbolKind.Variable => "変数",
-            SymbolKind.Parameter => "引数",
+            SymbolKind.Namespace => L("名前空間"),
+            SymbolKind.Class => L("クラス"),
+            SymbolKind.Struct => L("構造体"),
+            SymbolKind.Union => L("共用体"),
+            SymbolKind.Enum => L("列挙型"),
+            SymbolKind.EnumConstant => L("列挙子"),
+            SymbolKind.Function => L("関数"),
+            SymbolKind.Method => L("メンバ関数"),
+            SymbolKind.Constructor => L("コンストラクタ"),
+            SymbolKind.Destructor => L("デストラクタ"),
+            SymbolKind.Field => L("メンバ変数"),
+            SymbolKind.Variable => L("変数"),
+            SymbolKind.Parameter => L("引数"),
             SymbolKind.Typedef => "typedef",
-            SymbolKind.TypeAlias => "using 別名",
-            SymbolKind.ClassTemplate => "クラステンプレート",
-            SymbolKind.FunctionTemplate => "関数テンプレート",
-            SymbolKind.Macro => "マクロ",
+            SymbolKind.TypeAlias => L("using 別名"),
+            SymbolKind.ClassTemplate => L("クラステンプレート"),
+            SymbolKind.FunctionTemplate => L("関数テンプレート"),
+            SymbolKind.Macro => L("マクロ"),
             _ => kind.ToString(),
         };
 

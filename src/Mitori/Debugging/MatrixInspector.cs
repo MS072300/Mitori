@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -81,19 +82,18 @@ namespace Mitori.Debugging
         {
             var report = values.Length switch
             {
-                16 => new MathReport(name, type, values, "4x4 行列"),
-                9 => new MathReport(name, type, values, "3x3 行列"),
-                _ => new MathReport(name, type, values, $"{values.Length} 次元ベクトル"),
+                16 => new MathReport(name, type, values, L("4x4 行列")),
+                9 => new MathReport(name, type, values, L("3x3 行列")),
+                _ => new MathReport(name, type, values, F($"{values.Length} 次元ベクトル")),
             };
 
             var bad = Enumerable.Range(0, values.Length).Where(i => double.IsNaN(values[i]) || double.IsInfinity(values[i])).ToList();
             if (bad.Count > 0)
             {
-                var where = string.Join("・", bad.Take(6).Select(i => Position(i, values.Length)));
+                var where = string.Join(L("・"), bad.Take(6).Select(i => Position(i, values.Length)));
                 report.Add(MathState.Problem,
-                    $"{(bad.Any(i => double.IsNaN(values[i])) ? "NaN（数でない値）" : "無限大")}が {where} にあります。"
-                    + "0 で割った・長さ 0 のベクトルを正規化した・初期化していない値を使った、などで入ります。これを掛けた先は全部 NaN になり、描かれなくなります。");
-                report.Summary = "NaN・無限大を含む";
+                    F($"{(bad.Any(i => double.IsNaN(values[i])) ? L("NaN（数でない値）") : L("無限大"))}が {where} にあります。0 で割った・長さ 0 のベクトルを正規化した・初期化していない値を使った、などで入ります。これを掛けた先は全部 NaN になり、描かれなくなります。"));
+                report.Summary = L("NaN・無限大を含む");
                 return report;
             }
 
@@ -124,8 +124,7 @@ namespace Mitori.Debugging
             foreach (var report in formed.Where(r => r.Form == minority))
             {
                 report.Add(MathState.Note,
-                    $"この行列だけ{FormText(minority)}です（ほかの {Math.Max(rows, columns)} 個は{FormText(minority == 'R' ? 'C' : 'R')}）。"
-                    + "Transpose の付け忘れ・付けすぎ、掛ける順番の逆、を疑ってください。");
+                    F($"この行列だけ{FormText(minority)}です（ほかの {Math.Max(rows, columns)} 個は{FormText(minority == 'R' ? 'C' : 'R')}）。Transpose の付け忘れ・付けすぎ、掛ける順番の逆、を疑ってください。"));
             }
         }
 
@@ -141,8 +140,8 @@ namespace Mitori.Debugging
 
             if (m.All(v => v == 0))
             {
-                report.Add(MathState.Problem, "全部 0 です（書き込んでいない・初期化していない）。これを掛けると全部 0 になり、何も描かれません。");
-                report.Summary = "全部 0";
+                report.Add(MathState.Problem, L("全部 0 です（書き込んでいない・初期化していない）。これを掛けると全部 0 になり、何も描かれません。"));
+                report.Summary = L("全部 0");
                 return;
             }
 
@@ -157,7 +156,7 @@ namespace Mitori.Debugging
 
             if (identity)
             {
-                report.Summary = "単位行列（何も変換しない）";
+                report.Summary = L("単位行列（何も変換しない）");
                 return;
             }
 
@@ -181,8 +180,8 @@ namespace Mitori.Debugging
                     report.Form = 'C';
                     Decompose(report, new[] { Column(m, 4, 0), Column(m, 4, 1), Column(m, 4, 2) }, new[] { At(0, 3), At(1, 3), At(2, 3) });
                     report.Add(MathState.Ok, IsIntentionallyTransposed(report.Name)
-                        ? "移動が 4 列目に入っている形です（名前から、逆行列・転置した行列とみなし、形の違いは知らせません。移動・回転・拡大の値は参考です）。"
-                        : "移動が 4 列目に入っている列ベクトル形式です（行ベクトル形式を転置した形）。HLSL の mul(v, M) にそのまま渡すと、移動が効かず、ゆがんで描かれます。");
+                        ? L("移動が 4 列目に入っている形です（名前から、逆行列・転置した行列とみなし、形の違いは知らせません。移動・回転・拡大の値は参考です）。")
+                        : L("移動が 4 列目に入っている列ベクトル形式です（行ベクトル形式を転置した形）。HLSL の mul(v, M) にそのまま渡すと、移動が効かず、ゆがんで描かれます。"));
                 }
                 else
                 {
@@ -197,9 +196,9 @@ namespace Mitori.Debugging
                 return;
             }
 
-            report.Summary = "射影を含む行列（ワールド × ビュー × プロジェクション など）";
-            var w = Near(At(3, 3), 0) ? "w = 奥行き" : "";
-            report.Add(MathState.Ok, "4 列目・4 行目のどちらも (0, 0, 0, 1) ではないので、透視投影を掛けた行列とみなし、移動・回転・拡大には分けません。" + w);
+            report.Summary = L("射影を含む行列（ワールド × ビュー × プロジェクション など）");
+            var w = Near(At(3, 3), 0) ? L("w = 奥行き") : "";
+            report.Add(MathState.Ok, F($"4 列目・4 行目のどちらも (0, 0, 0, 1) ではないので、透視投影を掛けた行列とみなし、移動・回転・拡大には分けません。{w}"));
         }
 
         /// <summary>行ベクトル形式の透視投影（DirectX の PerspectiveFovLH / RH）。</summary>
@@ -225,28 +224,28 @@ namespace Mitori.Debugging
             var far = handedness > 0 ? At(2, 2) * near / (At(2, 2) - 1) : At(2, 2) * near / (At(2, 2) + 1);
 
             report.Form = transposed ? 'C' : 'R';
-            report.Summary = $"透視投影（{(handedness > 0 ? "左手系" : "右手系")}）: 縦の視野角 {Number(fovY)}°・アスペクト比 {Number(aspect)}・near {Number(near)}・far {Number(far)}";
+            report.Summary = F($"透視投影（{(handedness > 0 ? L("左手系") : L("右手系"))}）: 縦の視野角 {Number(fovY)}°・アスペクト比 {Number(aspect)}・near {Number(near)}・far {Number(far)}");
             if (transposed)
             {
-                report.Add(MathState.Ok, "転置した形（列ベクトル形式）の透視投影です。");
+                report.Add(MathState.Ok, L("転置した形（列ベクトル形式）の透視投影です。"));
             }
 
             if (near <= 0)
             {
-                report.Add(MathState.Problem, $"near が {Number(near)} です。0 以下だと奥行きが壊れ、何も描かれないか、全部が手前に描かれます。");
+                report.Add(MathState.Problem, F($"near が {Number(near)} です。0 以下だと奥行きが壊れ、何も描かれないか、全部が手前に描かれます。"));
             }
             else if (far <= near)
             {
-                report.Add(MathState.Problem, $"far（{Number(far)}）が near（{Number(near)}）以下です。near と far を逆に渡していませんか。");
+                report.Add(MathState.Problem, F($"far（{Number(far)}）が near（{Number(near)}）以下です。near と far を逆に渡していませんか。"));
             }
             else if (far / near > 1e6)
             {
-                report.Add(MathState.Note, $"far / near が {far / near:0.#e+0} と大きいので、奥のほうで深度の精度が足りず、面がちらつきます（near を大きくすると直ります）。");
+                report.Add(MathState.Note, F($"far / near が {far / near:0.#e+0} と大きいので、奥のほうで深度の精度が足りず、面がちらつきます（near を大きくすると直ります）。"));
             }
 
             if (fovY < 1 || fovY > 170)
             {
-                report.Add(MathState.Note, $"縦の視野角が {Number(fovY)}° です。度とラジアンを取り違えていませんか（0.45 ラジアン ≒ 26°）。");
+                report.Add(MathState.Note, F($"縦の視野角が {Number(fovY)}° です。度とラジアンを取り違えていませんか（0.45 ラジアン ≒ 26°）。"));
             }
 
             return true;
@@ -258,8 +257,8 @@ namespace Mitori.Debugging
             var scales = axes.Select(Length).ToArray();
             if (scales.Any(s => s < 1e-6))
             {
-                report.Add(MathState.Problem, "長さが 0 の軸があります（拡大が 0）。逆行列が作れず、法線の行列が NaN になります。");
-                report.Summary = (translation is null ? "" : $"移動 {Vector(translation)}　") + $"拡大 {Vector(scales)}";
+                report.Add(MathState.Problem, L("長さが 0 の軸があります（拡大が 0）。逆行列が作れず、法線の行列が NaN になります。"));
+                report.Summary = F($"{((translation is null ? "" : F($"移動 {Vector(translation)}　")))}拡大 {Vector(scales)}");
                 return;
             }
 
@@ -268,31 +267,30 @@ namespace Mitori.Debugging
             {
                 scales[0] = -scales[0];
                 rotation[0] = rotation[0].Select(v => -v).ToArray();
-                report.Add(MathState.Note, "鏡に映した形です（拡大の符号がマイナス）。面の表と裏が入れ替わるので、カリングで見えなくなる面が出ます。");
+                report.Add(MathState.Note, L("鏡に映した形です（拡大の符号がマイナス）。面の表と裏が入れ替わるので、カリングで見えなくなる面が出ます。"));
             }
 
             var skew = Math.Max(Math.Abs(Dot(rotation[0], rotation[1])), Math.Max(Math.Abs(Dot(rotation[0], rotation[2])), Math.Abs(Dot(rotation[1], rotation[2]))));
             if (skew > 1e-3)
             {
                 report.Add(MathState.Note,
-                    $"軸どうしが直角ではありません（90° から {90 - Math.Acos(Math.Min(1, skew)) * RadToDeg:0.#}° ずれている。せん断）。"
-                    + "拡大・回転・移動を掛ける順番が違う（S·R·T ではない）、一様でない拡大をした親に回転した子を掛けた、などで起きます。下の回転は近似です。");
+                    F($"軸どうしが直角ではありません（90° から {90 - Math.Acos(Math.Min(1, skew)) * RadToDeg:0.#}° ずれている。せん断）。拡大・回転・移動を掛ける順番が違う（S·R·T ではない）、一様でない拡大をした親に回転した子を掛けた、などで起きます。下の回転は近似です。"));
             }
 
             var euler = EulerXyz(rotation);
             var parts = new List<string>();
             if (translation is not null)
             {
-                parts.Add($"移動 {Vector(translation)}");
+                parts.Add(F($"移動 {Vector(translation)}"));
             }
 
-            parts.Add($"回転 {Vector(euler.Select(a => a * RadToDeg).ToArray())}°");
-            parts.Add($"拡大 {Vector(scales)}");
+            parts.Add(F($"回転 {Vector(euler.Select(a => a * RadToDeg).ToArray())}°"));
+            parts.Add(F($"拡大 {Vector(scales)}"));
             report.Summary = string.Join("　", parts);
 
             if (translation is not null && translation.Any(t => Math.Abs(t) > 1e5))
             {
-                report.Add(MathState.Note, "移動が 10 万を超えています。単位（cm と m など）の取り違えか、毎フレーム足し続けていないか確かめてください。");
+                report.Add(MathState.Note, L("移動が 10 万を超えています。単位（cm と m など）の取り違えか、毎フレーム足し続けていないか確かめてください。"));
             }
         }
 
@@ -320,7 +318,7 @@ namespace Mitori.Debugging
             var name = report.Name.ToLowerInvariant();
             var type = report.Type.ToLowerInvariant();
             var length = Length(v);
-            report.Summary = $"{Vector(v)}　長さ {Number(length)}";
+            report.Summary = F($"{Vector(v)}　長さ {Number(length)}");
 
             var last = LastName(name);
             var isQuaternion = v.Length == 4 && (type.Contains("quat") || last.Contains("quat") || last.Contains("orientation"));
@@ -328,14 +326,14 @@ namespace Mitori.Debugging
             {
                 // (x, y, z, w) の順とする。
                 var angle = 2 * Math.Acos(Math.Max(-1, Math.Min(1, v[3] / Math.Max(length, 1e-12)))) * RadToDeg;
-                report.Summary = $"{Vector(v)}　回転 {Number(angle)}°（軸 {Vector(new[] { v[0], v[1], v[2] })}）　長さ {Number(length)}";
+                report.Summary = F($"{Vector(v)}　回転 {Number(angle)}°（軸 {Vector(new[] { v[0], v[1], v[2] })}）　長さ {Number(length)}");
                 if (length < 1e-6)
                 {
-                    report.Add(MathState.Problem, "長さ 0 のクォータニオンです。回転として使うと NaN になります（初期値は (0, 0, 0, 1)）。");
+                    report.Add(MathState.Problem, L("長さ 0 のクォータニオンです。回転として使うと NaN になります（初期値は (0, 0, 0, 1)）。"));
                 }
                 else if (Math.Abs(length - 1) > 1e-3)
                 {
-                    report.Add(MathState.Note, "クォータニオンの長さが 1 ではありません。回転に拡大が混ざります（掛け合わせたあとの Normalize 忘れ）。");
+                    report.Add(MathState.Note, L("クォータニオンの長さが 1 ではありません。回転に拡大が混ざります（掛け合わせたあとの Normalize 忘れ）。"));
                 }
 
                 return;
@@ -345,11 +343,11 @@ namespace Mitori.Debugging
             {
                 if (length < 1e-6)
                 {
-                    report.Add(MathState.Problem, "向きのベクトルの長さが 0 です。正規化すると NaN になります。");
+                    report.Add(MathState.Problem, L("向きのベクトルの長さが 0 です。正規化すると NaN になります。"));
                 }
                 else if (Math.Abs(length - 1) > 1e-3)
                 {
-                    report.Add(MathState.Note, $"向きのベクトルの長さが {Number(length)} です（1 ではない）。ライティング・内積の計算がずれます（Normalize 忘れ）。");
+                    report.Add(MathState.Note, F($"向きのベクトルの長さが {Number(length)} です（1 ではない）。ライティング・内積の計算がずれます（Normalize 忘れ）。"));
                 }
             }
 
@@ -359,20 +357,20 @@ namespace Mitori.Debugging
                 if (degreesLike.Count > 0)
                 {
                     report.Add(MathState.Note,
-                        $"回転の値に {string.Join("・", degreesLike.Select(Number))} があります。sin・cos はラジアンなので、度のまま入れていませんか（90° = 1.5708）。");
+                        F($"回転の値に {string.Join(L("・"), degreesLike.Select(Number))} があります。sin・cos はラジアンなので、度のまま入れていませんか（90° = 1.5708）。"));
                 }
 
-                report.Summary += $"　（度にすると {Vector(v.Select(a => a * RadToDeg).ToArray())}°）";
+                report.Summary += F($"　（度にすると {Vector(v.Select(a => a * RadToDeg).ToArray())}°）");
             }
 
             if (v.Length == 4 && last.Contains("color") && v[3] == 0)
             {
-                report.Add(MathState.Note, "色の a（4 つ目）が 0 です。ブレンドすると透明になり、a = 0 を discard するシェーダーでは何も描かれません。");
+                report.Add(MathState.Note, L("色の a（4 つ目）が 0 です。ブレンドすると透明になり、a = 0 を discard するシェーダーでは何も描かれません。"));
             }
 
             if (v.Length >= 2 && last.Contains("scale") && v.Any(s => s == 0))
             {
-                report.Add(MathState.Problem, "拡大に 0 があります。逆行列が作れず、法線の行列が NaN になります。");
+                report.Add(MathState.Problem, L("拡大に 0 があります。逆行列が作れず、法線の行列が NaN になります。"));
             }
         }
 
@@ -413,8 +411,8 @@ namespace Mitori.Debugging
 
         public static string FormText(char form) => form switch
         {
-            'R' => "行ベクトル形式（移動が 4 行目）",
-            'C' => "列ベクトル形式（移動が 4 列目）",
+            'R' => L("行ベクトル形式（移動が 4 行目）"),
+            'C' => L("列ベクトル形式（移動が 4 列目）"),
             _ => "",
         };
 

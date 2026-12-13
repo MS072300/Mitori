@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Mitori.Protocol;
 using Mitori.ValueHistory;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -59,10 +60,10 @@ namespace Mitori.Debugging
 
         public string StateText => State switch
         {
-            ConditionState.Holds => "○ 成り立つ",
-            ConditionState.Broken => "× 破れている",
-            ConditionState.Unavailable => "－ ここでは見えない",
-            _ => "まだ",
+            ConditionState.Holds => L("○ 成り立つ"),
+            ConditionState.Broken => L("× 破れている"),
+            ConditionState.Unavailable => L("－ ここでは見えない"),
+            _ => L("まだ"),
         };
 
         /// <summary>最後に評価できた場所。</summary>
@@ -106,8 +107,8 @@ namespace Mitori.Debugging
 
         public string Tip =>
             Expression
-            + (HasCall ? "\n※関数呼び出しを含むので、止まるたびにその関数が実行されます（値を変える関数は書かないでください）" : "")
-            + "\nダブルクリックで、最後に破れているのを見つけた場所へ移動";
+            + (HasCall ? L("\n※関数呼び出しを含むので、止まるたびにその関数が実行されます（値を変える関数は書かないでください）") : "")
+            + L("\nダブルクリックで、最後に破れているのを見つけた場所へ移動");
 
         private void Changed(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
@@ -144,7 +145,7 @@ namespace Mitori.Debugging
 
         public ObservableCollection<ConditionItem> Items { get; } = new ObservableCollection<ConditionItem>();
 
-        public string Status { get; private set; } = "止まるたびに条件を評価して、破れたら知らせます（実行中は何もしません）。";
+        public string Status { get; private set; } = L("止まるたびに条件を評価して、破れたら知らせます（実行中は何もしません）。");
 
         public int BrokenNow => Items.Count(i => i.State == ConditionState.Broken);
 
@@ -155,22 +156,22 @@ namespace Mitori.Debugging
             expression = expression.Trim();
             if (expression.Length == 0)
             {
-                return "条件が空です。";
+                return L("条件が空です。");
             }
 
             if (Assignment.IsMatch(expression))
             {
-                return "代入（=、+= など）・++・-- を含む条件は使えません（止まるたびに値が書き換わってしまうため）。比べるときは == を使ってください。";
+                return L("代入（=、+= など）・++・-- を含む条件は使えません（止まるたびに値が書き換わってしまうため）。比べるときは == を使ってください。");
             }
 
             if (Items.Any(i => i.Expression == expression))
             {
-                return $"{expression} はもう登録しています。";
+                return F($"{expression} はもう登録しています。");
             }
 
             if (Items.Count >= MaxConditions)
             {
-                return $"条件は {MaxConditions} 個までです（止まるたびの評価が遅くならないように）。";
+                return F($"条件は {MaxConditions} 個までです（止まるたびの評価が遅くならないように）。");
             }
 
             var item = new ConditionItem(expression, expression.IndexOf('(') >= 0 && Regex.IsMatch(expression, @"\w\s*\("));
@@ -214,9 +215,7 @@ namespace Mitori.Debugging
             var where = Describe(e.Location);
             var broken = BrokenNow;
             var unavailable = Items.Count(i => i.State == ConditionState.Unavailable);
-            Status = $"{where} で停止: {Items.Count} 個を評価、"
-                + (broken > 0 ? $"破れている {broken} 個" : "すべて成り立つ")
-                + (unavailable > 0 ? $"（ここでは見えない {unavailable} 個）" : "");
+            Status = F($"{where} で停止: {Items.Count} 個を評価、{((broken > 0 ? F($"破れている {broken} 個") : L("すべて成り立つ")))}{((unavailable > 0 ? F($"（ここでは見えない {unavailable} 個）") : ""))}");
             StatusChanged?.Invoke(this, EventArgs.Empty);
         }
 
@@ -250,7 +249,7 @@ namespace Mitori.Debugging
             {
                 if (item.State == ConditionState.Broken)
                 {
-                    history.AddSnapshot("条件", "条件: " + item.Expression, "成り立つ", location, e?.FunctionName);
+                    history.AddSnapshot(L("条件"), F($"条件: {item.Expression}"), L("成り立つ"), location, e?.FunctionName);
                 }
 
                 item.State = ConditionState.Holds;
@@ -268,9 +267,9 @@ namespace Mitori.Debugging
             item.BrokenCount++;
             item.BrokenAt = location;
             item.BrokenRange = item.LastHeldAt is { } held
-                ? $"{Describe(held)} では成り立っていた → {Describe(location)} で破れていた"
-                : $"{Describe(location)} で破れていた（それまで成り立っているのを見ていない）";
-            history.AddSnapshot("条件", "条件: " + item.Expression, "破れた", location, e?.FunctionName);
+                ? F($"{Describe(held)} では成り立っていた → {Describe(location)} で破れていた")
+                : F($"{Describe(location)} で破れていた（それまで成り立っているのを見ていない）");
+            history.AddSnapshot(L("条件"), F($"条件: {item.Expression}"), L("破れた"), location, e?.FunctionName);
             if (e is not null)
             {
                 ConditionBroken?.Invoke(item, e);
@@ -278,7 +277,7 @@ namespace Mitori.Debugging
         }
 
         private static string Describe(SourceLocation? location) =>
-            location is null ? "(ソースなし)" : $"{Path.GetFileName(location.FilePath)}:{location.Line}";
+            location is null ? L("(ソースなし)") : $"{Path.GetFileName(location.FilePath)}:{location.Line}";
 
         /// <summary>"DirectXGame.exe!GameScene::Update(float dt) 行 12" → "GameScene::Update"。</summary>
         internal static string ShortFunction(string function)

@@ -5,6 +5,7 @@ using EnvDTE90a;
 using Mitori.Protocol;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -80,7 +81,7 @@ namespace Mitori.Debugging
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync(package.DisposalToken);
             var dte = await package.GetServiceAsync(typeof(SDTE)) as DTE2
-                ?? throw new InvalidOperationException("DTE を取得できませんでした。");
+                ?? throw new InvalidOperationException(L("DTE を取得できませんでした。"));
             return new DebuggerEventHub(dte);
         }
 
@@ -141,11 +142,11 @@ namespace Mitori.Debugging
 
         private static string ToText(dbgEventReason reason) => reason switch
         {
-            dbgEventReason.dbgEventReasonBreakpoint => "ブレークポイント",
-            dbgEventReason.dbgEventReasonStep => "ステップ",
-            dbgEventReason.dbgEventReasonExceptionThrown => "例外",
-            dbgEventReason.dbgEventReasonExceptionNotHandled => "未処理の例外",
-            dbgEventReason.dbgEventReasonUserBreak => "一時停止",
+            dbgEventReason.dbgEventReasonBreakpoint => L("ブレークポイント"),
+            dbgEventReason.dbgEventReasonStep => L("ステップ"),
+            dbgEventReason.dbgEventReasonExceptionThrown => L("例外"),
+            dbgEventReason.dbgEventReasonExceptionNotHandled => L("未処理の例外"),
+            dbgEventReason.dbgEventReasonUserBreak => L("一時停止"),
             _ => reason.ToString(),
         };
     }

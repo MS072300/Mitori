@@ -9,6 +9,7 @@ using System.Windows.Media;
 using Mitori.Protocol;
 using Mitori.Protocol.Classes;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -30,7 +31,7 @@ namespace Mitori.Diagrams
             };
             SetResourceReference(BackgroundProperty, VsBrushes.ToolWindowBackgroundKey);
             SetResourceReference(ForegroundProperty, VsBrushes.WindowTextKey);
-            ShowMessage("クラスをクリックすると、ここに詳細を出します。");
+            ShowMessage(L("クラスをクリックすると、ここに詳細を出します。"));
         }
 
         /// <summary>場所がクリックされた。</summary>
@@ -88,7 +89,7 @@ namespace Mitori.Diagrams
 
             if (fieldHeading is not null)
             {
-                fieldHeading.Text = values is null ? fieldHeadingText : $"{fieldHeadingText}　（今の値: {where} で停止中）";
+                fieldHeading.Text = values is null ? fieldHeadingText : F($"{fieldHeadingText}　（今の値: {where} で停止中）");
             }
         }
 
@@ -109,7 +110,7 @@ namespace Mitori.Diagrams
             ShownClass = null;
             if (!d.Succeeded)
             {
-                ShowMessage(d.Message ?? "詳細を取得できませんでした。");
+                ShowMessage(d.Message ?? L("詳細を取得できませんでした。"));
                 return;
             }
 
@@ -124,44 +125,44 @@ namespace Mitori.Diagrams
 
             var kind = d.Kind switch
             {
-                "struct" => "構造体",
-                "template" => "クラステンプレート",
-                _ => "クラス",
+                "struct" => L("構造体"),
+                "template" => L("クラステンプレート"),
+                _ => L("クラス"),
             };
-            var facts = new List<string> { d.IsAbstract ? $"抽象{kind}（純粋仮想関数があるので、直接は作れない）" : kind };
+            var facts = new List<string> { d.IsAbstract ? F($"抽象{kind}（純粋仮想関数があるので、直接は作れない）") : kind };
             if (!string.IsNullOrEmpty(d.Namespace))
             {
-                facts.Add($"名前空間 {d.Namespace}");
+                facts.Add(F($"名前空間 {d.Namespace}"));
             }
 
             AddText(string.Join("　", facts), opacity: 0.8);
             AddText(d.Size is { } size
-                ? $"sizeof {size} バイト・alignof {d.Alignment}（x64・MSVC の規則）"
-                : "大きさ: 決まらない（テンプレートなど）", opacity: 0.8);
+                ? F($"sizeof {size} バイト・alignof {d.Alignment}（x64・MSVC の規則）")
+                : L("大きさ: 決まらない（テンプレートなど）"), opacity: 0.8);
 
             var actions = AddLine();
             if (d.Location is { } location)
             {
-                actions.Inlines.Add(Link("定義へ移動", () => NavigateRequested?.Invoke(location)));
+                actions.Inlines.Add(Link(L("定義へ移動"), () => NavigateRequested?.Invoke(location)));
                 actions.Inlines.Add(new Run($"（{Place(location)}）"));
             }
 
             if (!isCenter)
             {
                 actions.Inlines.Add(new Run("　"));
-                actions.Inlines.Add(Link("このクラスを中心に描き直す", () => CenterRequested?.Invoke(d.Key)));
+                actions.Inlines.Add(Link(L("このクラスを中心に描き直す"), () => CenterRequested?.Invoke(d.Key)));
             }
 
             // ---- ほかのクラスとのつながり ----
-            AddLinks("基底クラス", d.Bases, "なし");
-            AddLinks("派生クラス（直接）", d.Derived, "なし");
-            AddLinks("このクラスを持っているクラス", d.HeldBy, "なし（メンバ変数として持っているクラスはない）");
+            AddLinks(L("基底クラス"), d.Bases, L("なし"));
+            AddLinks(L("派生クラス（直接）"), d.Derived, L("なし"));
+            AddLinks(L("このクラスを持っているクラス"), d.HeldBy, L("なし（メンバ変数として持っているクラスはない）"));
 
             // ---- 作っている所・使っている所 ----
-            AddHeading($"作っている所（new・make_unique・make_shared）{Count(d.Creations.Count)}");
+            AddHeading(F($"作っている所（new・make_unique・make_shared）{Count(d.Creations.Count)}"));
             if (d.Creations.Count == 0)
             {
-                AddText("見つかりません（値のメンバ変数・ローカル変数として作っている場合は「使っている関数」に出ます）", opacity: 0.6);
+                AddText(L("見つかりません（値のメンバ変数・ローカル変数として作っている場合は「使っている関数」に出ます）"), opacity: 0.6);
             }
 
             foreach (var c in d.Creations)
@@ -184,10 +185,10 @@ namespace Mitori.Diagrams
             }
 
             var functionCount = d.Users.Count;
-            AddHeading($"使っている所 {d.UsageCount} か所" + (functionCount > 0 ? $"（{functionCount} か所の関数・クラス{(functionCount >= 30 ? "、多い順に 30 まで" : "")}）" : ""));
+            AddHeading(F($"使っている所 {d.UsageCount} か所{((functionCount > 0 ? F($"（{functionCount} か所の関数・クラス{(functionCount >= 30 ? L("、多い順に 30 まで") : "")}）") : ""))}"));
             if (d.Users.Count == 0)
             {
-                AddText("このクラスの外からは使われていません（型として書いている所が見つかりません）", opacity: 0.6);
+                AddText(L("このクラスの外からは使われていません（型として書いている所が見つかりません）"), opacity: 0.6);
             }
 
             foreach (var u in d.Users)
@@ -206,9 +207,9 @@ namespace Mitori.Diagrams
             }
 
             // ---- メンバ（図では件数を絞っているので、ここでは全部） ----
-            fieldHeadingText = $"メンバ変数 {d.Fields.Count}";
+            fieldHeadingText = F($"メンバ変数 {d.Fields.Count}");
             AddMembers(fieldHeadingText, d.Fields, isField: true);
-            AddMembers($"メンバ関数 {d.Methods.Count}", d.Methods, isField: false);
+            AddMembers(F($"メンバ関数 {d.Methods.Count}"), d.Methods, isField: false);
             ShownClass = d.QualifiedName;
 
             if (d.Scope is { } scope)
@@ -235,7 +236,7 @@ namespace Mitori.Diagrams
                 var line = AddLine();
                 if (link.Key is { } key)
                 {
-                    line.Inlines.Add(Link(link.Name, () => CenterRequested?.Invoke(key), "このクラスを中心に描き直す"));
+                    line.Inlines.Add(Link(link.Name, () => CenterRequested?.Invoke(key), L("このクラスを中心に描き直す")));
                 }
                 else
                 {
@@ -275,7 +276,7 @@ namespace Mitori.Diagrams
                 if (member.Location is { } at)
                 {
                     code.Cursor = System.Windows.Input.Cursors.Hand;
-                    code.ToolTip = Place(at) + "（クリックでコードへ移動）";
+                    code.ToolTip = F($"{Place(at)}（クリックでコードへ移動）");
                     code.MouseLeftButtonUp += (_, _) => NavigateRequested?.Invoke(at);
                 }
             }

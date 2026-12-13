@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -128,7 +129,7 @@ namespace Mitori.Diagrams
                     BorderBrush = line,
                     BorderThickness = new Thickness(0, 0, 0, nested ? 0 : 1),
                     MinHeight = 24,
-                    Child = new TextBlock { Text = "（なし）", Opacity = 0.4, Margin = new Thickness(6, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Center },
+                    Child = new TextBlock { Text = L("（なし）"), Opacity = 0.4, Margin = new Thickness(6, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Center },
                 });
                 return panel;
             }
@@ -162,7 +163,7 @@ namespace Mitori.Diagrams
             var tip = block.FullText.Length > 0 ? block.FullText : block.Text;
             if (block.Location is { } at)
             {
-                tip += $"\n{System.IO.Path.GetFileName(at.FilePath)}:{at.Line}　ダブルクリックでこの行へ";
+                tip += F($"\n{System.IO.Path.GetFileName(at.FilePath)}:{at.Line}　ダブルクリックでこの行へ");
             }
 
             border.ToolTip = tip;
@@ -220,8 +221,8 @@ namespace Mitori.Diagrams
                 TextAlignment = TextAlignment.Center,
                 FontFamily = new FontFamily("Consolas, MS Gothic"),
             });
-            header.Children.Add(new TextBlock { Text = block.Branches.ElementAtOrDefault(0)?.Label ?? "はい", VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(6, 0, 0, 2), Opacity = 0.8 });
-            header.Children.Add(new TextBlock { Text = block.Branches.ElementAtOrDefault(1)?.Label ?? "いいえ", VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 2), Opacity = 0.8 });
+            header.Children.Add(new TextBlock { Text = block.Branches.ElementAtOrDefault(0)?.Label ?? L("はい"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(6, 0, 0, 2), Opacity = 0.8 });
+            header.Children.Add(new TextBlock { Text = block.Branches.ElementAtOrDefault(1)?.Label ?? L("いいえ"), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 2), Opacity = 0.8 });
             var headerBorder = new Border { BorderBrush = line, BorderThickness = new Thickness(0, 0, 0, 1), Child = header };
             Grid.SetColumnSpan(headerBorder, 2);
             grid.Children.Add(headerBorder);

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Calls;
 
@@ -25,7 +26,7 @@ internal static class StructureChartBuilder
         {
             if (project.GetStatus().TotalFiles == 0)
             {
-                result.Message = "索引がまだありません。索引ができてから押してください。";
+                result.Message = L("索引がまだありません。索引ができてから押してください。");
                 return result;
             }
 
@@ -42,14 +43,14 @@ internal static class StructureChartBuilder
             if (root is null)
             {
                 result.Message = request.RootName.Length > 0
-                    ? $"{request.RootName} が索引に見つかりません（中で関数を呼んでいる、本体のある関数の名前を「クラス::関数」の形で）。"
-                    : "WinMain・main が索引に見つかりません。索引ができているか、main のある .cpp がソリューションに入っているか確かめてください。";
+                    ? F($"{request.RootName} が索引に見つかりません（中で関数を呼んでいる、本体のある関数の名前を「クラス::関数」の形で）。")
+                    : L("WinMain・main が索引に見つかりません。索引ができているか、main のある .cpp がソリューションに入っているか確かめてください。");
                 return result;
             }
 
             var trivial = request.HideTrivial ? SequenceDiagramBuilder.TrivialFunctions(calls, functions, root.Usr) : new HashSet<string>(StringComparer.Ordinal);
             var contexts = SequenceDiagramBuilder.CallContexts(project);
-            var graph = new Graph { Kind = GraphKind.CallGraph, Title = root.Name + " からの構造図" };
+            var graph = new Graph { Kind = GraphKind.CallGraph, Title = F($"{root.Name} からの構造図") };
             var nodes = new Dictionary<string, GraphNode>(StringComparer.Ordinal);
             var depthOf = new Dictionary<string, int>(StringComparer.Ordinal);
             var edges = new HashSet<(string, string)>();
@@ -114,9 +115,7 @@ internal static class StructureChartBuilder
                                 TargetId = call.Usr,
                                 Kind = EdgeKind.Call,
                                 Label = order + (context.InLoop ? " ↻" : "") + (context.Conditional ? " ◇" : ""),
-                                Description = $"{functions[caller].Name} の中で {order} 番目に呼ぶ"
-                                    + (context.InLoop ? "（ループの中）" : "") + (context.Conditional ? "（if などの中）" : "")
-                                    + "\n" + call.LineText,
+                                Description = F($"{functions[caller].Name} の中で {order} 番目に呼ぶ{((context.InLoop ? L("（ループの中）") : ""))}{((context.Conditional ? L("（if などの中）") : ""))}\n{call.LineText}"),
                                 Location = call.Location,
                             });
                         }
@@ -132,7 +131,7 @@ internal static class StructureChartBuilder
                 var more = byCaller[usr].Select(c => c.Usr).Where(u => u != usr && !trivial.Contains(u) && functions.ContainsKey(u)).Distinct().Count();
                 if (more > 0)
                 {
-                    nodes[usr].Label += $"\n↓ さらに {more} 個";
+                    nodes[usr].Label += F($"\n↓ さらに {more} 個");
                 }
             }
 

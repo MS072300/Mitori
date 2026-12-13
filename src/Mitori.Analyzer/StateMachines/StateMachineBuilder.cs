@@ -9,6 +9,7 @@ using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.References;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.StateMachines;
 
@@ -156,8 +157,7 @@ internal sealed class StateMachineBuilder
             result.Candidates = candidates;
             if (candidates.Count == 0)
             {
-                result.Message = "このファイルには、状態を表す enum が見つかりません。"
-                    + "switch (state_) { case State::Idle: … } や state_ = State::Jump; のように、enum の変数で状態を切り替えている .cpp を開いてください。";
+                result.Message = F($"このファイルには、状態を表す enum が見つかりません。switch (state_) {{ case State::Idle: … }} や state_ = State::Jump; のように、enum の変数で状態を切り替えている .cpp を開いてください。");
                 return result;
             }
 
@@ -428,7 +428,7 @@ internal sealed class StateMachineBuilder
             Frame? inside = frames;
             if (labelTexts.Count > 0)
             {
-                var condition2 = $"{variable} が {string.Join("・", labelTexts)}";
+                var condition2 = F($"{variable} が {string.Join(L("・"), labelTexts)}");
                 inside = enumUsr is null
                     ? new Frame(null, null, false, condition2, frames)
                     : isDefault
@@ -1002,7 +1002,7 @@ internal sealed class StateMachineBuilder
         var info = enums[enumUsr];
         result.EnumUsr = enumUsr;
         result.EnumName = info.Name;
-        var graph = new Graph { Kind = GraphKind.StateMachine, Title = $"状態遷移図: {info.Name}（{Path.GetFileName(mainFile)}）" };
+        var graph = new Graph { Kind = GraphKind.StateMachine, Title = F($"状態遷移図: {info.Name}（{Path.GetFileName(mainFile)}）") };
         result.Graph = graph;
 
         var states = info.Constants.Where(c => !IsSentinel(c.Name)).Select(c => c.Name).ToList();
@@ -1069,11 +1069,11 @@ internal sealed class StateMachineBuilder
                         Label = fact.ChooserName + "()",
                         Shape = NodeShape.Diamond,
                         Location = functions.TryGetValue(chooser, out var chooserInfo) ? chooserInfo.Location : null,
-                        Attributes = { ["role"] = "pick", ["detail"] = "戻り値で決まる", ["full"] = $"{fact.ChooserName}() の戻り値で次の状態が決まる。点線の先は、この関数の中に書いてある状態（候補）" },
+                        Attributes = { ["role"] = "pick", ["detail"] = L("戻り値で決まる"), ["full"] = F($"{fact.ChooserName}() の戻り値で次の状態が決まる。点線の先は、この関数の中に書いてある状態（候補）") },
                     };
                     foreach (var candidate in candidates)
                     {
-                        Connect(chooserId, "state:" + candidate, "", EdgeKind.Dependency, null, $"{fact.ChooserName}() の中に {candidate} が書いてある（候補）");
+                        Connect(chooserId, "state:" + candidate, "", EdgeKind.Dependency, null, F($"{fact.ChooserName}() の中に {candidate} が書いてある（候補）"));
                     }
                 }
 
@@ -1097,7 +1097,7 @@ internal sealed class StateMachineBuilder
             {
                 EnsureStart(extraNodes);
                 starts.Add(constant);
-                Connect("start", "state:" + constant, "初期値", EdgeKind.Flow, null, $"{variable} の初期値" + (location is null ? "" : $"（{Path.GetFileName(location.FilePath)}:{location.Line}）"));
+                Connect("start", "state:" + constant, L("初期値"), EdgeKind.Flow, null, F($"{variable} の初期値{((location is null ? "" : $"（{Path.GetFileName(location.FilePath)}:{location.Line}）"))}"));
             }
         }
 
@@ -1136,7 +1136,7 @@ internal sealed class StateMachineBuilder
             var notes = new List<string>();
             if (selfLoops.TryGetValue(id, out var loops))
             {
-                notes.Add($"↺ 自分へ {loops}");
+                notes.Add(F($"↺ 自分へ {loops}"));
             }
 
             var hasIncoming = incoming.Contains(id);
@@ -1147,26 +1147,24 @@ internal sealed class StateMachineBuilder
                 if (elsewhere.Count == 0)
                 {
                     node.Attributes["role"] = "warning";
-                    notes.Add("どこからも来ない");
+                    notes.Add(L("どこからも来ない"));
                     result.Findings.Add(new StateMachineFinding
                     {
                         Level = StateMachineLevel.Warning,
                         NodeId = id,
                         Location = constant.Location,
-                        Message = $"{state} へ遷移する所が、このファイルにありません（case はあっても、この状態にはならない）。"
-                            + "遷移を書き忘れていないか、ほかのファイルで切り替えていないかを確かめてください。",
+                        Message = F($"{state} へ遷移する所が、このファイルにありません（case はあっても、この状態にはならない）。遷移を書き忘れていないか、ほかのファイルで切り替えていないかを確かめてください。"),
                     });
                 }
                 else
                 {
-                    notes.Add("ほかのファイルから");
+                    notes.Add(L("ほかのファイルから"));
                     result.Findings.Add(new StateMachineFinding
                     {
                         Level = StateMachineLevel.Info,
                         NodeId = id,
                         Location = elsewhere[0].Location,
-                        Message = $"{state} へは、このファイルでは遷移していません。ほかのファイルで使っています: "
-                            + string.Join("、", elsewhere.Take(3).Select(r => $"{Path.GetFileName(r.Location.FilePath)}:{r.Location.Line}「{Clean(r.LineText ?? "")}」")),
+                        Message = F($"{state} へは、このファイルでは遷移していません。ほかのファイルで使っています: {(string.Join("、", elsewhere.Take(3).Select(r => $"{Path.GetFileName(r.Location.FilePath)}:{r.Location.Line}「{Clean(r.LineText ?? "")}」")))}"),
                     });
                 }
             }
@@ -1179,30 +1177,30 @@ internal sealed class StateMachineBuilder
                     node.Attributes["role"] = "warning";
                 }
 
-                notes.Add(defaulted ? "case が無い（default）" : "case が無い");
+                notes.Add(defaulted ? L("case が無い（default）") : L("case が無い"));
                 result.Findings.Add(new StateMachineFinding
                 {
                     Level = defaulted ? StateMachineLevel.Info : StateMachineLevel.Warning,
                     NodeId = id,
                     Location = switchFacts[0].Location,
                     Message = defaulted
-                        ? $"{state} に遷移しますが、switch ({switchFacts[0].Variable}) に case {state}: が無く、default の処理になります。"
-                        : $"{state} に遷移しますが、switch ({switchFacts[0].Variable}) に case {state}: がありません。この状態のあいだは何もしません（動きが止まる・抜け出せない原因になります）。",
+                        ? F($"{state} に遷移しますが、switch ({switchFacts[0].Variable}) に case {state}: が無く、default の処理になります。")
+                        : F($"{state} に遷移しますが、switch ({switchFacts[0].Variable}) に case {state}: がありません。この状態のあいだは何もしません（動きが止まる・抜け出せない原因になります）。"),
                 });
             }
 
             if (hasIncoming && !outgoing.Contains(id))
             {
                 var final = LooksFinal(state);
-                notes.Add(final ? "終わり" : "出口なし");
+                notes.Add(final ? L("終わり") : L("出口なし"));
                 result.Findings.Add(new StateMachineFinding
                 {
                     Level = StateMachineLevel.Info,
                     NodeId = id,
                     Location = constant.Location,
                     Message = final
-                        ? $"{state} から出る遷移はありません（終わりの状態として正しそうです）。"
-                        : $"{state} から出る遷移が、このファイルにありません。一度この状態になると、ほかの状態に戻りません（外から切り替えるなら問題ありません）。",
+                        ? F($"{state} から出る遷移はありません（終わりの状態として正しそうです）。")
+                        : F($"{state} から出る遷移が、このファイルにありません。一度この状態になると、ほかの状態に戻りません（外から切り替えるなら問題ありません）。"),
                 });
             }
 
@@ -1222,7 +1220,7 @@ internal sealed class StateMachineBuilder
             {
                 Level = StateMachineLevel.Info,
                 Location = info.Constants.First(c => c.Name == unused[0]).Location,
-                Message = $"このファイルで使っていない状態: {string.Join("、", unused)}（図には出していません）",
+                Message = F($"このファイルで使っていない状態: {string.Join("、", unused)}（図には出していません）"),
             });
         }
 
@@ -1231,7 +1229,7 @@ internal sealed class StateMachineBuilder
             result.Findings.Add(new StateMachineFinding
             {
                 Level = StateMachineLevel.Info,
-                Message = "最初の状態（コンストラクタ・Initialize での代入、メンバ変数の初期値）が、このファイルとヘッダに見つかりません。",
+                Message = L("最初の状態（コンストラクタ・Initialize での代入、メンバ変数の初期値）が、このファイルとヘッダに見つかりません。"),
             });
         }
 
@@ -1252,8 +1250,7 @@ internal sealed class StateMachineBuilder
                 Level = StateMachineLevel.Warning,
                 NodeId = group.Key.From,
                 Location = fact?.Location,
-                Message = $"{group.Key.From.Substring(6)} から、同じ条件「{group.Key.Label}」で {string.Join(" と ", names)} へ遷移します。"
-                    + "両方が同じフレームで通ると、あとに書いた方だけが残ります。",
+                Message = F($"{group.Key.From.Substring(6)} から、同じ条件「{group.Key.Label}」で {string.Join(L(" と "), names)} へ遷移します。両方が同じフレームで通ると、あとに書いた方だけが残ります。"),
             });
         }
 
@@ -1275,7 +1272,7 @@ internal sealed class StateMachineBuilder
                     Level = StateMachineLevel.Info,
                     NodeId = "state:" + constant.Name,
                     Location = use.Location,
-                    Message = $"ほかのファイルで {constant.Name} にしています（図には入っていません）: {Path.GetFileName(use.Location.FilePath)}:{use.Location.Line}「{Clean(line)}」",
+                    Message = F($"ほかのファイルで {constant.Name} にしています（図には入っていません）: {Path.GetFileName(use.Location.FilePath)}:{use.Location.Line}「{Clean(line)}」"),
                 });
             }
         }
@@ -1291,11 +1288,11 @@ internal sealed class StateMachineBuilder
             var facts = pair.Value.Facts;
             var description = pair.Value.Description ?? string.Join("\n", facts.Take(4).Select(f =>
                 $"{f.Function.FullName}（{(f.Location is { } at ? $"{Path.GetFileName(at.FilePath)}:{at.Line}" : "?")}）: {StatementText.Shorten(f.Text, 80)}"))
-                + (facts.Count > 4 ? $"\nほか {facts.Count - 4} か所" : "");
+                + (facts.Count > 4 ? F($"\nほか {facts.Count - 4} か所") : "");
             var fullLabel = facts.Select(f => FullLabelOf(f, enumUsr)).FirstOrDefault(l => l.Length > pair.Key.Label.Length);
             if (fullLabel is not null)
             {
-                description = "条件: " + fullLabel + "\n" + description;
+                description = F($"条件: {fullLabel}\n{description}");
             }
 
             graph.Edges.Add(new GraphEdge
@@ -1335,9 +1332,9 @@ internal sealed class StateMachineBuilder
             extraNodes["start"] = new GraphNode
             {
                 Id = "start",
-                Label = "開始",
+                Label = L("開始"),
                 Shape = NodeShape.Ellipse,
-                Attributes = { ["role"] = "start", ["full"] = "コンストラクタ・Initialize などで最初に入れる状態" },
+                Attributes = { ["role"] = "start", ["full"] = L("コンストラクタ・Initialize などで最初に入れる状態") },
             };
         }
     }
@@ -1365,9 +1362,9 @@ internal sealed class StateMachineBuilder
                 extraNodes[id] = new GraphNode
                 {
                     Id = id,
-                    Label = excluded.Count == 0 ? "（どの状態でも）" : $"（{string.Join("・", excluded)} 以外）",
+                    Label = excluded.Count == 0 ? L("（どの状態でも）") : F($"（{string.Join(L("・"), excluded)} 以外）"),
                     Shape = NodeShape.Box,
-                    Attributes = { ["role"] = "any", ["detail"] = "どの状態からでも", ["full"] = frame.Condition ?? "" },
+                    Attributes = { ["role"] = "any", ["detail"] = L("どの状態からでも"), ["full"] = frame.Condition ?? "" },
                 };
             }
 
@@ -1396,14 +1393,14 @@ internal sealed class StateMachineBuilder
             extraNodes[eventId] = new GraphNode
             {
                 Id = eventId,
-                Label = fact.Function.FullName + "()" + (fact.InLambda ? " のラムダ" : ""),
+                Label = fact.Function.FullName + "()" + (fact.InLambda ? L(" のラムダ") : ""),
                 Shape = NodeShape.Box,
                 Location = fact.Function.Location,
                 Attributes =
                 {
                     ["role"] = "event",
-                    ["detail"] = "どの状態でも呼ばれる関数",
-                    ["full"] = "状態の case の外で呼ばれる関数（当たり判定・入力のコールバックなど）。呼ばれたときの状態から、矢印の先へ遷移する",
+                    ["detail"] = L("どの状態でも呼ばれる関数"),
+                    ["full"] = L("状態の case の外で呼ばれる関数（当たり判定・入力のコールバックなど）。呼ばれたときの状態から、矢印の先へ遷移する"),
                 },
             };
         }
@@ -1632,7 +1629,7 @@ internal sealed class StateMachineBuilder
             name = ClangInterop.Take(parent.Spelling) + "::" + name;
         }
 
-        var info = new EnumInfo { Usr = usr, Name = name.Length == 0 ? "(名前の無い enum)" : name };
+        var info = new EnumInfo { Usr = usr, Name = name.Length == 0 ? L("(名前の無い enum)") : name };
         ClangInterop.VisitChildren(declaration, (child, _) =>
         {
             if (child.Kind == CXCursorKind.CXCursor_EnumConstantDecl)

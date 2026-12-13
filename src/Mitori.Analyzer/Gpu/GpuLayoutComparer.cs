@@ -5,6 +5,7 @@ using Mitori.Analyzer.Diagrams;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -32,7 +33,7 @@ internal static class GpuLayoutComparer
         var stopwatch = Stopwatch.StartNew();
         if (project.SolutionPath is not { } solution || Path.GetDirectoryName(solution) is not { } root || !Directory.Exists(root))
         {
-            return new GpuLayoutResult { Message = "ソリューションを開くと調べられます（プロジェクトの索引の対象からシェーダーの場所を決めます）。" };
+            return new GpuLayoutResult { Message = L("ソリューションを開くと調べられます（プロジェクトの索引の対象からシェーダーの場所を決めます）。") };
         }
 
         // ---- シェーダーを読む ----
@@ -157,8 +158,7 @@ internal static class GpuLayoutComparer
                 .ThenBy(b => b.Location?.FilePath, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(b => b.Location?.Line)
                 .ToList(),
-            Scope = $"シェーダー: {root} の下の .hlsl / .hlsli {files.Count} 個　C++: 索引の、数値だけでできた構造体 {candidates.Count} 個"
-                + (status.IndexedFiles < status.TotalFiles ? $"（索引 {status.IndexedFiles} / {status.TotalFiles} ファイル。作り終えると候補が増えます）" : ""),
+            Scope = F($"シェーダー: {root} の下の .hlsl / .hlsli {files.Count} 個　C++: 索引の、数値だけでできた構造体 {candidates.Count} 個{((status.IndexedFiles < status.TotalFiles ? F($"（索引 {status.IndexedFiles} / {status.TotalFiles} ファイル。作り終えると候補が増えます）") : ""))}"),
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,
         };
     }
@@ -297,7 +297,7 @@ internal static class GpuLayoutComparer
         if (layout.Problem is { } problem || layout.Runs.Count == 0)
         {
             info.State = GpuMatchState.Unreadable;
-            info.Summary = layout.Problem ?? "中身がありません。";
+            info.Summary = layout.Problem ?? L("中身がありません。");
             return info;
         }
 
@@ -325,7 +325,7 @@ internal static class GpuLayoutComparer
         if (forcedKey is not null && candidatesByKey.TryGetValue(forcedKey, out var forced))
         {
             chosen = forced;
-            info.MatchReason = "選んだ構造体";
+            info.MatchReason = L("選んだ構造体");
             if (info.Candidates.All(c => c.Key != forcedKey))
             {
                 info.Candidates.Insert(0, new GpuCandidate { Key = forced.Model.Key, Name = forced.Model.QualifiedName, Size = forced.Model.Size ?? 0 });
@@ -341,8 +341,8 @@ internal static class GpuLayoutComparer
         {
             info.State = GpuMatchState.NoCandidate;
             info.Summary = scored.Count > 0
-                ? $"名前の合う C++ の構造体が見つかりません（いちばん近い候補: {scored[0].Candidate.Model.QualifiedName}）。"
-                : "名前の合う C++ の構造体が見つかりません（float の配列などに詰めて送っているなら、比べる相手がありません）。";
+                ? F($"名前の合う C++ の構造体が見つかりません（いちばん近い候補: {scored[0].Candidate.Model.QualifiedName}）。")
+                : L("名前の合う C++ の構造体が見つかりません（float の配列などに詰めて送っているなら、比べる相手がありません）。");
             info.Rows = HlslOnlyRows(layout, buffer);
             return info;
         }
@@ -378,7 +378,7 @@ internal static class GpuLayoutComparer
             layout = Math.Min(1, layout + 0.1);
         }
 
-        reason = $"メンバ名 {matched}/{hlslNames.Count} が一致" + (words > 0 ? "・型の名前が似ている" : "");
+        reason = F($"メンバ名 {matched}/{hlslNames.Count} が一致{((words > 0 ? L("・型の名前が似ている") : ""))}");
         return 0.6 * names + 0.25 * words + 0.15 * layout;
     }
 
@@ -430,12 +430,12 @@ internal static class GpuLayoutComparer
                 row.State = GpuRowState.Shifted;
                 row.CppOffset = moved.Offset;
                 var difference = moved.Offset - start;
-                row.Note = $"C++ では {moved.Offset} バイト目（HLSL は {start} バイト目、{(difference > 0 ? "+" : "")}{difference}）。";
+                row.Note = F($"C++ では {moved.Offset} バイト目（HLSL は {start} バイト目、{(difference > 0 ? "+" : "")}{difference}）。");
             }
             else if (startsInside)
             {
                 row.State = GpuRowState.Missing;
-                row.Note = $"C++ ではこの位置が {head.Label} の途中。";
+                row.Note = F($"C++ ではこの位置が {head.Label} の途中。");
             }
             else if (missing.Count == 0 && wrong.Count == 0)
             {
@@ -444,13 +444,13 @@ internal static class GpuLayoutComparer
                 if (signs)
                 {
                     row.State = GpuRowState.Note;
-                    row.Note = "符号あり・なしが違う（値が負にならないなら問題ない）。";
+                    row.Note = L("符号あり・なしが違う（値が負にならないなら問題ない）。");
                 }
 
                 if (runs[0].TypeText.StartsWith("column_major", StringComparison.Ordinal))
                 {
                     row.State = GpuRowState.Note;
-                    row.Note = "HLSL は列ごと（column_major）に読む。C++ の m[行][列] をそのまま送ると、HLSL では行と列が入れ替わる（転置して送るか、mul の順番で合わせていれば問題ない）。";
+                    row.Note = L("HLSL は列ごと（column_major）に読む。C++ の m[行][列] をそのまま送ると、HLSL では行と列が入れ替わる（転置して送るか、mul の順番で合わせていれば問題ない）。");
                 }
             }
             else if (missing.Count == 0)
@@ -459,21 +459,21 @@ internal static class GpuLayoutComparer
                 var h = wrong[0];
                 var c = cppLeaves[h.Offset];
                 row.Note = h.Kind == 'b' && c.Kind == 'b' && c.Size == 1
-                    ? "HLSL の bool は 4 バイト、C++ の bool は 1 バイト。C++ 側を int32_t か uint32_t にする。"
-                    : $"型が違う: HLSL は {GpuRun.KindText(h.Kind, h.Size)}、C++ は {GpuRun.KindText(c.Kind, c.Size)}（{c.Label}）。";
+                    ? L("HLSL の bool は 4 バイト、C++ の bool は 1 バイト。C++ 側を int32_t か uint32_t にする。")
+                    : F($"型が違う: HLSL は {GpuRun.KindText(h.Kind, h.Size)}、C++ は {GpuRun.KindText(c.Kind, c.Size)}（{c.Label}）。");
             }
             else if (start >= cppSize)
             {
                 row.State = GpuRowState.Missing;
-                row.Note = $"C++ の構造体はここまで届いていない（sizeof = {cppSize}）。";
+                row.Note = F($"C++ の構造体はここまで届いていない（sizeof = {cppSize}）。");
             }
             else
             {
                 row.State = GpuRowState.Missing;
                 var inside = cpp.Runs.SelectMany(r => r.Leaves()).FirstOrDefault(c => c.Offset < start && c.Offset + c.Size > start);
                 row.Note = inside.Run is not null
-                    ? $"C++ ではこの位置が {inside.Label} の途中。"
-                    : "C++ のこの位置にメンバが無い。";
+                    ? F($"C++ ではこの位置が {inside.Label} の途中。")
+                    : L("C++ のこの位置にメンバが無い。");
             }
 
             if (row.State is GpuRowState.Shifted or GpuRowState.TypeMismatch or GpuRowState.Missing)
@@ -508,11 +508,11 @@ internal static class GpuLayoutComparer
                 Offset = start,
                 Size = end - start,
                 Register = buffer.IsStructured ? "" : Register(start),
-                Hlsl = "（すき間）",
+                Hlsl = L("（すき間）"),
                 Cpp = $"{group.First().TypeText} {group.Key}",
                 Note = isPadding
-                    ? "詰め物（HLSL のすき間を埋めている）。"
-                    : "HLSL のすき間に入っている。シェーダーからは読まれない（HLSL に書き忘れていないか）。",
+                    ? L("詰め物（HLSL のすき間を埋めている）。")
+                    : L("HLSL のすき間に入っている。シェーダーからは読まれない（HLSL に書き忘れていないか）。"),
             }));
         }
 
@@ -521,24 +521,26 @@ internal static class GpuLayoutComparer
         {
             State = GpuRowState.Size,
             Offset = Math.Max(layout.Size, cppSize),
-            Hlsl = buffer.IsStructured ? $"1 要素 {layout.Size} バイト" : $"{layout.Size} バイト（16 バイト単位で {HlslLayout.AlignUp(layout.Size, 16)}）",
+            Hlsl = buffer.IsStructured ? F($"1 要素 {layout.Size} バイト") : F($"{layout.Size} バイト（16 バイト単位で {HlslLayout.AlignUp(layout.Size, 16)}）"),
             Cpp = $"sizeof = {cppSize}",
         };
         if (buffer.IsStructured && cppSize != layout.Size)
         {
-            sizeRow.Note = "StructuredBuffer の 1 要素の大きさが違う。StructureByteStride = sizeof(C++) にしていると、2 つ目以降の要素がずれる。";
+            sizeRow.IsSizeProblem = true;
+            sizeRow.Note = L("StructuredBuffer の 1 要素の大きさが違う。StructureByteStride = sizeof(C++) にしていると、2 つ目以降の要素がずれる。");
             info.ProblemCount++;
             firstProblem ??= sizeRow;
         }
         else if (!buffer.IsStructured && cppSize < layout.Size)
         {
-            sizeRow.Note = "C++ の方が小さい。シェーダーは C++ の構造体の後ろのメモリを読む（バッファを sizeof で作っていると範囲外）。";
+            sizeRow.IsSizeProblem = true;
+            sizeRow.Note = L("C++ の方が小さい。シェーダーは C++ の構造体の後ろのメモリを読む（バッファを sizeof で作っていると範囲外）。");
             info.ProblemCount++;
             firstProblem ??= sizeRow;
         }
         else
         {
-            sizeRow.Note = buffer.IsStructured ? "一致。" : "定数バッファは 256 バイト単位で作る（(sizeof + 255) & ~255）。";
+            sizeRow.Note = buffer.IsStructured ? L("一致。") : L("定数バッファは 256 バイト単位で作る（(sizeof + 255) & ~255）。");
         }
 
         rows.Add((long.MaxValue, sizeRow));
@@ -547,18 +549,18 @@ internal static class GpuLayoutComparer
         if (firstProblem is not null)
         {
             info.State = GpuMatchState.Mismatch;
-            info.Summary = (firstProblem == sizeRow ? "大きさ: " : $"{firstProblem.Hlsl}: ") + firstProblem.Note;
+            info.Summary = (firstProblem == sizeRow ? L("大きさ: ") : $"{firstProblem.Hlsl}: ") + firstProblem.Note;
         }
         else if (info.Rows.Any(r => r.State is GpuRowState.Note or GpuRowState.Unused))
         {
             info.State = GpuMatchState.Note;
             var note = info.Rows.First(r => r.State is GpuRowState.Note or GpuRowState.Unused);
-            info.Summary = "一致（気をつけること: " + (note.State == GpuRowState.Unused ? note.Cpp + " はシェーダーから読まれない" : note.Note.Split('（')[0]) + "）";
+            info.Summary = F($"一致（気をつけること: {((note.State == GpuRowState.Unused ? F($"{note.Cpp} はシェーダーから読まれない") : note.Note.Split('（')[0]))}）");
         }
         else
         {
             info.State = GpuMatchState.Match;
-            info.Summary = $"一致（{layout.Size} バイト）";
+            info.Summary = F($"一致（{layout.Size} バイト）");
         }
     }
 
@@ -572,19 +574,17 @@ internal static class GpuLayoutComparer
 
         if (!buffer.IsStructured && Regex.IsMatch(path, @"\[[1-9]\d*\]"))
         {
-            return " 原因: HLSL の定数バッファの配列は、1 要素ごとに 16 バイトの区切りから始まる。"
-                + "float・float2 の配列なら float4 の配列にするか、C++ の 1 要素を 16 バイトにする。";
+            return F($" 原因: HLSL の定数バッファの配列は、1 要素ごとに 16 バイトの区切りから始まる。float・float2 の配列なら float4 の配列にするか、C++ の 1 要素を 16 バイトにする。");
         }
 
         if (!buffer.IsStructured && cppOffset < start && start % 16 == 0 && previousEnd < start)
         {
-            return $" 原因: HLSL は 16 バイトの区切りをまたがないよう、ここを {start} バイト目に送った（前に {start - previousEnd} バイトのすき間）。"
-                + $"C++ 側の前に {start - cppOffset} バイトの詰め物を足すか、HLSL の並びを変える（float3 の後ろに float を置くなど）。";
+            return F($" 原因: HLSL は 16 バイトの区切りをまたがないよう、ここを {start} バイト目に送った（前に {start - previousEnd} バイトのすき間）。C++ 側の前に {start - cppOffset} バイトの詰め物を足すか、HLSL の並びを変える（float3 の後ろに float を置くなど）。");
         }
 
         return cppOffset > start
-            ? $" 原因: C++ 側が {cppOffset - start} バイト多い（前のメンバの大きさの違いか、C++ にだけある詰め物）。"
-            : $" 原因: C++ 側が {start - cppOffset} バイト少ない（HLSL にだけあるメンバか詰め物）。";
+            ? F($" 原因: C++ 側が {cppOffset - start} バイト多い（前のメンバの大きさの違いか、C++ にだけある詰め物）。")
+            : F($" 原因: C++ 側が {start - cppOffset} バイト少ない（HLSL にだけあるメンバか詰め物）。");
     }
 
     /// <summary>対応する C++ のメンバが見つからないときの行（HLSL の並びだけ見せる）。</summary>
@@ -612,8 +612,8 @@ internal static class GpuLayoutComparer
         {
             State = GpuRowState.Size,
             Offset = layout.Size,
-            Hlsl = buffer.IsStructured ? $"1 要素 {layout.Size} バイト" : $"{layout.Size} バイト（16 バイト単位で {HlslLayout.AlignUp(layout.Size, 16)}）",
-            Note = "C++ 側はこの位置・大きさに合わせる。",
+            Hlsl = buffer.IsStructured ? F($"1 要素 {layout.Size} バイト") : F($"{layout.Size} バイト（16 バイト単位で {HlslLayout.AlignUp(layout.Size, 16)}）"),
+            Note = L("C++ 側はこの位置・大きさに合わせる。"),
         });
         return rows;
     }
@@ -658,7 +658,7 @@ internal static class GpuLayoutComparer
             return string.Join(", ", labels);
         }
 
-        return string.Join(", ", labels.Take(3)) + $", ほか {labels.Count - 3}";
+        return F($"{(string.Join(", ", labels.Take(3)))}, ほか {labels.Count - 3}");
     }
 
     private static string Register(long offset)

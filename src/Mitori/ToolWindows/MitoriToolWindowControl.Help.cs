@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.Imaging;
 using Microsoft.VisualStudio.Imaging.Interop;
 using Microsoft.VisualStudio.PlatformUI;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -41,112 +42,110 @@ namespace Mitori.ToolWindows
         {
             HelpPanel.Children.Clear();
 
-            AddHelpTitle("Mitori の使い方");
-            AddHelpText("C++ のコード（特に DirectX 12 のゲーム）を図や一覧にし、デバッガで止めたときの値を見やすくし、提出の前に気になる所を探します。"
-                + "コードを書き換えることはありません。");
+            AddHelpTitle(L("Mitori の使い方"));
+            AddHelpText(F($"C++ のコード（特に DirectX 12 のゲーム）を図や一覧にし、デバッガで止めたときの値を見やすくし、提出の前に気になる所を探します。コードを書き換えることはありません。"));
 
-            AddHelpHeading("使い方は 3 通り");
-            AddHelpFlow("コードを読む",
-                (KnownMonikers.Cursor, "名前・関数の中に\nカーソルを置く"),
-                (KnownMonikers.ClassDetails, "上のボタンを押す\n（右クリックでも）"),
-                (KnownMonikers.Diagram, "タブに\n図・一覧が出る"));
-            AddHelpFlow("デバッグ中",
-                (KnownMonikers.Bug, "ブレークポイントで\n止める"),
-                (KnownMonikers.History, "開いているタブが\n止まった所の値を読む"));
-            AddHelpFlow("全体チェック",
-                (KnownMonikers.Checklist, "「全体チェック」「DirectX」\nのタブを開く"),
-                (KnownMonikers.Search, "タブの中の\nボタンを押す"));
+            AddHelpHeading(L("使い方は 3 通り"));
+            AddHelpFlow(L("コードを読む"),
+                (KnownMonikers.Cursor, L("名前・関数の中に\nカーソルを置く")),
+                (KnownMonikers.ClassDetails, L("上のボタンを押す\n（右クリックでも）")),
+                (KnownMonikers.Diagram, L("タブに\n図・一覧が出る")));
+            AddHelpFlow(L("デバッグ中"),
+                (KnownMonikers.Bug, L("ブレークポイントで\n止める")),
+                (KnownMonikers.History, L("開いているタブが\n止まった所の値を読む")));
+            AddHelpFlow(L("全体チェック"),
+                (KnownMonikers.Checklist, L("「全体チェック」「DirectX」\nのタブを開く")),
+                (KnownMonikers.Search, L("タブの中の\nボタンを押す")));
 
-            AddHelpHeading("はじめに");
-            AddHelpStep(1, "ソリューションを開くと、裏で「索引」（プロジェクト全体の下調べ）を作り始めます。");
-            AddHelpStep(2, "上の「索引: 作成中 n / m」が「索引: プロジェクト全体 m ファイル」になれば準備完了。作成中でも、できた分は使えます。");
-            AddHelpStep(3, "上の段でまとまり（コードを読む・デバッグ中…）を選び、下の段でタブを選びます。");
+            AddHelpHeading(L("はじめに"));
+            AddHelpStep(1, L("ソリューションを開くと、裏で「索引」（プロジェクト全体の下調べ）を作り始めます。"));
+            AddHelpStep(2, L("上の「索引: 作成中 n / m」が「索引: プロジェクト全体 m ファイル」になれば準備完了。作成中でも、できた分は使えます。"));
+            AddHelpStep(3, L("上の段でまとまり（コードを読む・デバッグ中…）を選び、下の段でタブを選びます。"));
 
-            AddHelpHeading("画面の見方");
-            AddHelpMark(NewHelpBadge(3, 0), "直すべき所の数（タブとまとまりの横に出る）");
-            AddHelpMark(NewHelpBadge(0, 2), "注意（たぶん問題）の数");
-            AddHelpMark(HelpGlyph("⇱"), "一覧の行・図の箱はダブルクリックで、そのコードへ移動");
-            AddHelpMark(HelpGlyph("?"), "ボタン・列・図にマウスを乗せると説明。押せないボタンには、押せるようになる条件");
-            AddHelpMark(new CrispImage { Moniker = KnownMonikers.Output, Width = 16, Height = 16 }, "長い結果や細かい理由は、出力ウィンドウ（表示 > 出力）の「Mitori」");
+            AddHelpHeading(L("画面の見方"));
+            AddHelpMark(NewHelpBadge(3, 0), L("直すべき所の数（タブとまとまりの横に出る）"));
+            AddHelpMark(NewHelpBadge(0, 2), L("注意（たぶん問題）の数"));
+            AddHelpMark(HelpGlyph("⇱"), L("一覧の行・図の箱はダブルクリックで、そのコードへ移動"));
+            AddHelpMark(HelpGlyph("?"), L("ボタン・列・図にマウスを乗せると説明。押せないボタンには、押せるようになる条件"));
+            AddHelpMark(new CrispImage { Moniker = KnownMonikers.Output, Width = 16, Height = 16 }, L("長い結果や細かい理由は、出力ウィンドウ（表示 > 出力）の「Mitori」"));
 
-            AddHelpHeading("やりたいこと別");
-            AddHelpText("タブの名前を押すと、そのタブへ移ります。");
+            AddHelpHeading(L("やりたいこと別"));
+            AddHelpText(L("タブの名前を押すと、そのタブへ移ります。"));
 
             AddHelpGroup(TrackingTab, new[]
             {
-                new HelpEntry("変数・関数がどこで使われ、どこで書き換えられているか", TrackingTab, "名前にカーソルを置いて「カーソル位置を追跡」"),
-                new HelpEntry("クラスどうしの関係（継承・持っている・使っている）", ClassDiagramTab, "クラス名にカーソルを置いて「クラス図」"),
-                new HelpEntry("関数を誰が呼んで、何を呼んでいるか", CallGraphTab, "関数名にカーソルを置いて「呼び出しグラフ」"),
-                new HelpEntry("自分が変えた関数と、その影響（コミット前・レビュー）", CallGraphTab, "タブの「変更の図」"),
-                new HelpEntry("プログラム全体の構造（main から下へ 1 枚で）", CallGraphTab, "タブの「全体の構造図」"),
-                new HelpEntry("どのオブジェクトが、どの順に何を呼ぶか", SequenceTab, "関数の中にカーソルを置いて「シーケンス図」"),
-                new HelpEntry("関数の処理の流れ・複雑さ", FlowchartTab, "関数の中にカーソルを置いて「フローチャート」"),
-                new HelpEntry("関数の流れを N-S チャート（箱の入れ子）で", FlowchartTab, "フローチャートを出して「図:」を「N-S チャート」に"),
-                new HelpEntry("状態（enum）の切り替わり", StateMachineTab, "「状態遷移図」"),
-                new HelpEntry("#include のつながり", IncludeGraphTab, "「#include」"),
-                new HelpEntry("フォルダどうしの依存（エンジンとゲームの分け方）", IncludeGraphTab, "タブの「フォルダの依存」"),
-                new HelpEntry("仮想関数の上書き・メモリの並び（隙間）", InspectTab, "クラス名にカーソルを置いて「仮想関数・配置」"),
-                new HelpEntry("今のファイルの宣言の一覧", DeclarationsTab, "「ファイルを解析」"),
+                new HelpEntry(L("変数・関数がどこで使われ、どこで書き換えられているか"), TrackingTab, L("名前にカーソルを置いて「カーソル位置を追跡」")),
+                new HelpEntry(L("クラスどうしの関係（継承・持っている・使っている）"), ClassDiagramTab, L("クラス名にカーソルを置いて「クラス図」")),
+                new HelpEntry(L("関数を誰が呼んで、何を呼んでいるか"), CallGraphTab, L("関数名にカーソルを置いて「呼び出しグラフ」")),
+                new HelpEntry(L("自分が変えた関数と、その影響（コミット前・レビュー）"), CallGraphTab, L("タブの「変更の図」")),
+                new HelpEntry(L("プログラム全体の構造（main から下へ 1 枚で）"), CallGraphTab, L("タブの「全体の構造図」")),
+                new HelpEntry(L("どのオブジェクトが、どの順に何を呼ぶか"), SequenceTab, L("関数の中にカーソルを置いて「シーケンス図」")),
+                new HelpEntry(L("関数の処理の流れ・複雑さ"), FlowchartTab, L("関数の中にカーソルを置いて「フローチャート」")),
+                new HelpEntry(L("関数の流れを N-S チャート（箱の入れ子）で"), FlowchartTab, L("フローチャートを出して「図:」を「N-S チャート」に")),
+                new HelpEntry(L("状態（enum）の切り替わり"), StateMachineTab, L("「状態遷移図」")),
+                new HelpEntry(L("#include のつながり"), IncludeGraphTab, "「#include」"),
+                new HelpEntry(L("フォルダどうしの依存（エンジンとゲームの分け方）"), IncludeGraphTab, L("タブの「フォルダの依存」")),
+                new HelpEntry(L("仮想関数の上書き・メモリの並び（隙間）"), InspectTab, L("クラス名にカーソルを置いて「仮想関数・配置」")),
+                new HelpEntry(L("今のファイルの宣言の一覧"), DeclarationsTab, L("「ファイルを解析」")),
             });
 
             AddHelpGroup(HistoryTab, new[]
             {
-                new HelpEntry("値がいつ・どこで変わったかを時系列で", HistoryTab, "式を「追加」、または追跡タブの「変更箇所で値を記録」"),
-                new HelpEntry("いくつもの値・状態の変化を同じ時間軸で（タイミング図）", HistoryTab, "「グラフ」を開いて「タイミング図」に"),
-                new HelpEntry("「hp_ >= 0」のような条件が破れたら知りたい", ConditionTab, "条件を書いて「追加」"),
-                new HelpEntry("前に止まったときから何が変わったか", SnapshotTab, "「止まるたびに this のメンバを比べる」をオン"),
-                new HelpEntry("行列・ベクトルが何をしているか（移動・回転・拡大）", MathTab, "「止まるたびに読む」をオンにして止める"),
-                new HelpEntry("NaN がどこから来たか", MathTab, "止めて、NaN の行を選んで「NaN の出どころ」"),
-                new HelpEntry("今メモリにあるオブジェクトのつながり", ObjectGraphTab, "止めて「今の値で描く」"),
-                new HelpEntry("delete し忘れたメモリの一覧（終わったときの Detected memory leaks!）", LeakTab, "デバッグを終えるだけ（一覧が並ぶ）"),
-                new HelpEntry("そのメモリを確保した瞬間で止めて、new した所を知りたい", LeakTab, "1 件選んで「この番号で止めてデバッグを始める」"),
-                new HelpEntry("フローチャートのどこで止まっているか", FlowchartTab, "フローチャートを出しておいて止める"),
-                new HelpEntry("ウォッチに打たずに値を見る", TrackingTab, "止まっているときに追跡・クラス図の詳細欄を見る"),
+                new HelpEntry(L("値がいつ・どこで変わったかを時系列で"), HistoryTab, L("式を「追加」、または追跡タブの「変更箇所で値を記録」")),
+                new HelpEntry(L("いくつもの値・状態の変化を同じ時間軸で（タイミング図）"), HistoryTab, L("「グラフ」を開いて「タイミング図」に")),
+                new HelpEntry(L("「hp_ >= 0」のような条件が破れたら知りたい"), ConditionTab, L("条件を書いて「追加」")),
+                new HelpEntry(L("前に止まったときから何が変わったか"), SnapshotTab, L("「止まるたびに this のメンバを比べる」をオン")),
+                new HelpEntry(L("行列・ベクトルが何をしているか（移動・回転・拡大）"), MathTab, L("「止まるたびに読む」をオンにして止める")),
+                new HelpEntry(L("NaN がどこから来たか"), MathTab, L("止めて、NaN の行を選んで「NaN の出どころ」")),
+                new HelpEntry(L("今メモリにあるオブジェクトのつながり"), ObjectGraphTab, L("止めて「今の値で描く」")),
+                new HelpEntry(L("delete し忘れたメモリの一覧（終わったときの Detected memory leaks!）"), LeakTab, L("デバッグを終えるだけ（一覧が並ぶ）")),
+                new HelpEntry(L("そのメモリを確保した瞬間で止めて、new した所を知りたい"), LeakTab, L("1 件選んで「この番号で止めてデバッグを始める」")),
+                new HelpEntry(L("フローチャートのどこで止まっているか"), FlowchartTab, L("フローチャートを出しておいて止める")),
+                new HelpEntry(L("ウォッチに打たずに値を見る"), TrackingTab, L("止まっているときに追跡・クラス図の詳細欄を見る")),
             });
 
             AddHelpGroup(GpuTab, new[]
             {
-                new HelpEntry("シェーダーの cbuffer と C++ の構造体がずれていないか", GpuTab, "「シェーダーと比べる」"),
-                new HelpEntry("GPU が実際にどの値を読むか", GpuTab, "止めて、バッファを選んで「止まっている所の値を読む」"),
-                new HelpEntry("PSO の作成が失敗する・何も描かれない", PipelineTab, "「パイプラインを調べる」"),
-                new HelpEntry("エラーは出ないのに絵がおかしい（全部同じ位置・ちらつく・何も映らない・向きが変）", SmellTab, "「調べる」→「描画」のチェック"),
-                new HelpEntry("頂点・インデックスの中身（NaN・全部 0・法線の長さ・範囲の外の番号）", BufferTab, "止めて、式を入れて「読む」"),
-                new HelpEntry("メッシュの形を線で見る（どの三角形がおかしいか）", BufferTab, "「読む」の後、右の絵（ドラッグで回す）"),
-                new HelpEntry("デバッグレイヤーのエラーの意味と、どの行か", D3dTab, "デバッグ実行するだけ（エラーが出ると並ぶ）"),
-                new HelpEntry("COM の Release 漏れ・参照カウント", ComTab, "「持ち方を調べる」・止めて「今の参照カウント」"),
+                new HelpEntry(L("シェーダーの cbuffer と C++ の構造体がずれていないか"), GpuTab, L("「シェーダーと比べる」")),
+                new HelpEntry(L("GPU が実際にどの値を読むか"), GpuTab, L("止めて、バッファを選んで「止まっている所の値を読む」")),
+                new HelpEntry(L("PSO の作成が失敗する・何も描かれない"), PipelineTab, L("「パイプラインを調べる」")),
+                new HelpEntry(L("エラーは出ないのに絵がおかしい（全部同じ位置・ちらつく・何も映らない・向きが変）"), SmellTab, L("「調べる」→「描画」のチェック")),
+                new HelpEntry(L("頂点・インデックスの中身（NaN・全部 0・法線の長さ・範囲の外の番号）"), BufferTab, L("止めて、式を入れて「読む」")),
+                new HelpEntry(L("メッシュの形を線で見る（どの三角形がおかしいか）"), BufferTab, L("「読む」の後、右の絵（ドラッグで回す）")),
+                new HelpEntry(L("デバッグレイヤーのエラーの意味と、どの行か"), D3dTab, L("デバッグ実行するだけ（エラーが出ると並ぶ）")),
+                new HelpEntry(L("COM の Release 漏れ・参照カウント"), ComTab, L("「持ち方を調べる」・止めて「今の参照カウント」")),
             });
 
             AddHelpGroup(SmellTab, new[]
             {
-                new HelpEntry("delete し忘れ・読めないファイル・変なファイル名・ゴミ", SmellTab, "デバッグしていないときに「調べる」"),
-                new HelpEntry("別の PC で clone してそのまま動くか", SmellTab, "「調べる」→「提出」のチェック"),
-                new HelpEntry("使っていない素材・重すぎる素材", SmellTab, "「調べる」→「ゴミ」のチェック"),
-                new HelpEntry("Release でだけ落ちる原因（assert の中の処理・#ifdef _DEBUG）", SmellTab, "「調べる」→「コード」のチェック"),
-                new HelpEntry("memcpy の大きさの間違い・Map した先からのはみ出し", SmellTab, "「調べる」→「メモリ」のチェック"),
-                new HelpEntry("通信でゲームが止まる・証明書を切っている・API キーを書いている", SmellTab, "「調べる」→「通信」のチェック"),
-                new HelpEntry("提出用の zip（ビルドの出力・ゴミ抜き）", SmellTab, "「提出用 zip…」"),
-                new HelpEntry("だんだん重くなる・メモリが増え続ける", FrameTab, "「毎フレームの重い処理を探す」"),
-                new HelpEntry("キー操作・当たり判定・ImGui・調整値・シーンの切り替えの一覧", ListTab, "「一覧を作る」"),
+                new HelpEntry(L("delete し忘れ・読めないファイル・変なファイル名・ゴミ"), SmellTab, L("デバッグしていないときに「調べる」")),
+                new HelpEntry(L("別の PC で clone してそのまま動くか"), SmellTab, L("「調べる」→「提出」のチェック")),
+                new HelpEntry(L("使っていない素材・重すぎる素材"), SmellTab, L("「調べる」→「ゴミ」のチェック")),
+                new HelpEntry(L("Release でだけ落ちる原因（assert の中の処理・#ifdef _DEBUG）"), SmellTab, L("「調べる」→「コード」のチェック")),
+                new HelpEntry(L("memcpy の大きさの間違い・Map した先からのはみ出し"), SmellTab, L("「調べる」→「メモリ」のチェック")),
+                new HelpEntry(L("通信でゲームが止まる・証明書を切っている・API キーを書いている"), SmellTab, L("「調べる」→「通信」のチェック")),
+                new HelpEntry(L("提出用の zip（ビルドの出力・ゴミ抜き）"), SmellTab, L("「提出用 zip…」")),
+                new HelpEntry(L("だんだん重くなる・メモリが増え続ける"), FrameTab, L("「毎フレームの重い処理を探す」")),
+                new HelpEntry(L("キー操作・当たり判定・ImGui・調整値・シーンの切り替えの一覧"), ListTab, L("「一覧を作る」")),
             });
 
-            AddHelpHeading("知っておくと迷わないこと");
-            AddHelpBullet("ゲームを重くしません。動くのはボタンを押したときと、デバッガで止まったときだけ。止まったときも、開いているタブの分だけ読みます。");
-            AddHelpBullet("解析は別のプロセス（Mitori.Analyzer）で行うので、VS は固まりません。大きいファイルは数秒かかります。");
-            AddHelpBullet("索引はディスクに保存され、次からは変わったファイルだけ作り直します。Debug / Release を切り替えたら「索引を集め直す」。");
-            AddHelpBullet("結果は「コードに書いてある形」からの推測です。関数ポインタ・マクロの中などは分からないことがあります。");
-            AddHelpBullet("「読み取り: 解析エラー n 件」は、Mitori がコードを正しく読めているかの目安です（コードの間違いではありません）。"
-                + "0 でないと結果が欠けることがあり、中身は「ファイルを解析」で出力ウィンドウに出ます。");
+            AddHelpHeading(L("知っておくと迷わないこと"));
+            AddHelpBullet(L("ゲームを重くしません。動くのはボタンを押したときと、デバッガで止まったときだけ。止まったときも、開いているタブの分だけ読みます。"));
+            AddHelpBullet(L("解析は別のプロセス（Mitori.Analyzer）で行うので、VS は固まりません。大きいファイルは数秒かかります。"));
+            AddHelpBullet(L("索引はディスクに保存され、次からは変わったファイルだけ作り直します。Debug / Release を切り替えたら「索引を集め直す」。"));
+            AddHelpBullet(L("結果は「コードに書いてある形」からの推測です。関数ポインタ・マクロの中などは分からないことがあります。"));
+            AddHelpBullet(F($"「読み取り: 解析エラー n 件」は、Mitori がコードを正しく読めているかの目安です（コードの間違いではありません）。0 でないと結果が欠けることがあり、中身は「ファイルを解析」で出力ウィンドウに出ます。"));
 
-            AddHelpHeading("困ったとき");
-            AddHelpTrouble("何も出ない・ほかのファイルの結果が出ない", "上の索引ができているか見る。「失敗 n」があれば出力ウィンドウの「Mitori」に理由。");
-            AddHelpTrouble("ボタンが押せない", "マウスを乗せると、押せるようになる条件が出る（止めてから・行を選んでから、など）。");
-            AddHelpTrouble("結果が古い・ファイルが足りない", "「索引を集め直す」。保存していない変更は、索引には保存するまで入らない。");
-            AddHelpTrouble("デバッグ中に索引が進まない", "ゲームを重くしないよう止めている。デバッグを終えると続きから作る。");
-            AddHelpTrouble("「気になる所」が間違って出る", "右クリック →「この件は出さない」で隠せる。");
-            AddHelpTrouble("動きがおかしい", "「解析サーバー情報」で解析のプロセスが動いているか確かめる。");
-            AddHelpTrouble("「バッファ」で読めない", "void* なら (VertexData*)ptr のように型を付ける。DEFAULT ヒープ（GPU だけのメモリ）は読めないので、Map した先か CPU 側の vector を読む。");
-            AddHelpTrouble("メモリリークの一覧が出ない", "main の最初に _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF); を書いて Debug で動かす。");
-            AddHelpText("各機能の細かい決まり（何を見て判定しているか・出ないもの）は、リポジトリの README.md にあります。");
+            AddHelpHeading(L("困ったとき"));
+            AddHelpTrouble(L("何も出ない・ほかのファイルの結果が出ない"), L("上の索引ができているか見る。「失敗 n」があれば出力ウィンドウの「Mitori」に理由。"));
+            AddHelpTrouble(L("ボタンが押せない"), L("マウスを乗せると、押せるようになる条件が出る（止めてから・行を選んでから、など）。"));
+            AddHelpTrouble(L("結果が古い・ファイルが足りない"), L("「索引を集め直す」。保存していない変更は、索引には保存するまで入らない。"));
+            AddHelpTrouble(L("デバッグ中に索引が進まない"), L("ゲームを重くしないよう止めている。デバッグを終えると続きから作る。"));
+            AddHelpTrouble(L("「気になる所」が間違って出る"), L("右クリック →「この件は出さない」で隠せる。"));
+            AddHelpTrouble(L("動きがおかしい"), L("「解析サーバー情報」で解析のプロセスが動いているか確かめる。"));
+            AddHelpTrouble(L("「バッファ」で読めない"), L("void* なら (VertexData*)ptr のように型を付ける。DEFAULT ヒープ（GPU だけのメモリ）は読めないので、Map した先か CPU 側の vector を読む。"));
+            AddHelpTrouble(L("メモリリークの一覧が出ない"), L("main の最初に _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF); を書いて Debug で動かす。"));
+            AddHelpText(L("各機能の細かい決まり（何を見て判定しているか・出ないもの）は、リポジトリの README.md にあります。"));
         }
 
         private void AddHelpTitle(string text) =>
@@ -161,7 +160,7 @@ namespace Mitori.ToolWindows
         private void AddHelpText(string text) =>
             HelpPanel.Children.Add(new TextBlock { Text = text, Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
 
-        private void AddHelpBullet(string text) => AddHelpRow("・", text);
+        private void AddHelpBullet(string text) => AddHelpRow(L("・"), text);
 
         private void AddHelpStep(int number, string text) => AddHelpRow(number + ".", text);
 
@@ -227,7 +226,7 @@ namespace Mitori.ToolWindows
         private static Border NewHelpBadge(int problems, int warnings)
         {
             var badge = NewBadge();
-            SetBadge(badge, problems, warnings, problems > 0 ? "直すべき所（×）の数" : "注意（!）の数");
+            SetBadge(badge, problems, warnings, problems > 0 ? L("直すべき所（×）の数") : L("注意（!）の数"));
             badge.Margin = new Thickness(0);
             return badge;
         }
@@ -282,7 +281,7 @@ namespace Mitori.ToolWindows
 
                 var nav = navGroups.SelectMany(g => g.Tabs).First(t => ReferenceEquals(t.Tab, entry.Tab));
                 var tabName = nav.Label.Text;
-                var link = new Hyperlink(new Run(tabName)) { ToolTip = $"「{tabName}」タブを開く" };
+                var link = new Hyperlink(new Run(tabName)) { ToolTip = F($"「{tabName}」タブを開く") };
                 // VS のテーマのリンクの色（ダークテーマでも読める青）。
                 link.SetResourceReference(TextElement.ForegroundProperty, EnvironmentColors.ControlLinkTextBrushKey);
                 var tab = entry.Tab;

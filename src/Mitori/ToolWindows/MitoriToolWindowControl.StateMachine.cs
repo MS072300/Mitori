@@ -13,6 +13,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -32,7 +33,7 @@ namespace Mitori.ToolWindows
 
         // ---- 描く ----
 
-        internal Task ShowStateMachineAsync() => RunAsync(StateMachineButton, "状態遷移図を作成中…", async () =>
+        internal Task ShowStateMachineAsync() => RunAsync(StateMachineButton, L("状態遷移図を作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = new StateMachineRequest();
@@ -54,7 +55,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(StateMachineButton, "状態遷移図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(StateMachineButton, L("状態遷移図を作成中…"), async () =>
             {
                 var options = new StateMachineRequest
                 {
@@ -85,7 +86,7 @@ namespace Mitori.ToolWindows
 
             fillingStateEnums = true;
             StateEnumBox.ItemsSource = result.Candidates
-                .Select(c => new StateEnumItem(c.Usr, $"{c.Name}（遷移 {c.Transitions}・switch {c.Switches}）"))
+                .Select(c => new StateEnumItem(c.Usr, F($"{c.Name}（遷移 {c.Transitions}・switch {c.Switches}）")))
                 .ToList();
             StateEnumBox.SelectedItem = (StateEnumBox.ItemsSource as List<StateEnumItem>)?.FirstOrDefault(i => i.Usr == result.EnumUsr);
             fillingStateEnums = false;
@@ -95,7 +96,7 @@ namespace Mitori.ToolWindows
             {
                 lastStateResult = null;
                 stateMachine.Clear();
-                SummaryText.Text = result.Message ?? "状態遷移図を作れませんでした。";
+                SummaryText.Text = result.Message ?? L("状態遷移図を作れませんでした。");
                 return;
             }
 
@@ -103,9 +104,7 @@ namespace Mitori.ToolWindows
             TargetText.Text = graph.Title;
             var states = graph.Nodes.Count(n => n.Id.StartsWith("state:", StringComparison.Ordinal));
             var problems = result.Findings.Count(f => f.Level != StateMachineLevel.Info);
-            SummaryText.Text = $"状態 {states} 個 / 遷移 {graph.Edges.Count(e => e.Kind == EdgeKind.Flow)} 本"
-                + (problems > 0 ? $" / 気になる所 {problems} 件" : "")
-                + $"　{result.ElapsedMilliseconds:F0} ms";
+            SummaryText.Text = F($"状態 {states} 個 / 遷移 {graph.Edges.Count(e => e.Kind == EdgeKind.Flow)} 本{((problems > 0 ? F($" / 気になる所 {problems} 件") : ""))}　{result.ElapsedMilliseconds:F0} ms");
             UpdateStateHeader();
 
             try
@@ -118,8 +117,8 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 stateMachine.Clear();
-                SummaryText.Text = "状態遷移図を描けませんでした: " + ex.Message;
-                package.Output.WriteLine("状態遷移図の描画に失敗: " + ex);
+                SummaryText.Text = F($"状態遷移図を描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"状態遷移図の描画に失敗: {ex}"));
                 return;
             }
 
@@ -135,7 +134,7 @@ namespace Mitori.ToolWindows
         private void UpdateStateHeader()
         {
             var problems = lastStateResult?.Findings.Count(f => f.Level != StateMachineLevel.Info) ?? 0;
-            StateMachineTab.Header = problems > 0 ? $"状態遷移 !{problems}" : "状態遷移";
+            StateMachineTab.Header = problems > 0 ? F($"状態遷移 !{problems}") : L("状態遷移");
         }
 
         private void FitStateMachineButton_Click(object sender, RoutedEventArgs e) => stateMachine.FitToView();
@@ -201,7 +200,7 @@ namespace Mitori.ToolWindows
                     var match = Regex.Matches(value, @"[A-Za-z_]\w*").Cast<Match>().Select(m => m.Value).FirstOrDefault(labels.ContainsKey);
                     if (match is null)
                     {
-                        StateCurrentText.Text = $"今の状態: {value}（{text}。図に無い値）";
+                        StateCurrentText.Text = F($"今の状態: {value}（{text}。図に無い値）");
                         return;
                     }
 
@@ -215,13 +214,13 @@ namespace Mitori.ToolWindows
                         }
                     }
 
-                    StateCurrentText.Text = $"今の状態: {match}（{text}）";
+                    StateCurrentText.Text = F($"今の状態: {match}（{text}）");
                     stateMachine.ShowExecution(stateTrail, running: false);
                     return;
                 }
             }
 
-            StateCurrentText.Text = "今の状態: 読めません（止まった関数から状態の変数が見えません）";
+            StateCurrentText.Text = L("今の状態: 読めません（止まった関数から状態の変数が見えません）");
         }
 
         private static IEnumerable<string> ExpressionsFor(StateVariable variable)
@@ -285,12 +284,12 @@ namespace Mitori.ToolWindows
             {
                 StateMachineLevel.Problem => "×",
                 StateMachineLevel.Warning => "!",
-                _ => "・",
+                _ => L("・"),
             };
 
             public string Place => FileAndLine(Finding.Location);
             public string Message => Finding.Message;
-            public string Tip => Finding.Message + (Finding.Location is null ? "" : "\n（ダブルクリックでコードへ移動）");
+            public string Tip => Finding.Message + (Finding.Location is null ? "" : L("\n（ダブルクリックでコードへ移動）"));
         }
     }
 }

@@ -6,6 +6,7 @@ using EnvDTE;
 using EnvDTE80;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Debugging
 {
@@ -68,13 +69,13 @@ namespace Mitori.Debugging
 
         private static readonly (string Pattern, string Meaning)[] FillPatterns =
         {
-            ("dddddddd", "delete したあとのメモリ（解放済み）"),
-            ("feeefeee", "HeapFree したあとのメモリ（解放済み）"),
-            ("cdcdcdcd", "new したまま初期化していないメモリ"),
-            ("cccccccc", "初期化していないローカル変数"),
-            ("baadf00d", "HeapAlloc したまま初期化していないメモリ"),
-            ("abababab", "確保した範囲の外（はみ出し）"),
-            ("fdfdfdfd", "確保した範囲の外（はみ出し）"),
+            ("dddddddd", L("delete したあとのメモリ（解放済み）")),
+            ("feeefeee", L("HeapFree したあとのメモリ（解放済み）")),
+            ("cdcdcdcd", L("new したまま初期化していないメモリ")),
+            ("cccccccc", L("初期化していないローカル変数")),
+            ("baadf00d", L("HeapAlloc したまま初期化していないメモリ")),
+            ("abababab", L("確保した範囲の外（はみ出し）")),
+            ("fdfdfdfd", L("確保した範囲の外（はみ出し）")),
         };
 
         private static readonly string[] ComPrefixes = { "ID3D", "IDXGI", "IDxc", "IUnknown", "IWIC", "IXAudio", "IDirect", "IMF", "IDWrite", "ID2D" };
@@ -195,7 +196,7 @@ namespace Mitori.Debugging
                 var expression = Eval(text);
                 if (expression is null)
                 {
-                    report.Message = $"「{text}」を読めません（止まっている所から見えない名前か、式の書き方が違います）。";
+                    report.Message = F($"「{text}」を読めません（止まっている所から見えない名前か、式の書き方が違います）。");
                     return;
                 }
 
@@ -205,7 +206,7 @@ namespace Mitori.Debugging
                 {
                     if (ParseAddress(value) is not { } address || IsNull(address))
                     {
-                        report.Message = $"「{text}」は nullptr です。";
+                        report.Message = F($"「{text}」は nullptr です。");
                         return;
                     }
 
@@ -254,7 +255,7 @@ namespace Mitori.Debugging
                     return;
                 }
 
-                var node = NewNode("locals", ShortFunction(function) + " のローカル変数", null, "locals");
+                var node = NewNode("locals", F($"{ShortFunction(function)} のローカル変数"), null, "locals");
                 nodes["locals"] = node;
                 var lines = new List<string>();
                 foreach (Expression local in locals)
@@ -314,8 +315,8 @@ namespace Mitori.Debugging
                 if (expression is null)
                 {
                     node.Attributes["warn"] = "1";
-                    SetLines(node, new List<string> { "⚠ 中身を読めません" });
-                    report.Findings.Add(new ObjectFinding(ObjectFindingLevel.Problem, $"{node.Label}（{Detail(node)}）の中身を読めません。解放済み・壊れたポインタの可能性があります。", id));
+                    SetLines(node, new List<string> { L("⚠ 中身を読めません") });
+                    report.Findings.Add(new ObjectFinding(ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の中身を読めません。解放済み・壊れたポインタの可能性があります。"), id));
                     return;
                 }
 
@@ -354,8 +355,8 @@ namespace Mitori.Debugging
                     {
                         if (ParseAddress(value) is { } table && FillPattern(table) is { } meaning)
                         {
-                            Warn(node, lines, $"⚠ 仮想関数表 = {ShortAddress(table)}（{meaning}）",
-                                ObjectFindingLevel.Problem, $"{node.Label}（{Detail(node)}）の仮想関数表のポインタが {meaning} の印です。解放済みのオブジェクトを使っています（ダングリングポインタ）。");
+                            Warn(node, lines, F($"⚠ 仮想関数表 = {ShortAddress(table)}（{meaning}）"),
+                                ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の仮想関数表のポインタが {meaning} の印です。解放済みのオブジェクトを使っています（ダングリングポインタ）。"));
                         }
 
                         continue;
@@ -447,7 +448,7 @@ namespace Mitori.Debugging
                 if (UninitializedValue(clean, value) is { } meaning)
                 {
                     Warn(node, lines, $"⚠ {name} = {text}（{meaning}）",
-                        ObjectFindingLevel.Warning, $"{node.Label}（{Detail(node)}）の {name} が {text} です。{meaning}の値に見えます。");
+                        ObjectFindingLevel.Warning, F($"{node.Label}（{Detail(node)}）の {name} が {text} です。{meaning}の値に見えます。"));
                     return;
                 }
 
@@ -493,7 +494,7 @@ namespace Mitori.Debugging
                 }
 
                 var size = value.Contains("size=") ? value : $"{{ size={count} }}";
-                lines.Add($"{name} = {Shorten(size)}" + (count > shown ? $"（先頭 {shown} 個だけ線にしています）" : ""));
+                lines.Add($"{name} = {Shorten(size)}" + (count > shown ? F($"（先頭 {shown} 個だけ線にしています）") : ""));
             }
 
             /// <summary>ポインタ 1 本: 気になる値なら行に印、そうでなければ指している先の箱へ線を引く。</summary>
@@ -508,21 +509,21 @@ namespace Mitori.Debugging
                 if (FillPattern(address) is { } meaning)
                 {
                     Warn(node, lines, $"⚠ {name} = {ShortAddress(address)}（{meaning}）",
-                        ObjectFindingLevel.Problem, $"{node.Label}（{Detail(node)}）の {name} は {meaning} を指しています。使うと落ちるか、こわれた値を読みます。");
+                        ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の {name} は {meaning} を指しています。使うと落ちるか、こわれた値を読みます。"));
                     return;
                 }
 
                 if (IsNearNull(address))
                 {
-                    Warn(node, lines, $"⚠ {name} = {ShortAddress(address)}（nullptr の近く）",
-                        ObjectFindingLevel.Problem, $"{node.Label}（{Detail(node)}）の {name} が {ShortAddress(address)} です。nullptr のオブジェクトのメンバのアドレスを入れた跡に見えます。");
+                    Warn(node, lines, F($"⚠ {name} = {ShortAddress(address)}（nullptr の近く）"),
+                        ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の {name} が {ShortAddress(address)} です。nullptr のオブジェクトのメンバのアドレスを入れた跡に見えます。"));
                     return;
                 }
 
                 if (value.Contains("???") || value.Contains("読み取れません") || value.Contains("Unable to read"))
                 {
-                    Warn(node, lines, $"⚠ {name} = {ShortAddress(address)}（先を読めない）",
-                        ObjectFindingLevel.Problem, $"{node.Label}（{Detail(node)}）の {name} の指している先を読めません。解放済み・壊れたポインタの可能性があります。");
+                    Warn(node, lines, F($"⚠ {name} = {ShortAddress(address)}（先を読めない）"),
+                        ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の {name} の指している先を読めません。解放済み・壊れたポインタの可能性があります。"));
                     return;
                 }
 
@@ -532,7 +533,7 @@ namespace Mitori.Debugging
                     if (nodes.Count >= options.MaxObjects)
                     {
                         report.Truncated = true;
-                        lines.Add($"{name} → {ShortAddress(address)}（上限で省略）");
+                        lines.Add(F($"{name} → {ShortAddress(address)}（上限で省略）"));
                         return;
                     }
 
@@ -544,7 +545,7 @@ namespace Mitori.Debugging
                     }
                     else
                     {
-                        created.Attributes["detail"] = ShortAddress(address) + "（深さの上限で中は省略）";
+                        created.Attributes["detail"] = F($"{ShortAddress(address)}（深さの上限で中は省略）");
                     }
                 }
 
@@ -575,10 +576,10 @@ namespace Mitori.Debugging
                     Label = label,
                     Description = kind switch
                     {
-                        EdgeKind.Composition => $"{label}（unique_ptr・値: 持ち主と一緒に消える）",
-                        EdgeKind.Aggregation => $"{label}（shared_ptr・ComPtr: 共有して持つ）",
+                        EdgeKind.Composition => F($"{label}（unique_ptr・値: 持ち主と一緒に消える）"),
+                        EdgeKind.Aggregation => F($"{label}（shared_ptr・ComPtr: 共有して持つ）"),
                         EdgeKind.Dependency => $"{label}（weak_ptr）",
-                        _ => $"{label}（ポインタ: 指しているだけ）",
+                        _ => F($"{label}（ポインタ: 指しているだけ）"),
                     },
                 });
             }
@@ -603,14 +604,14 @@ namespace Mitori.Debugging
                     }
 
                     report.Findings.Add(new ObjectFinding(ObjectFindingLevel.Problem,
-                        $"{string.Join(" と ", pair.Value)} が、同じオブジェクト（{(target is null ? pair.Key : target.Label + " " + Detail(target))}）を unique_ptr で持っています。片方が消すと、もう片方が解放済みを指し、最後に 2 回 delete されます。",
+                        F($"{string.Join(L(" と "), pair.Value)} が、同じオブジェクト（{(target is null ? pair.Key : target.Label + " " + Detail(target))}）を unique_ptr で持っています。片方が消すと、もう片方が解放済みを指し、最後に 2 回 delete されます。"),
                         pair.Key));
                 }
 
                 foreach (var cycle in SharedCycles())
                 {
                     report.Findings.Add(new ObjectFinding(ObjectFindingLevel.Warning,
-                        "shared_ptr が輪になっています: " + string.Join(" → ", cycle.Select(id => nodes[id].Label)) + "。お互いを持ち合うので、どちらも解放されません（片方を weak_ptr にします）。",
+                        F($"shared_ptr が輪になっています: {(string.Join(" → ", cycle.Select(id => nodes[id].Label)))}。お互いを持ち合うので、どちらも解放されません（片方を weak_ptr にします）。"),
                         cycle[0]));
                 }
 
@@ -618,7 +619,7 @@ namespace Mitori.Debugging
                 foreach (var group in report.Graph.Edges.GroupBy(e => e.TargetId).Where(g => g.Count() >= 3 && nodes.ContainsKey(g.Key)))
                 {
                     report.Findings.Add(new ObjectFinding(ObjectFindingLevel.Info,
-                        $"{nodes[group.Key].Label}（{Detail(nodes[group.Key])}）は {group.Count()} か所から指されています: " + string.Join("、", group.Take(5).Select(e => nodes.TryGetValue(e.SourceId, out var s) ? $"{s.Label}.{e.Label}" : e.Label)),
+                        F($"{nodes[group.Key].Label}（{Detail(nodes[group.Key])}）は {group.Count()} か所から指されています: {(string.Join("、", group.Take(5).Select(e => nodes.TryGetValue(e.SourceId, out var s) ? $"{s.Label}.{e.Label}" : e.Label)))}"),
                         group.Key));
                 }
 
@@ -695,7 +696,7 @@ namespace Mitori.Debugging
                     var hidden = lines.Count - section.Count;
                     if (hidden > 0)
                     {
-                        section.Add($"… ほか {hidden} 個");
+                        section.Add(F($"… ほか {hidden} 個"));
                     }
                 }
 
@@ -712,7 +713,7 @@ namespace Mitori.Debugging
             ThreadHelper.ThrowIfNotOnUIThread();
             var report = new ObjectGraphReport();
             new Walker(dte, options, report).Run();
-            report.Graph.Title = string.IsNullOrWhiteSpace(options.Root) ? "オブジェクト図（this とローカル変数から）" : $"オブジェクト図（{options.Root!.Trim()} から）";
+            report.Graph.Title = string.IsNullOrWhiteSpace(options.Root) ? L("オブジェクト図（this とローカル変数から）") : F($"オブジェクト図（{options.Root!.Trim()} から）");
             return report;
         }
 
@@ -904,22 +905,22 @@ namespace Mitori.Debugging
             {
                 return number switch
                 {
-                    -842150451 or 3452816845 => "new したまま初期化していない",
-                    -858993460 or 3435973836 => "初期化していないローカル変数",
-                    -572662307 or 3722304989 => "delete したあとのメモリ",
-                    -17891602 or 4277075694 => "HeapFree したあとのメモリ",
+                    -842150451 or 3452816845 => L("new したまま初期化していない"),
+                    -858993460 or 3435973836 => L("初期化していないローカル変数"),
+                    -572662307 or 3722304989 => L("delete したあとのメモリ"),
+                    -17891602 or 4277075694 => L("HeapFree したあとのメモリ"),
                     _ => null,
                 };
             }
 
             if (lower.Contains("float") || lower.Contains("double"))
             {
-                if (Near(number, -431602080)) return "new したまま初期化していない";
-                if (Near(number, -107374176)) return "初期化していないローカル変数";
-                if (Near(number, -1.9984e18)) return "delete したあとのメモリ";
-                if (Near(number, -6.27744e66)) return "new したまま初期化していない";
-                if (Near(number, -9.25596e61)) return "初期化していないローカル変数";
-                if (Near(number, -1.45682e144)) return "delete したあとのメモリ";
+                if (Near(number, -431602080)) return L("new したまま初期化していない");
+                if (Near(number, -107374176)) return L("初期化していないローカル変数");
+                if (Near(number, -1.9984e18)) return L("delete したあとのメモリ");
+                if (Near(number, -6.27744e66)) return L("new したまま初期化していない");
+                if (Near(number, -9.25596e61)) return L("初期化していないローカル変数");
+                if (Near(number, -1.45682e144)) return L("delete したあとのメモリ");
             }
 
             return null;

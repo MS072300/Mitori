@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -25,13 +26,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Memory,
-                    $"{call.Name} の大きさが sizeof({pointer})（ポインタの大きさ = 8 バイト）になっている{Where(call)}",
-                    $"{pointer} はポインタなので、sizeof はポインタそのものの大きさ（64 ビットでは 8）になり、指している先の大きさにはならない。"
-                    + "8 バイトしか写らないので、残りは前の値・0 のままで、エラーは出ない。"
-                    + $"sizeof(*{pointer})（1 つ分）か、sizeof(型) × 個数 にする。配列を引数で受けた所でも同じことが起きる。",
+                    F($"{call.Name} の大きさが sizeof({pointer})（ポインタの大きさ = 8 バイト）になっている{Where(call)}"),
+                    F($"{pointer} はポインタなので、sizeof はポインタそのものの大きさ（64 ビットでは 8）になり、指している先の大きさにはならない。8 バイトしか写らないので、残りは前の値・0 のままで、エラーは出ない。sizeof(*{pointer})（1 つ分）か、sizeof(型) × 個数 にする。配列を引数で受けた所でも同じことが起きる。"),
                     call,
                     $"sizeof-ptr|{FileOf(call)}|{call.FunctionName}|{pointer}",
-                    new[] { ("呼んだ所", (PitEvent)call) }));
+                    new[] { (L("呼んだ所"), (PitEvent)call) }));
                 continue;
             }
 
@@ -43,12 +42,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Problem,
                     SmellCategories.Memory,
-                    $"{call.Name} に要素の数（{size}）をバイト数として渡している{Where(call)}",
-                    $"{call.Name} の大きさはバイト数。1 つ {element} バイトの要素を {size} 個写すなら {size} × sizeof(要素) バイト要る。"
-                    + $"このままだと 1/{element} しか写らず、残りの頂点・値が 0 や前のままになる（エラーは出ない）。",
+                    F($"{call.Name} に要素の数（{size}）をバイト数として渡している{Where(call)}"),
+                    F($"{call.Name} の大きさはバイト数。1 つ {element} バイトの要素を {size} 個写すなら {size} × sizeof(要素) バイト要る。このままだと 1/{element} しか写らず、残りの頂点・値が 0 や前のままになる（エラーは出ない）。"),
                     call,
                     $"count-bytes|{FileOf(call)}|{call.FunctionName}|{compact}",
-                    new[] { ("呼んだ所", (PitEvent)call) }));
+                    new[] { (L("呼んだ所"), (PitEvent)call) }));
             }
 
             if (Extra(call, "nonpod") is { } type)
@@ -56,12 +54,11 @@ internal static partial class PitfallChecker
                 findings.Add(Finding(
                     SmellLevel.Warning,
                     SmellCategories.Memory,
-                    $"{call.Name} で {type} を丸ごと書き換えている{Where(call)}",
-                    $"{type} は std::string・std::vector・仮想関数などを持つ型（コンストラクタで中を作る型）。{call.Name} でバイトを直接書くと、"
-                    + "中のポインタや仮想関数の表が壊れ、あとで落ちる・メモリリークする。= {} で初期化するか、1 つずつ代入する。",
+                    F($"{call.Name} で {type} を丸ごと書き換えている{Where(call)}"),
+                    F($"{type} は std::string・std::vector・仮想関数などを持つ型（コンストラクタで中を作る型）。{call.Name} でバイトを直接書くと、中のポインタや仮想関数の表が壊れ、あとで落ちる・メモリリークする。= {{}} で初期化するか、1 つずつ代入する。"),
                     call,
                     $"nonpod|{FileOf(call)}|{call.FunctionName}|{type}",
-                    new[] { ("呼んだ所", (PitEvent)call) }));
+                    new[] { (L("呼んだ所"), (PitEvent)call) }));
             }
         }
     }
@@ -166,12 +163,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Memory,
-                $"{m.Groups[1].Value}[{index}] に書いているが、バッファは {count} 個分（{buffer.Bytes} バイト）しかない{Where(assign)}",
-                $"Map した先は、リソースを作ったときの大きさまでしか無い。はみ出して書くと、ほかのリソースや GPU のメモリを壊すか、書いても無視される。"
-                + "頂点を増やしたのにバッファの大きさを直し忘れた、がよくある原因。リソースを作る所の大きさ（sizeof(型) × 個数）を増やす。",
+                F($"{m.Groups[1].Value}[{index}] に書いているが、バッファは {count} 個分（{buffer.Bytes} バイト）しかない{Where(assign)}"),
+                F($"Map した先は、リソースを作ったときの大きさまでしか無い。はみ出して書くと、ほかのリソースや GPU のメモリを壊すか、書いても無視される。頂点を増やしたのにバッファの大きさを直し忘れた、がよくある原因。リソースを作る所の大きさ（sizeof(型) × 個数）を増やす。"),
                 assign,
                 $"map-overflow|{FileOf(assign)}|{m.Groups[1].Value}|{index}",
-                new[] { ("書いた所", (PitEvent)assign), ("大きさを決めた所", buffer.Size), ("Map", buffer.Map) }));
+                new[] { (L("書いた所"), (PitEvent)assign), (L("大きさを決めた所"), buffer.Size), ("Map", buffer.Map) }));
         }
 
         foreach (var copy in input.Calls.Where(c => c.Name is "memcpy" or "memmove" && c.Args.Count >= 3 && Int(c.Values[2]) is > 0))
@@ -190,11 +186,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Memory,
-                $"Map した {copy.Args[0]} に {bytes} バイト写しているが、バッファは {buffer.Bytes} バイトしかない{Where(copy)}",
-                "Map した先は、リソースを作ったときの大きさまでしか無い。はみ出した分はほかのメモリを壊す。リソースを作る所の大きさを合わせる。",
+                F($"Map した {copy.Args[0]} に {bytes} バイト写しているが、バッファは {buffer.Bytes} バイトしかない{Where(copy)}"),
+                L("Map した先は、リソースを作ったときの大きさまでしか無い。はみ出した分はほかのメモリを壊す。リソースを作る所の大きさを合わせる。"),
                 copy,
                 $"map-copy|{FileOf(copy)}|{copy.FunctionName}|{copy.Args[0]}",
-                new[] { ("写す所", (PitEvent)copy), ("大きさを決めた所", buffer.Size), ("Map", buffer.Map) }));
+                new[] { (L("写す所"), (PitEvent)copy), (L("大きさを決めた所"), buffer.Size), ("Map", buffer.Map) }));
         }
     }
 }

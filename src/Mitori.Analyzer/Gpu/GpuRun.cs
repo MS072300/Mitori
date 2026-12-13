@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -39,9 +40,9 @@ internal sealed record GpuRun(long Offset, int Count, int Size, char Kind, strin
     {
         'f' => size == 2 ? "half" : "float",
         'd' => "double",
-        'i' => size == 4 ? "int" : $"{size * 8} ビットの int",
-        'u' => size == 4 ? "uint" : $"{size * 8} ビットの uint",
-        'b' => size == 1 ? "bool（1 バイト）" : "bool",
+        'i' => size == 4 ? "int" : F($"{size * 8} ビットの int"),
+        'u' => size == 4 ? "uint" : F($"{size * 8} ビットの uint"),
+        'b' => size == 1 ? L("bool（1 バイト）") : "bool",
         _ => "?",
     };
 }

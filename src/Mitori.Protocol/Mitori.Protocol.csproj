@@ -9,4 +9,9 @@
     <RootNamespace>Mitori.Protocol</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- 英語の表（日本語の文 → 英語）。Localization/Text.cs が読む。tools/Localizer で鍵を足す。 -->
+    <EmbeddedResource Include="Localization\en.json" LogicalName="Mitori.Localization.en.json" />
+  </ItemGroup>
+
 </Project>

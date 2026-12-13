@@ -2,6 +2,7 @@ using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol.Classes;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Classes;
 
@@ -38,8 +39,7 @@ internal sealed class MemoryLayoutBuilder
         unavailableReason = null;
         if (cls.Kind == CXCursorKind.CXCursor_ClassTemplate)
         {
-            unavailableReason = "テンプレートは、型引数が決まるまで大きさが決まらないので、配置を出せません。"
-                + "使っている側（Foo<int> など）の変数の型の上で調べてください。";
+            unavailableReason = F($"テンプレートは、型引数が決まるまで大きさが決まらないので、配置を出せません。使っている側（Foo<int> など）の変数の型の上で調べてください。");
             return null;
         }
 
@@ -48,7 +48,7 @@ internal sealed class MemoryLayoutBuilder
         var alignment = type.AlignOf;
         if (size < 0 || alignment <= 0)
         {
-            unavailableReason = "このクラスの大きさを計算できません（定義が読めていない、または解析エラーがある）。";
+            unavailableReason = L("このクラスの大きさを計算できません（定義が読めていない、または解析エラーがある）。");
             return null;
         }
 
@@ -109,7 +109,7 @@ internal sealed class MemoryLayoutBuilder
             {
                 if (!isUnion && isPolymorphic && !placedVfPtr && from == 0 && to - from >= pointerSize)
                 {
-                    Add(LayoutEntryKind.VfPtr, from, pointerSize, "vfptr", "仮想関数表へのポインタ（コンパイラが足す）");
+                    Add(LayoutEntryKind.VfPtr, from, pointerSize, "vfptr", L("仮想関数表へのポインタ（コンパイラが足す）"));
                     placedVfPtr = true;
                     from += pointerSize;
                     occupiedEnd = from;
@@ -118,14 +118,14 @@ internal sealed class MemoryLayoutBuilder
 
                 if (!isUnion && hasVirtualBases && !placedVbPtr && !seenField && from % pointerSize == 0 && to - from >= pointerSize)
                 {
-                    Add(LayoutEntryKind.VbPtr, from, pointerSize, "vbptr", "仮想基底クラスの位置表へのポインタ（コンパイラが足す）");
+                    Add(LayoutEntryKind.VbPtr, from, pointerSize, "vbptr", L("仮想基底クラスの位置表へのポインタ（コンパイラが足す）"));
                     placedVbPtr = true;
                     from += pointerSize;
                     occupiedEnd = from;
                     continue;
                 }
 
-                Add(LayoutEntryKind.Padding, from, to - from, "（パディング）", "境界合わせの隙間");
+                Add(LayoutEntryKind.Padding, from, to - from, L("（パディング）"), L("境界合わせの隙間"));
                 padding += to - from;
                 return;
             }
@@ -249,7 +249,7 @@ internal sealed class MemoryLayoutBuilder
                         baseClass.Type.AlignOf,
                         isVirtual ? LayoutEntryKind.VirtualBase : LayoutEntryKind.Base,
                         VirtualTable.ClassNameOf(baseClass),
-                        isVirtual ? "仮想基底クラス" : "基底クラス",
+                        isVirtual ? L("仮想基底クラス") : L("基底クラス"),
                         baseClass,
                         true,
                         null,
@@ -332,7 +332,7 @@ internal sealed class MemoryLayoutBuilder
                         size,
                         child.Type.AlignOf,
                         LayoutEntryKind.AnonymousRecord,
-                        isUnion ? "（名前のない union）" : "（名前のない struct）",
+                        isUnion ? L("（名前のない union）") : L("（名前のない struct）"),
                         isUnion ? "union" : "struct",
                         child,
                         true,

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Parsing;
 
@@ -77,7 +78,6 @@ internal static class TranslationUnitParser
     private static DiagnosticInfo MissingResourceDirectoryWarning() => new()
     {
         Severity = DiagnosticSeverity.Warning,
-        Message = $"clang の組み込みヘッダ (resource-dir) が見つかりません。LLVM {ClangEnvironment.MajorVersion} を入れるか、"
-            + $"環境変数 {ClangEnvironment.ResourceDirEnvironmentVariable} で場所を指定してください。",
+        Message = F($"clang の組み込みヘッダ (resource-dir) が見つかりません。LLVM {ClangEnvironment.MajorVersion} を入れるか、環境変数 {ClangEnvironment.ResourceDirEnvironmentVariable} で場所を指定してください。"),
     };
 }

@@ -10,6 +10,7 @@ using Mitori.Protocol.Indexing;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
 using Task = System.Threading.Tasks.Task;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analysis
 {
@@ -204,7 +205,7 @@ namespace Mitori.Analysis
 
             files = collected;
             solutionPath = path;
-            package.Output.WriteLine($"[索引] {collected.Count} 個の .cpp を対象にします（{System.IO.Path.GetFileName(path)}）");
+            package.Output.WriteLine(F($"[索引] {collected.Count} 個の .cpp を対象にします（{System.IO.Path.GetFileName(path)}）"));
             await SendAsync();
         }
 
@@ -304,23 +305,23 @@ namespace Mitori.Analysis
         {
             if (status is null || status.TotalFiles == 0)
             {
-                return "索引: まだありません（ソリューションを開くと、裏で作り始めます）";
+                return L("索引: まだありません（ソリューションを開くと、裏で作り始めます）");
             }
 
             var done = status.IndexedFiles + status.FailedFiles >= status.TotalFiles && !status.IsRunning;
-            var failed = status.FailedFiles > 0 ? $"、失敗 {status.FailedFiles}" : "";
+            var failed = status.FailedFiles > 0 ? F($"、失敗 {status.FailedFiles}") : "";
             if (status.IsPaused && !done)
             {
-                return $"索引: {status.IndexedFiles} / {status.TotalFiles} ファイルで一時停止中（デバッグ中はゲームを重くしないよう止めています）{failed}";
+                return F($"索引: {status.IndexedFiles} / {status.TotalFiles} ファイルで一時停止中（デバッグ中はゲームを重くしないよう止めています）{failed}");
             }
 
             if (!done)
             {
-                var current = status.CurrentFile is { } file ? $"（{System.IO.Path.GetFileName(file)} を解析中）" : "";
-                return $"索引: 作成中 {status.IndexedFiles} / {status.TotalFiles} ファイル{current}{failed}";
+                var current = status.CurrentFile is { } file ? F($"（{System.IO.Path.GetFileName(file)} を解析中）") : "";
+                return F($"索引: 作成中 {status.IndexedFiles} / {status.TotalFiles} ファイル{current}{failed}");
             }
 
-            return $"索引: プロジェクト全体 {status.IndexedFiles} ファイル（クラス {status.ClassCount}{failed}）";
+            return F($"索引: プロジェクト全体 {status.IndexedFiles} ファイル（クラス {status.ClassCount}{failed}）");
         }
     }
 }

@@ -10,6 +10,7 @@ using Microsoft.VisualStudio.Imaging;
 using Microsoft.VisualStudio.Imaging.Interop;
 using Microsoft.VisualStudio.PlatformUI;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -105,35 +106,35 @@ namespace Mitori.ToolWindows
 
             DecorateToolbar();
 
-            navGroups.Add(new NavGroup("コードを読む", "カーソル位置から図・一覧を作る", KnownMonikers.Code,
-                new NavTab(TrackingTab, KnownMonikers.FindSymbol, "変数・関数がどこで使われ、どこで書き換えられているか"),
-                new NavTab(ClassDiagramTab, KnownMonikers.ClassDetails, "クラスどうしの関係（継承・持っている・使っている）"),
-                new NavTab(CallGraphTab, KnownMonikers.CallHierarchy, "誰が呼んで、何を呼ぶか・変更の図・全体の構造図"),
-                new NavTab(SequenceTab, KnownMonikers.SequenceDiagram, "どのオブジェクトが、どの順に何を呼ぶか"),
-                new NavTab(FlowchartTab, KnownMonikers.ControlFlow, "関数の処理の流れ（フローチャート・N-S チャート）と複雑さ"),
-                new NavTab(StateMachineTab, KnownMonikers.StateMachine, "状態（enum）の切り替わり"),
-                new NavTab(IncludeGraphTab, KnownMonikers.DependancyGraph, "#include のつながり・フォルダの依存"),
-                new NavTab(InspectTab, KnownMonikers.MemoryWindow, "仮想関数の上書きと、メモリの並び（隙間）"),
-                new NavTab(DeclarationsTab, KnownMonikers.Reference, "今のファイルの宣言の一覧")));
-            navGroups.Add(new NavGroup("デバッグ中", "デバッガで止めると、止まった所の値を読む", KnownMonikers.Bug,
-                new NavTab(HistoryTab, KnownMonikers.History, "値がいつ・どこで変わったか（表・グラフ・タイミング図）"),
-                new NavTab(ConditionTab, KnownMonikers.ConditionalRule, "「hp_ >= 0」のような条件が破れたら知らせる"),
-                new NavTab(SnapshotTab, KnownMonikers.CompareFiles, "前に止まったときから何が変わったか"),
-                new NavTab(MathTab, KnownMonikers.Matrix, "行列・ベクトルが何をしているか・NaN の出どころ"),
-                new NavTab(ObjectGraphTab, KnownMonikers.ObjectLifetimeView, "今メモリにあるオブジェクトのつながり"),
-                new NavTab(LeakTab, KnownMonikers.Memory, "delete し忘れたメモリの一覧と、確保した瞬間で止める")));
-            navGroups.Add(new NavGroup("DirectX", "シェーダー・パイプライン・デバッグレイヤー・COM", KnownMonikers.DirectXThreeD,
-                new NavTab(GpuTab, KnownMonikers.Shader, "シェーダーの cbuffer と C++ の構造体のずれ・GPU が読む値"),
-                new NavTab(PipelineTab, KnownMonikers.Pipeline, "PSO・ルートシグネチャとシェーダーの突き合わせ"),
-                new NavTab(BufferTab, KnownMonikers.MemoryArray, "頂点・インデックスなどバッファの中身を表と絵で（止めて読む）"),
-                new NavTab(D3dTab, KnownMonikers.StatusWarning, "デバッグレイヤーのメッセージの意味と、どの行か"),
-                new NavTab(ComTab, KnownMonikers.Interface, "COM の持ち方・Release 漏れ・参照カウント")));
-            navGroups.Add(new NavGroup("全体チェック", "プロジェクト全体を調べる（カーソル位置は関係ない）", KnownMonikers.Checklist,
-                new NavTab(SmellTab, KnownMonikers.CodeInformationWarning, "気になる所（エラーは出ないのに絵がおかしい・memcpy・通信・delete し忘れ・ゴミ・clone して動くか）"),
-                new NavTab(FrameTab, KnownMonikers.Performance, "毎フレーム通る重い処理（だんだん重くなる原因）"),
-                new NavTab(ListTab, KnownMonikers.BulletList, "キー操作・当たり判定・ImGui・調整値・シーンの一覧")));
-            navGroups.Add(new NavGroup("使い方", "何ができるか・どこを押すか・困ったとき", KnownMonikers.QuestionMark,
-                new NavTab(HelpTab, KnownMonikers.QuestionMark, "何ができるか・どこを押すか・困ったとき")));
+            navGroups.Add(new NavGroup(L("コードを読む"), L("カーソル位置から図・一覧を作る"), KnownMonikers.Code,
+                new NavTab(TrackingTab, KnownMonikers.FindSymbol, L("変数・関数がどこで使われ、どこで書き換えられているか")),
+                new NavTab(ClassDiagramTab, KnownMonikers.ClassDetails, L("クラスどうしの関係（継承・持っている・使っている）")),
+                new NavTab(CallGraphTab, KnownMonikers.CallHierarchy, L("誰が呼んで、何を呼ぶか・変更の図・全体の構造図")),
+                new NavTab(SequenceTab, KnownMonikers.SequenceDiagram, L("どのオブジェクトが、どの順に何を呼ぶか")),
+                new NavTab(FlowchartTab, KnownMonikers.ControlFlow, L("関数の処理の流れ（フローチャート・N-S チャート）と複雑さ")),
+                new NavTab(StateMachineTab, KnownMonikers.StateMachine, L("状態（enum）の切り替わり")),
+                new NavTab(IncludeGraphTab, KnownMonikers.DependancyGraph, L("#include のつながり・フォルダの依存")),
+                new NavTab(InspectTab, KnownMonikers.MemoryWindow, L("仮想関数の上書きと、メモリの並び（隙間）")),
+                new NavTab(DeclarationsTab, KnownMonikers.Reference, L("今のファイルの宣言の一覧"))));
+            navGroups.Add(new NavGroup(L("デバッグ中"), L("デバッガで止めると、止まった所の値を読む"), KnownMonikers.Bug,
+                new NavTab(HistoryTab, KnownMonikers.History, L("値がいつ・どこで変わったか（表・グラフ・タイミング図）")),
+                new NavTab(ConditionTab, KnownMonikers.ConditionalRule, L("「hp_ >= 0」のような条件が破れたら知らせる")),
+                new NavTab(SnapshotTab, KnownMonikers.CompareFiles, L("前に止まったときから何が変わったか")),
+                new NavTab(MathTab, KnownMonikers.Matrix, L("行列・ベクトルが何をしているか・NaN の出どころ")),
+                new NavTab(ObjectGraphTab, KnownMonikers.ObjectLifetimeView, L("今メモリにあるオブジェクトのつながり")),
+                new NavTab(LeakTab, KnownMonikers.Memory, L("delete し忘れたメモリの一覧と、確保した瞬間で止める"))));
+            navGroups.Add(new NavGroup("DirectX", L("シェーダー・パイプライン・デバッグレイヤー・COM"), KnownMonikers.DirectXThreeD,
+                new NavTab(GpuTab, KnownMonikers.Shader, L("シェーダーの cbuffer と C++ の構造体のずれ・GPU が読む値")),
+                new NavTab(PipelineTab, KnownMonikers.Pipeline, L("PSO・ルートシグネチャとシェーダーの突き合わせ")),
+                new NavTab(BufferTab, KnownMonikers.MemoryArray, L("頂点・インデックスなどバッファの中身を表と絵で（止めて読む）")),
+                new NavTab(D3dTab, KnownMonikers.StatusWarning, L("デバッグレイヤーのメッセージの意味と、どの行か")),
+                new NavTab(ComTab, KnownMonikers.Interface, L("COM の持ち方・Release 漏れ・参照カウント"))));
+            navGroups.Add(new NavGroup(L("全体チェック"), L("プロジェクト全体を調べる（カーソル位置は関係ない）"), KnownMonikers.Checklist,
+                new NavTab(SmellTab, KnownMonikers.CodeInformationWarning, L("気になる所（エラーは出ないのに絵がおかしい・memcpy・通信・delete し忘れ・ゴミ・clone して動くか）")),
+                new NavTab(FrameTab, KnownMonikers.Performance, L("毎フレーム通る重い処理（だんだん重くなる原因）")),
+                new NavTab(ListTab, KnownMonikers.BulletList, L("キー操作・当たり判定・ImGui・調整値・シーンの一覧"))));
+            navGroups.Add(new NavGroup(L("使い方"), L("何ができるか・どこを押すか・困ったとき"), KnownMonikers.QuestionMark,
+                new NavTab(HelpTab, KnownMonikers.QuestionMark, L("何ができるか・どこを押すか・困ったとき"))));
 
             var groupBar = new WrapPanel();
             foreach (var group in navGroups)
@@ -268,10 +269,10 @@ namespace Mitori.ToolWindows
             }
 
             tab.Label.Text = header;
-            SetBadge(tab.Badge, tab.Problems, tab.Warnings, tab.Problems > 0 ? "直すべき所（×）の数" : "注意（!）の数");
+            SetBadge(tab.Badge, tab.Problems, tab.Warnings, tab.Problems > 0 ? L("直すべき所（×）の数") : L("注意（!）の数"));
 
             var group = tab.Group;
-            SetBadge(group.Badge, group.Tabs.Sum(t => t.Problems), group.Tabs.Sum(t => t.Warnings), "このまとまりのタブの、× と ! の数の合計");
+            SetBadge(group.Badge, group.Tabs.Sum(t => t.Problems), group.Tabs.Sum(t => t.Warnings), L("このまとまりのタブの、× と ! の数の合計"));
         }
 
         private static void SetBadge(Border badge, int problems, int warnings, string tip)
@@ -349,7 +350,7 @@ namespace Mitori.ToolWindows
             AnalyzeButton.Margin = new Thickness(10, 0, 6, 4);
             Toolbar.Children.Insert(0, new TextBlock
             {
-                Text = "カーソル位置から:",
+                Text = L("カーソル位置から:"),
                 Opacity = 0.65,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 6, 4),

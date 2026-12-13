@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -61,27 +62,26 @@ internal static partial class PitfallChecker
             if (reached && always && !first.Conditional)
             {
                 level = SmellLevel.Problem;
-                title = $"毎フレーム、通信の返事が来るまでゲームを止めている{Where(first)}";
-                reason = $"{first.Name} は返事が来るまで戻ってこない。毎フレーム呼ぶと、1 回の通信（数十 ms〜数秒）ごとに画面が止まる。";
+                title = F($"毎フレーム、通信の返事が来るまでゲームを止めている{Where(first)}");
+                reason = F($"{first.Name} は返事が来るまで戻ってこない。毎フレーム呼ぶと、1 回の通信（数十 ms〜数秒）ごとに画面が止まる。");
             }
             else if (reached || inGameLoop)
             {
                 level = SmellLevel.Warning;
-                title = $"ゲームの途中で、通信の返事が来るまでゲームを止めている{Where(first)}";
-                reason = $"{first.Name} は返事が来るまで戻ってこない。ゲームループから呼ばれるので、通信の間（数十 ms〜タイムアウトまで数十秒）画面も入力も止まる。";
+                title = F($"ゲームの途中で、通信の返事が来るまでゲームを止めている{Where(first)}");
+                reason = F($"{first.Name} は返事が来るまで戻ってこない。ゲームループから呼ばれるので、通信の間（数十 ms〜タイムアウトまで数十秒）画面も入力も止まる。");
             }
             else
             {
                 level = SmellLevel.Info;
-                title = $"通信の返事が来るまで待っている（起動・終了のときなど）{Where(first)}";
-                reason = $"{first.Name} は返事が来るまで戻ってこない。ゲームループの外なので毎フレームではないが、つながらないときはタイムアウトまで起動が止まる。";
+                title = F($"通信の返事が来るまで待っている（起動・終了のときなど）{Where(first)}");
+                reason = F($"{first.Name} は返事が来るまで戻ってこない。ゲームループの外なので毎フレームではないが、つながらないときはタイムアウトまで起動が止まる。");
             }
 
-            reason += "別のスレッド（std::thread・std::async）で通信して、結果だけをメインのスレッドで受け取る。"
-                + "WinHTTP なら WinHttpOpen に WINHTTP_FLAG_ASYNC を付けて、コールバックで受け取る方法もある。";
+            reason += F($"別のスレッド（std::thread・std::async）で通信して、結果だけをメインのスレッドで受け取る。WinHTTP なら WinHttpOpen に WINHTTP_FLAG_ASYNC を付けて、コールバックで受け取る方法もある。");
             if (reached)
             {
-                reason += $"（呼ばれ方: {reach.PathTo(group.Key)}）";
+                reason += F($"（呼ばれ方: {reach.PathTo(group.Key)}）");
             }
 
             findings.Add(Finding(
@@ -91,7 +91,7 @@ internal static partial class PitfallChecker
                 reason,
                 first,
                 $"net-block|{FileOf(first)}|{first.FunctionName}",
-                group.Select(c => ("待つ所", (PitEvent)c))));
+                group.Select(c => (L("待つ所"), (PitEvent)c))));
         }
     }
 
@@ -128,12 +128,11 @@ internal static partial class PitfallChecker
             Finding(
                 SmellLevel.Problem,
                 SmellCategories.Network,
-                $"HTTPS の証明書の確認を切っている{Where(at)}",
-                "証明書を確かめないと、通信の途中に割り込んだ人（公衆 Wi-Fi など）が、本物のサーバーのふりをして中身を読んだり書き換えたりできる。"
-                + "HTTPS にしている意味が無くなる。開発中のサーバーの証明書のエラーを消すためなら、Debug ビルドの間だけにするか、正しい証明書を使う。",
+                F($"HTTPS の証明書の確認を切っている{Where(at)}"),
+                F($"証明書を確かめないと、通信の途中に割り込んだ人（公衆 Wi-Fi など）が、本物のサーバーのふりをして中身を読んだり書き換えたりできる。HTTPS にしている意味が無くなる。開発中のサーバーの証明書のエラーを消すためなら、Debug ビルドの間だけにするか、正しい証明書を使う。"),
                 at,
                 $"net-cert|{FileOf(at)}|{at.FunctionName}",
-                new[] { ("切っている所", at) });
+                new[] { (L("切っている所"), at) });
 
     // ---- http:// で通信している ----
 
@@ -149,11 +148,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Warning,
                 SmellCategories.Network,
-                $"暗号化しない http:// で通信している（{literal.Value}）",
-                "http:// の中身は、通り道のだれでも読める・書き換えられる。スコアやユーザー名を送るなら https:// にする（WinHTTP なら WinHttpOpenRequest に WINHTTP_FLAG_SECURE）。",
+                F($"暗号化しない http:// で通信している（{literal.Value}）"),
+                L("http:// の中身は、通り道のだれでも読める・書き換えられる。スコアやユーザー名を送るなら https:// にする（WinHTTP なら WinHttpOpenRequest に WINHTTP_FLAG_SECURE）。"),
                 literal,
                 $"net-http|{literal.Value}",
-                new[] { ("書いた所", (PitEvent)literal) }));
+                new[] { (L("書いた所"), (PitEvent)literal) }));
         }
     }
 
@@ -178,12 +177,11 @@ internal static partial class PitfallChecker
             findings.Add(Finding(
                 SmellLevel.Problem,
                 SmellCategories.Network,
-                $"{opens[0].Name} で開いたハンドルを、{close} で閉じる所がどこにも無い",
-                $"開いたハンドルは {close} で閉じるまで、ソケットやメモリを持ったまま。通信するたびに増え、そのうち通信できなくなる・メモリが増え続ける。"
-                + "開いた順と逆に（リクエスト → 接続 → セッション）閉じる。エラーで途中で戻る所でも閉じる（デストラクタで閉じるクラスにすると漏れない）。",
+                F($"{opens[0].Name} で開いたハンドルを、{close} で閉じる所がどこにも無い"),
+                F($"開いたハンドルは {close} で閉じるまで、ソケットやメモリを持ったまま。通信するたびに増え、そのうち通信できなくなる・メモリが増え続ける。開いた順と逆に（リクエスト → 接続 → セッション）閉じる。エラーで途中で戻る所でも閉じる（デストラクタで閉じるクラスにすると漏れない）。"),
                 opens[0],
                 $"net-close|{close}",
-                opens.Select(c => ("開いた所", (PitEvent)c))));
+                opens.Select(c => (L("開いた所"), (PitEvent)c))));
         }
     }
 
@@ -196,13 +194,12 @@ internal static partial class PitfallChecker
             var finding = Finding(
                 SmellLevel.Problem,
                 SmellCategories.Network,
-                $"API キー・パスワードらしい文字列（{literal.Value}）をソースに直接書いている" + (literal.Variable.Length > 0 ? $"（{literal.Variable}）" : ""),
-                "ソースに書いたキーは、git に上げた時点で履歴に残り、提出物や exe からも読める。知った人があなたのキーで API を使える（料金がかかる・止められる）。"
-                + "キーは git に入れない設定ファイル（.gitignore に書く）や環境変数から読む。もう上げてしまったなら、そのキーは無効にして作り直す。",
+                F($"API キー・パスワードらしい文字列（{literal.Value}）をソースに直接書いている{((literal.Variable.Length > 0 ? $"（{literal.Variable}）" : ""))}"),
+                F($"ソースに書いたキーは、git に上げた時点で履歴に残り、提出物や exe からも読める。知った人があなたのキーで API を使える（料金がかかる・止められる）。キーは git に入れない設定ファイル（.gitignore に書く）や環境変数から読む。もう上げてしまったなら、そのキーは無効にして作り直す。"),
                 literal,
                 $"secret|{FileOf(literal)}|{literal.Variable}|{literal.Value}",
                 Array.Empty<(string, PitEvent)>());
-            finding.Evidence.Add(new Mitori.Protocol.Smells.SmellEvidence { Kind = "書いた所", Text = "（中身は表示しない）", Location = literal.Location });
+            finding.Evidence.Add(new Mitori.Protocol.Smells.SmellEvidence { Kind = L("書いた所"), Text = L("（中身は表示しない）"), Location = literal.Location });
             findings.Add(finding);
         }
     }

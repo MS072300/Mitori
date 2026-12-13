@@ -4,6 +4,7 @@ using Mitori.Analyzer.Clang;
 using Mitori.Analyzer.Flow;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Gpu;
 
@@ -446,7 +447,7 @@ internal sealed class PipelineExtractor
                         Name = targetName,
                         Function = function,
                         Location = at,
-                        Problem = "ルートシグネチャの中身を読めませんでした（D3D12SerializeRootSignature を別の関数で呼んでいるか、シェーダーに書いている）",
+                        Problem = L("ルートシグネチャの中身を読めませんでした（D3D12SerializeRootSignature を別の関数で呼んでいるか、シェーダーに書いている）"),
                     });
                 pendingRoot = null;
                 return;
@@ -790,7 +791,7 @@ internal sealed class PipelineExtractor
     }
 
     private void SetArgument(string path, CXCursor call, int index, long fallback, SourceLocation? at) =>
-        store[path] = index < call.NumArguments ? Eval(call.GetArgument((uint)index)) : new Value(fallback, null, null, "（既定）", at);
+        store[path] = index < call.NumArguments ? Eval(call.GetArgument((uint)index)) : new Value(fallback, null, null, L("（既定）"), at);
 
     private void SetConstant(string path, long value, SourceLocation? at) => store[path] = new Value(value, null, null, "", at);
 
@@ -814,7 +815,7 @@ internal sealed class PipelineExtractor
         var parameterCount = Number(root + ".NumParameters", null);
         if (parameterArray is not null && parameterCount is null)
         {
-            problem = "NumParameters を読めないので、書いてある分だけ読みました";
+            problem = L("NumParameters を読めないので、書いてある分だけ読みました");
         }
 
         var count = (int)Math.Min(MaxElements, parameterCount ?? (parameterArray is null ? 0 : CountOf(parameterArray)));

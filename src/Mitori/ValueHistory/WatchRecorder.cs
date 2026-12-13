@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Mitori.Debugging;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ValueHistory
 {
@@ -35,7 +36,7 @@ namespace Mitori.ValueHistory
         public ObservableCollection<string> Expressions { get; } = new ObservableCollection<string>();
 
         /// <summary>最後に止まったときの評価結果の要約。</summary>
-        public string Status { get; private set; } = "止まるたびに監視リストの式を評価して、値が変わったら記録します。";
+        public string Status { get; private set; } = L("止まるたびに監視リストの式を評価して、値が変わったら記録します。");
 
         /// <returns>追加できなければ、その理由。</returns>
         public string? Add(string expression)
@@ -43,17 +44,17 @@ namespace Mitori.ValueHistory
             expression = expression.Trim();
             if (expression.Length == 0)
             {
-                return "式が空です。";
+                return L("式が空です。");
             }
 
             if (Expressions.Contains(expression))
             {
-                return $"{expression} はもう監視しています。";
+                return F($"{expression} はもう監視しています。");
             }
 
             if (Expressions.Count >= MaxExpressions)
             {
-                return $"監視できる式は {MaxExpressions} 個までです（止まるたびの評価が遅くならないように）。";
+                return F($"監視できる式は {MaxExpressions} 個までです（止まるたびの評価が遅くならないように）。");
             }
 
             Expressions.Add(expression);
@@ -93,9 +94,8 @@ namespace Mitori.ValueHistory
                 }
             }
 
-            var where = e.Location is null ? "(ソースなし)" : $"{System.IO.Path.GetFileName(e.Location.FilePath)}({e.Location.Line})";
-            Status = $"{where} で停止: {Expressions.Count} 式を評価、変化 {changed}"
-                + (unavailable > 0 ? $"、この場所では見えない式 {unavailable}" : "");
+            var where = e.Location is null ? L("(ソースなし)") : $"{System.IO.Path.GetFileName(e.Location.FilePath)}({e.Location.Line})";
+            Status = F($"{where} で停止: {Expressions.Count} 式を評価、変化 {changed}{((unavailable > 0 ? F($"、この場所では見えない式 {unavailable}") : ""))}");
             StatusChanged?.Invoke(this, EventArgs.Empty);
         }
     }

@@ -5,6 +5,7 @@ using Mitori.Analyzer.Clang;
 using Mitori.Analyzer.Flow;
 using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.Performance;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -137,7 +138,7 @@ internal sealed class PitfallExtractor
                     if (IsOurs(cursor))
                     {
                         function = "";
-                        functionName = "（グローバル）";
+                        functionName = L("（グローバル）");
                         order = 0;
                         RecordVar(cursor, new Context(0, null, false), isLocal: false);
                     }

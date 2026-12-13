@@ -3,6 +3,7 @@ using Mitori.Analyzer.Clang;
 using Mitori.Analyzer.Flow;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Performance;
 
@@ -404,7 +405,7 @@ internal sealed class FrameCostExtractor
 
         if (bodyNames.FirstOrDefault(MessagePump.Contains) is { } pump)
         {
-            return $"本体で {pump} を呼んでいる";
+            return F($"本体で {pump} を呼んでいる");
         }
 
         if (loop.Kind == CXCursorKind.CXCursor_CXXForRangeStmt)
@@ -414,7 +415,7 @@ internal sealed class FrameCostExtractor
 
         var update = bodyNames.FirstOrDefault(n => n.Contains("Update", StringComparison.Ordinal));
         var draw = bodyNames.FirstOrDefault(n => n.Contains("Draw", StringComparison.Ordinal) || n.Contains("Render", StringComparison.Ordinal));
-        return update is not null && draw is not null ? $"本体で {update} と {draw} を呼んでいる" : null;
+        return update is not null && draw is not null ? F($"本体で {update} と {draw} を呼んでいる") : null;
     }
 
     private static HashSet<string> CalledNames(CXCursor cursor)

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Mitori.Analyzer.Indexing;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Includes;
 
@@ -12,7 +13,7 @@ namespace Mitori.Analyzer.Includes;
 /// </summary>
 internal static class FolderGraphBuilder
 {
-    private const string RootFolder = "（直下）";
+    private static string RootFolder => L("（直下）");
 
     public static FolderGraphResult Build(ProjectIndex project, FolderGraphRequest request, CancellationToken cancellationToken)
     {
@@ -22,7 +23,7 @@ internal static class FolderGraphBuilder
         {
             if (project.GetStatus().TotalFiles == 0)
             {
-                result.Message = "索引がまだありません。索引ができてから押してください。";
+                result.Message = L("索引がまだありません。索引ができてから押してください。");
                 return result;
             }
 
@@ -30,7 +31,7 @@ internal static class FolderGraphBuilder
             var root = solution.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(Path.GetFullPath(solution)) : solution;
             if (string.IsNullOrEmpty(root))
             {
-                result.Message = "ソリューションのフォルダが分かりません。";
+                result.Message = L("ソリューションのフォルダが分かりません。");
                 return result;
             }
 
@@ -77,23 +78,23 @@ internal static class FolderGraphBuilder
 
             if (files.Count == 0)
             {
-                result.Message = "#include が索引にありません。索引ができてから押してください。";
+                result.Message = L("#include が索引にありません。索引ができてから押してください。");
                 return result;
             }
 
             var inCycle = FindCycles(files.Keys, counts.Keys);
-            var graph = new Graph { Kind = GraphKind.IncludeGraph, Title = Path.GetFileName(root) + " のフォルダの依存" };
+            var graph = new Graph { Kind = GraphKind.IncludeGraph, Title = F($"{Path.GetFileName(root)} のフォルダの依存") };
             foreach (var (folder, members) in files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase))
             {
                 var node = new GraphNode
                 {
                     Id = folder,
-                    Label = $"{folder}\n{members.Count} ファイル",
+                    Label = F($"{folder}\n{members.Count} ファイル"),
                     Shape = NodeShape.Box,
                 };
                 node.Attributes["role"] = "folder";
                 node.Attributes["detail"] = string.Join("\n", members.Select(Path.GetFileName).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Take(30))
-                    + (members.Count > 30 ? $"\n…ほか {members.Count - 30} 個" : "");
+                    + (members.Count > 30 ? F($"\n…ほか {members.Count - 30} 個") : "");
                 if (inCycle.Contains(folder))
                 {
                     node.Attributes["change"] = "changed";
@@ -111,25 +112,24 @@ internal static class FolderGraphBuilder
                     TargetId = to,
                     Kind = EdgeKind.Include,
                     Label = count + (mutual ? " ⇄" : ""),
-                    Description = $"{from} → {to}: #include {count} 行" + (mutual ? "（逆向きもある）" : "") + "\n" + string.Join("\n", examples[(from, to)])
-                        + (count > examples[(from, to)].Count ? $"\n…ほか {count - examples[(from, to)].Count} 行" : ""),
+                    Description = F($"{from} → {to}: #include {count} 行{((mutual ? L("（逆向きもある）") : ""))}\n{(string.Join("\n", examples[(from, to)]))}{((count > examples[(from, to)].Count ? F($"\n…ほか {count - examples[(from, to)].Count} 行") : ""))}"),
                 });
 
                 if (mutual && string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0)
                 {
-                    result.Cycles.Add($"{from} ⇄ {to}（{from} → {to} が {count} 行、{to} → {from} が {counts[(to, from)]} 行）");
+                    result.Cycles.Add(F($"{from} ⇄ {to}（{from} → {to} が {count} 行、{to} → {from} が {counts[(to, from)]} 行）"));
                 }
             }
 
             foreach (var group in LargerCycles(files.Keys, counts.Keys))
             {
-                result.Cycles.Add(string.Join(" → ", group) + " → " + group[0] + "（ぐるっと回って戻る）");
+                result.Cycles.Add(F($"{(string.Join(" → ", group))} → {group[0]}（ぐるっと回って戻る）"));
             }
 
             result.Graph = graph;
             result.Message = result.Cycles.Count == 0
-                ? $"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダはありません。"
-                : $"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダが {result.Cycles.Count} 組あります（橙の枠）。";
+                ? F($"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダはありません。")
+                : F($"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダが {result.Cycles.Count} 組あります（橙の枠）。");
             result.Succeeded = true;
             return result;
         }
@@ -173,7 +173,7 @@ internal static class FolderGraphBuilder
             }
 
             var outside = parts.SkipWhile(p => p == "..").Take(depth).ToList();
-            return "外: " + (outside.Count == 0 ? "（上のフォルダ）" : string.Join("/", outside));
+            return F($"外: {((outside.Count == 0 ? L("（上のフォルダ）") : string.Join("/", outside)))}");
         }
 
         return string.Join("/", parts.Take(depth));

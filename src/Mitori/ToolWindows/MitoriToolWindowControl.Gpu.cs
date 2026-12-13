@@ -11,6 +11,7 @@ using Mitori.Infrastructure;
 using Mitori.Protocol.Gpu;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -29,7 +30,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             var version = ++gpuVersion;
             GpuCheckButton.IsEnabled = false;
-            GpuStatusText.Text = "シェーダーを読んでいます…";
+            GpuStatusText.Text = L("シェーダーを読んでいます…");
 
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -48,7 +49,7 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    GpuStatusText.Text = "比べられませんでした: " + ex.Message;
+                    GpuStatusText.Text = F($"比べられませんでした: {ex.Message}");
                     package.Output.WriteLine("[GPU] " + ex);
                 }
                 finally
@@ -64,7 +65,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             if (!result.Succeeded)
             {
-                GpuStatusText.Text = result.Message ?? "比べられませんでした。";
+                GpuStatusText.Text = result.Message ?? L("比べられませんでした。");
                 return;
             }
 
@@ -72,8 +73,7 @@ namespace Mitori.ToolWindows
             gpuRows = result.Buffers.Select(b => new GpuBufferRow(b)).ToList();
             var problems = gpuRows.Count(r => r.Info.State == GpuMatchState.Mismatch);
             var matched = gpuRows.Count(r => r.Info.State is GpuMatchState.Match or GpuMatchState.Note);
-            GpuStatusText.Text = $"ずれ {problems} / 一致 {matched} / 相手なし {gpuRows.Count(r => r.Info.State == GpuMatchState.NoCandidate)}"
-                + $"（バッファ {gpuRows.Count}）　{result.ElapsedMilliseconds:F0} ms";
+            GpuStatusText.Text = F($"ずれ {problems} / 一致 {matched} / 相手なし {gpuRows.Count(r => r.Info.State == GpuMatchState.NoCandidate)}（バッファ {gpuRows.Count}）　{result.ElapsedMilliseconds:F0} ms");
             GpuStatusText.ToolTip = result.Scope;
             GpuTab.Header = problems > 0 ? $"GPU ×{problems}" : "GPU";
             ApplyGpuFilter();
@@ -144,14 +144,14 @@ namespace Mitori.ToolWindows
 
                 GpuDetailText.Text = info.State switch
                 {
-                    GpuMatchState.NoCandidate => info.Summary + "　下は HLSL での並び（C++ 側はこれに合わせる）。",
+                    GpuMatchState.NoCandidate => F($"{info.Summary}　下は HLSL での並び（C++ 側はこれに合わせる）。"),
                     GpuMatchState.Unreadable => info.Summary,
-                    _ => $"{info.Title}（{info.Kind}、{(info.Kind.Contains("StructuredBuffer") ? "詰めて並べる" : "16 バイトの区切りで並べる")}）"
+                    _ => $"{info.Title}（{info.Kind}、{(info.Kind.Contains("StructuredBuffer") ? L("詰めて並べる") : L("16 バイトの区切りで並べる"))}）"
                         + $" ↔ {info.CppName}　{info.MatchReason}",
                 };
                 if (info.CppName is { Length: > 0 })
                 {
-                    GpuDetailText.Text += "\nデバッガで止めて「止まっている所の値を読む」を押すと、右の 2 列（C++ の値・GPU が読む値）が埋まります。";
+                    GpuDetailText.Text += L("\nデバッガで止めて「止まっている所の値を読む」を押すと、右の 2 列（C++ の値・GPU が読む値）が埋まります。");
                 }
                 GpuRowList.ItemsSource = info.Rows.Select(r => new GpuDetailRow(r)).ToList();
             }
@@ -174,7 +174,7 @@ namespace Mitori.ToolWindows
             }
 
             var version = ++gpuVersion;
-            GpuDetailText.Text = $"{item.Candidate.Name} と比べています…";
+            GpuDetailText.Text = F($"{item.Candidate.Name} と比べています…");
             package.JoinableTaskFactory.RunAsync(async () =>
             {
                 try
@@ -205,7 +205,7 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    GpuDetailText.Text = "比べられませんでした: " + ex.Message;
+                    GpuDetailText.Text = F($"比べられませんでした: {ex.Message}");
                 }
             }).FileAndForget("Mitori/GpuLayoutCandidate");
         }
@@ -222,7 +222,7 @@ namespace Mitori.ToolWindows
             var dte = package.Debugger.Dte;
             if (dte.Debugger.CurrentMode != EnvDTE.dbgDebugMode.dbgBreakMode)
             {
-                GpuDetailText.Text = "デバッガで止まっているときに押してください（ブレークポイントで止めて、この構造体の変数が見える関数で）。";
+                GpuDetailText.Text = L("デバッガで止まっているときに押してください（ブレークポイントで止めて、この構造体の変数が見える関数で）。");
                 return;
             }
 
@@ -233,8 +233,7 @@ namespace Mitori.ToolWindows
                 GpuInstanceBox.ItemsSource = found;
                 if (found.Count == 0)
                 {
-                    GpuDetailText.Text = $"止まっている関数のローカル変数・*this のメンバ（2 段まで）に、{cppName} の変数が見つかりませんでした。"
-                        + "右の欄に式（*materialData_・object.transform など）を書いてから、もう一度押してください。";
+                    GpuDetailText.Text = F($"止まっている関数のローカル変数・*this のメンバ（2 段まで）に、{cppName} の変数が見つかりませんでした。右の欄に式（*materialData_・object.transform など）を書いてから、もう一度押してください。");
                     return;
                 }
 
@@ -245,11 +244,9 @@ namespace Mitori.ToolWindows
             var values = ConstantBufferReader.Read(dte, instance, row.Info.Rows, row.Info.CppSize);
             GpuRowList.ItemsSource = row.Info.Rows.Select(r => new GpuDetailRow(r, values.TryGetValue(r, out var v) ? v : null)).ToList();
             var differs = values.Values.Count(v => v.Differs);
-            GpuDetailText.Text = $"{instance} を読みました。"
-                + (differs > 0
-                    ? $"C++ の値と GPU が読む値が違う行が {differs} 個あります（赤い行）。C++ 側の並び・詰め物を HLSL に合わせてください。"
-                    : "C++ の値と GPU が読む値は合っています。")
-                + "　※GPU が読む値は、送る前の C++ のメモリを HLSL の位置で読んだもの（実際に GPU に届いた値ではない）";
+            GpuDetailText.Text = F($"{instance} を読みました。{((differs > 0
+                    ? F($"C++ の値と GPU が読む値が違う行が {differs} 個あります（赤い行）。C++ 側の並び・詰め物を HLSL に合わせてください。")
+                    : L("C++ の値と GPU が読む値は合っています。")))}　※GPU が読む値は、送る前の C++ のメモリを HLSL の位置で読んだもの（実際に GPU に届いた値ではない）");
         }
 
         private void GpuBufferList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -294,26 +291,24 @@ namespace Mitori.ToolWindows
 
             public string StateText => Info.State switch
             {
-                GpuMatchState.Mismatch => $"× ずれ {Info.ProblemCount}",
-                GpuMatchState.Note => "! 注意",
-                GpuMatchState.Match => "○ 一致",
-                GpuMatchState.NoCandidate => "－ 相手なし",
-                _ => "? 読めない",
+                GpuMatchState.Mismatch => F($"× ずれ {Info.ProblemCount}"),
+                GpuMatchState.Note => L("! 注意"),
+                GpuMatchState.Match => L("○ 一致"),
+                GpuMatchState.NoCandidate => L("－ 相手なし"),
+                _ => L("? 読めない"),
             };
 
             public string Title => Info.Title;
 
             public string Place =>
-                $"{Path.GetFileName(Info.Location?.FilePath)}:{Info.Location?.Line}" + (Info.DuplicateCount > 0 ? $"（ほか {Info.DuplicateCount}）" : "");
+                $"{Path.GetFileName(Info.Location?.FilePath)}:{Info.Location?.Line}" + (Info.DuplicateCount > 0 ? F($"（ほか {Info.DuplicateCount}）") : "");
 
             public string CppName => Info.CppName ?? "";
 
             public string Summary => Info.Summary;
 
             public string Tip =>
-                $"{Info.Location?.FilePath}:{Info.Location?.Line}" + (Info.DuplicateCount > 0 ? $"\n同じ中身のバッファがほかに {Info.DuplicateCount} か所（コピーしたシェーダーなど）" : "")
-                + $"\nHLSL {Info.HlslSize} バイト" + (Info.CppSize is { } size ? $" / C++ sizeof {size} バイト" : "")
-                + "\nダブルクリックでシェーダーへ移動";
+                F($"{Info.Location?.FilePath}:{Info.Location?.Line}{((Info.DuplicateCount > 0 ? F($"\n同じ中身のバッファがほかに {Info.DuplicateCount} か所（コピーしたシェーダーなど）") : ""))}\nHLSL {Info.HlslSize} バイト{((Info.CppSize is { } size ? F($" / C++ sizeof {size} バイト") : ""))}\nダブルクリックでシェーダーへ移動");
         }
 
         private sealed class GpuDetailRow
@@ -332,19 +327,18 @@ namespace Mitori.ToolWindows
             public string State => Row.State.ToString();
 
             public bool IsProblem => Value?.Differs == true || Row.State is GpuRowState.Shifted or GpuRowState.TypeMismatch or GpuRowState.Missing
-                || (Row.State == GpuRowState.Size && Row.Note.StartsWith("C++ の方が小さい", StringComparison.Ordinal))
-                || (Row.State == GpuRowState.Size && Row.Note.StartsWith("StructuredBuffer", StringComparison.Ordinal));
+                || (Row.State == GpuRowState.Size && Row.IsSizeProblem);
 
             public string StateText => Row.State switch
             {
                 GpuRowState.Match => "○",
                 GpuRowState.Note => "!",
-                GpuRowState.Shifted => "× ずれ",
-                GpuRowState.TypeMismatch => "× 型",
-                GpuRowState.Missing => "× 無い",
-                GpuRowState.Padding => "詰め物",
-                GpuRowState.Unused => "! 読まれない",
-                _ => IsProblem ? "× 大きさ" : "大きさ",
+                GpuRowState.Shifted => L("× ずれ"),
+                GpuRowState.TypeMismatch => L("× 型"),
+                GpuRowState.Missing => L("× 無い"),
+                GpuRowState.Padding => L("詰め物"),
+                GpuRowState.Unused => L("! 読まれない"),
+                _ => IsProblem ? L("× 大きさ") : L("大きさ"),
             };
 
             public string OffsetText => Row.State == GpuRowState.Size ? "" : Row.Offset.ToString();
@@ -365,7 +359,7 @@ namespace Mitori.ToolWindows
             public GpuCandidate Candidate { get; }
 
             public override string ToString() =>
-                $"{Candidate.Name}（{Candidate.Size} バイト" + (Candidate.Score > 0 ? $"、似ている度 {Candidate.Score:F2}）" : "）");
+                F($"{Candidate.Name}（{Candidate.Size} バイト{((Candidate.Score > 0 ? F($"、似ている度 {Candidate.Score:F2}）") : "）"))}");
         }
     }
 }

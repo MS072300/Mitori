@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Mitori.Debugging;
 using Mitori.Diagrams;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -44,7 +45,7 @@ namespace Mitori.ToolWindows
             }
             else if (objectGraph.CurrentGraph is not null)
             {
-                ObjectStatusText.Text = "止まりました。「今の値で描く」で読み直せます（図は前に止まったときの値です）。";
+                ObjectStatusText.Text = L("止まりました。「今の値で描く」で読み直せます（図は前に止まったときの値です）。");
             }
         }
 
@@ -54,7 +55,7 @@ namespace Mitori.ToolWindows
             ObjectGraphReadButton.IsEnabled = false;
             if (objectGraph.CurrentGraph is not null)
             {
-                ObjectStatusText.Text = "実行中です（図は前に止まったときの値です）。";
+                ObjectStatusText.Text = L("実行中です（図は前に止まったときの値です）。");
             }
         }
 
@@ -64,7 +65,7 @@ namespace Mitori.ToolWindows
             var dte = package.Debugger.Dte;
             if (dte is null || package.Debugger.LastBreak is null || isDebuggeeRunning)
             {
-                ObjectStatusText.Text = "デバッガで止まっているときに描けます。";
+                ObjectStatusText.Text = L("デバッガで止まっているときに描けます。");
                 return;
             }
 
@@ -83,27 +84,23 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
-                ObjectStatusText.Text = "読めませんでした: " + ex.Message;
-                package.Output.WriteLine("オブジェクト図の読み取りに失敗: " + ex);
+                ObjectStatusText.Text = F($"読めませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"オブジェクト図の読み取りに失敗: {ex}"));
                 return;
             }
 
             ObjectFindingList.ItemsSource = report.Findings.Select(f => new ObjectFindingRow(f)).ToList();
             var problems = report.Findings.Count(f => f.Level != ObjectFindingLevel.Info);
-            ObjectGraphTab.Header = problems > 0 ? $"オブジェクト図 !{problems}" : "オブジェクト図";
+            ObjectGraphTab.Header = problems > 0 ? F($"オブジェクト図 !{problems}") : L("オブジェクト図");
 
             if (report.Graph.Nodes.Count == 0)
             {
                 objectGraph.Clear();
-                ObjectStatusText.Text = report.Message ?? "たどれるオブジェクトがありません（this もポインタのローカル変数もない関数です。起点に式を書けます）。";
+                ObjectStatusText.Text = report.Message ?? L("たどれるオブジェクトがありません（this もポインタのローカル変数もない関数です。起点に式を書けます）。");
                 return;
             }
 
-            ObjectStatusText.Text = $"オブジェクト {report.Objects} 個 / 線 {report.Graph.Edges.Count} 本"
-                + (problems > 0 ? $" / 気になる所 {problems} 件" : "")
-                + $"　{stopwatch.ElapsedMilliseconds} ms（デバッガとのやり取り {report.Calls} 回）"
-                + (report.Truncated ? "　※上限に達したので、先は省きました（上限・深さを上げる、起点を絞る）" : "")
-                + (report.Message is { } message ? "\n" + message : "");
+            ObjectStatusText.Text = F($"オブジェクト {report.Objects} 個 / 線 {report.Graph.Edges.Count} 本{((problems > 0 ? F($" / 気になる所 {problems} 件") : ""))}　{stopwatch.ElapsedMilliseconds} ms（デバッガとのやり取り {report.Calls} 回）{((report.Truncated ? L("　※上限に達したので、先は省きました（上限・深さを上げる、起点を絞る）") : ""))}{((report.Message is { } message ? "\n" + message : ""))}");
 
             try
             {
@@ -115,8 +112,8 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 objectGraph.Clear();
-                ObjectStatusText.Text = "オブジェクト図を描けませんでした: " + ex.Message;
-                package.Output.WriteLine("オブジェクト図の描画に失敗: " + ex);
+                ObjectStatusText.Text = F($"オブジェクト図を描けませんでした: {ex.Message}");
+                package.Output.WriteLine(F($"オブジェクト図の描画に失敗: {ex}"));
                 return;
             }
 
@@ -155,7 +152,7 @@ namespace Mitori.ToolWindows
             {
                 ObjectFindingLevel.Problem => "×",
                 ObjectFindingLevel.Warning => "!",
-                _ => "・",
+                _ => L("・"),
             };
 
             public string Message => Finding.Message;

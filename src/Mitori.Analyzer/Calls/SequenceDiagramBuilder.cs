@@ -6,6 +6,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Calls;
 
@@ -51,7 +52,7 @@ internal static class SequenceDiagramBuilder
 
             if (CallGraphBuilder.FindRootFunction(translationUnit, acquired.FilePath, request.Line, request.Column, text) is not { } root)
             {
-                result.Message = "カーソル位置に関数が見つかりません。関数名の上・呼び出しの上・関数の中のどれかにカーソルを置いてください。";
+                result.Message = L("カーソル位置に関数が見つかりません。関数名の上・呼び出しの上・関数の中のどれかにカーソルを置いてください。");
                 return result;
             }
 
@@ -64,11 +65,11 @@ internal static class SequenceDiagramBuilder
 
             var walker = new Walker(calls, functions, project, text, request, result);
             walker.Run(rootUsr);
-            result.Title = functions[rootUsr].Signature + " のシーケンス図";
+            result.Title = F($"{functions[rootUsr].Signature} のシーケンス図");
+            result.Subject = functions[rootUsr].Signature;
             if (result.Messages.Count == 0)
             {
-                result.Message = $"{functions[rootUsr].Name} の中に、プロジェクトの関数の呼び出しがありません"
-                    + (result.HiddenTrivialCount > 0 ? $"（細かい関数 {result.HiddenTrivialCount} 個は省いています。「出す」にすると出ます）。" : "（標準ライブラリ・DirectX などの関数は出しません）。");
+                result.Message = F($"{functions[rootUsr].Name} の中に、プロジェクトの関数の呼び出しがありません{((result.HiddenTrivialCount > 0 ? F($"（細かい関数 {result.HiddenTrivialCount} 個は省いています。「出す」にすると出ます）。") : L("（標準ライブラリ・DirectX などの関数は出しません）。")))}");
             }
 
             result.Succeeded = true;
@@ -227,11 +228,11 @@ internal static class SequenceDiagramBuilder
                 {
                     if (stack.Contains(call.Usr))
                     {
-                        message.NotExpanded = "再帰（同じ関数の中から呼んでいる）";
+                        message.NotExpanded = L("再帰（同じ関数の中から呼んでいる）");
                     }
                     else if (depth + 1 >= request.Depth)
                     {
-                        message.NotExpanded = "段数の上限（中でも関数を呼んでいる）";
+                        message.NotExpanded = L("段数の上限（中でも関数を呼んでいる）");
                     }
                     else
                     {
@@ -312,7 +313,7 @@ internal static class SequenceDiagramBuilder
             var id = name.Length > 0 ? "o:" + name : typeName is not null ? "c:" + typeName : "f:";
             if (!lifelines.ContainsKey(id))
             {
-                var lifeline = new SequenceLifeline { Id = id, Name = name, TypeName = typeName ?? "（関数）" };
+                var lifeline = new SequenceLifeline { Id = id, Name = name, TypeName = typeName ?? L("（関数）") };
                 lifelines[id] = lifeline;
                 result.Lifelines.Add(lifeline);
             }

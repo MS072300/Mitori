@@ -16,6 +16,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Smells;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -36,12 +37,12 @@ namespace Mitori.ToolWindows
             var dte = package.Debugger.Dte;
             if (dte.Debugger.CurrentMode != dbgDebugMode.dbgDesignMode)
             {
-                SmellStatusText.Text = "デバッグ中は調べません（ゲームを重くしないため）。デバッグを終えてから押してください。";
+                SmellStatusText.Text = L("デバッグ中は調べません（ゲームを重くしないため）。デバッグを終えてから押してください。");
                 return;
             }
 
             SmellCheckButton.IsEnabled = false;
-            SmellStatusText.Text = "調べています…";
+            SmellStatusText.Text = L("調べています…");
             LoadHiddenSmells(dte.Solution?.FullName ?? "");
             var version = ++smellVersion;
             package.JoinableTaskFactory.RunAsync(async () =>
@@ -63,8 +64,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    SmellStatusText.Text = "調べられませんでした: " + ex.Message;
-                    package.Output.WriteLine("[気になる所] " + ex);
+                    SmellStatusText.Text = F($"調べられませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[気になる所] {ex}"));
                 }
                 finally
                 {
@@ -81,13 +82,13 @@ namespace Mitori.ToolWindows
             var solution = dte.Solution?.FullName ?? "";
             if (solution.Length == 0)
             {
-                SmellStatusText.Text = "ソリューションを開いてから押してください。";
+                SmellStatusText.Text = L("ソリューションを開いてから押してください。");
                 return;
             }
 
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "提出用 zip の保存先",
+                Title = L("提出用 zip の保存先"),
                 Filter = "zip (*.zip)|*.zip",
                 FileName = $"{Path.GetFileNameWithoutExtension(solution)}_{DateTime.Now:yyyyMMdd}.zip",
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
@@ -99,7 +100,7 @@ namespace Mitori.ToolWindows
 
             var output = dialog.FileName;
             SmellZipButton.IsEnabled = false;
-            SmellStatusText.Text = "zip を作っています…";
+            SmellStatusText.Text = L("zip を作っています…");
             package.JoinableTaskFactory.RunAsync(async () =>
             {
                 try
@@ -112,15 +113,15 @@ namespace Mitori.ToolWindows
 
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                     SmellStatusText.Text = result.Message ?? "";
-                    package.Output.WriteLine($"[提出用 zip] {result.Message}（{result.Root}）");
+                    package.Output.WriteLine(F($"[提出用 zip] {result.Message}（{result.Root}）"));
                     foreach (var line in result.Skipped)
                     {
-                        package.Output.WriteLine("[提出用 zip] 入れない: " + line);
+                        package.Output.WriteLine(F($"[提出用 zip] 入れない: {line}"));
                     }
 
                     foreach (var line in result.Outside)
                     {
-                        package.Output.WriteLine("[提出用 zip] zip の外にある（.vcxproj が読む）: " + line);
+                        package.Output.WriteLine(F($"[提出用 zip] zip の外にある（.vcxproj が読む）: {line}"));
                     }
 
                     if (result.Succeeded)
@@ -131,8 +132,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    SmellStatusText.Text = "zip を作れませんでした: " + ex.Message;
-                    package.Output.WriteLine("[提出用 zip] " + ex);
+                    SmellStatusText.Text = F($"zip を作れませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[提出用 zip] {ex}"));
                 }
                 finally
                 {
@@ -150,7 +151,7 @@ namespace Mitori.ToolWindows
             SmellStatusText.ToolTip = result.Scope;
             foreach (var line in (result.Scope ?? "").Split('\n'))
             {
-                package.Output.WriteLine("[気になる所] " + line);
+                package.Output.WriteLine(F($"[気になる所] {line}"));
             }
 
             ApplySmellFilter();
@@ -239,10 +240,10 @@ namespace Mitori.ToolWindows
             var previous = (SmellList.SelectedItem as SmellRow)?.Finding.Key;
             SmellList.ItemsSource = rows;
             var problems = smellRows.Count(r => !r.IsHidden && r.Finding.Level == SmellLevel.Problem);
-            SmellTab.Header = problems > 0 ? $"気になる所 ×{problems}" : "気になる所";
+            SmellTab.Header = problems > 0 ? F($"気になる所 ×{problems}") : L("気になる所");
 
             var hidden = smellRows.Count(r => r.IsHidden);
-            SmellHiddenBox.Content = hidden > 0 ? $"出さないにした件も出す（{hidden}）" : "出さないにした件も出す";
+            SmellHiddenBox.Content = hidden > 0 ? F($"出さないにした件も出す（{hidden}）") : L("出さないにした件も出す");
 
             var select = rows.FirstOrDefault(r => r.Finding.Key == previous) ?? rows.FirstOrDefault();
             SmellList.SelectedItem = select;
@@ -269,7 +270,7 @@ namespace Mitori.ToolWindows
             }
 
             var finding = row.Finding;
-            SmellDetailText.Text = finding.Title + (finding.IsGuess ? "（推定）" : "") + "\n" + finding.Reason;
+            SmellDetailText.Text = finding.Title + (finding.IsGuess ? L("（推定）") : "") + "\n" + finding.Reason;
             SmellEvidenceList.ItemsSource = finding.Evidence.Select(e => new SmellEvidenceRow(e)).ToList();
         }
 
@@ -309,7 +310,7 @@ namespace Mitori.ToolWindows
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
                 {
-                    package.Output.WriteLine("[気になる所] エクスプローラーを開けませんでした: " + ex.Message);
+                    package.Output.WriteLine(F($"[気になる所] エクスプローラーを開けませんでした: {ex.Message}"));
                 }
             }
         }
@@ -336,7 +337,7 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             var hidden = SmellList.SelectedItem is SmellRow row && hiddenSmells.Contains(row.Finding.Key);
-            SmellHideMenuItem.Header = hidden ? "出すように戻す" : "この件は出さない";
+            SmellHideMenuItem.Header = hidden ? L("出すように戻す") : L("この件は出さない");
             SmellHideMenuItem.IsEnabled = SmellList.SelectedItem is SmellRow;
         }
 
@@ -367,7 +368,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                package.Output.WriteLine("[気になる所] 「出さない」の一覧を読めませんでした: " + ex.Message);
+                package.Output.WriteLine(F($"[気になる所] 「出さない」の一覧を読めませんでした: {ex.Message}"));
             }
         }
 
@@ -385,7 +386,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                package.Output.WriteLine("[気になる所] 「出さない」の一覧を保存できませんでした: " + ex.Message);
+                package.Output.WriteLine(F($"[気になる所] 「出さない」の一覧を保存できませんでした: {ex.Message}"));
             }
         }
 
@@ -440,17 +441,17 @@ namespace Mitori.ToolWindows
             {
                 SmellLevel.Problem => "×",
                 SmellLevel.Warning => "!",
-                _ => "参考",
+                _ => L("参考"),
             };
 
-            public string Category => Finding.Category;
-            public string Title => Finding.Title + (Finding.IsGuess ? "（推定）" : "") + (IsHidden ? "（出さない）" : "");
+            public string Category => SmellCategories.DisplayName(Finding.Category);
+            public string Title => Finding.Title + (Finding.IsGuess ? L("（推定）") : "") + (IsHidden ? L("（出さない）") : "");
 
             public string Place => Finding.Location is { } at
                 ? FileAndLine(at)
                 : Finding.Path is { } path ? Path.GetFileName(path.TrimEnd('\\')) : "";
 
-            public string Tip => Finding.Reason + "\nダブルクリックでその場所へ（ファイル・フォルダはエクスプローラーで開く）。右クリックで「この件は出さない」";
+            public string Tip => F($"{Finding.Reason}\nダブルクリックでその場所へ（ファイル・フォルダはエクスプローラーで開く）。右クリックで「この件は出さない」");
         }
 
         private sealed class SmellEvidenceRow
@@ -465,15 +466,15 @@ namespace Mitori.ToolWindows
             public string Place => Evidence.Location is { } at ? FileAndLine(at) : Evidence.Path is { } path ? Path.GetFileName(path.TrimEnd('\\')) : "";
             public string Text => Evidence.Text;
 
-            public string StateName => Evidence.Kind switch
+            public string StateName => Evidence.Kind == L("作る") ? "Note" : Evidence.Kind switch
             {
                 "delete" => "Match",
-                "new" or "作る" => "Note",
+                "new" => "Note",
                 ".gitignore" => "Error",
                 _ => "Unknown",
             };
 
-            public string Tip => "ダブルクリックでその場所へ";
+            public string Tip => L("ダブルクリックでその場所へ");
         }
     }
 }

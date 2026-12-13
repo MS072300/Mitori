@@ -6,6 +6,7 @@ using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.References;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Diagrams;
 
@@ -52,8 +53,7 @@ internal static class ClassDiagramBuilder
                 : FindRootClass(translationUnit, acquired.FilePath, request.Line, request.Column, text, index);
             if (rootKey is null || !index.Classes.ContainsKey(rootKey))
             {
-                result.Message = "カーソル位置にクラスが見つかりません。クラス名の上か、クラスのメンバ関数の中にカーソルを置いてください。"
-                    + "（標準ライブラリなどシステムヘッダのクラスは図に出しません）";
+                result.Message = F($"カーソル位置にクラスが見つかりません。クラス名の上か、クラスのメンバ関数の中にカーソルを置いてください。（標準ライブラリなどシステムヘッダのクラスは図に出しません）");
                 return result;
             }
 
@@ -304,17 +304,13 @@ internal static class ClassDiagramBuilder
             var user = index.Classes[from].QualifiedName;
             var used = index.Classes[to].QualifiedName;
             var lines = sites.Take(8).Select(r =>
-                $"・{r.ContainerName}　{Path.GetFileName(r.Location.FilePath)}:{r.Location.Line}"
-                + (string.IsNullOrWhiteSpace(r.LineText) ? "" : $"\n　{Shorten(r.LineText!.Trim(), 80)}"));
+                F($"・{r.ContainerName}　{Path.GetFileName(r.Location.FilePath)}:{r.Location.Line}{((string.IsNullOrWhiteSpace(r.LineText) ? "" : $"\n　{Shorten(r.LineText!.Trim(), 80)}"))}"));
             graph.Edges.Add(new GraphEdge
             {
                 SourceId = from,
                 TargetId = to,
                 Kind = EdgeKind.Dependency,
-                Description = $"依存: {user} が {used} を使っている（メンバとしては持たない。引数・戻り値・関数の中で使うだけ）\n"
-                    + $"{used} を変えると、{user} も直すことになるかもしれない\n"
-                    + string.Join("\n", lines)
-                    + (sites.Count > 8 ? $"\nほか {sites.Count - 8} か所" : ""),
+                Description = F($"依存: {user} が {used} を使っている（メンバとしては持たない。引数・戻り値・関数の中で使うだけ）\n{used} を変えると、{user} も直すことになるかもしれない\n{(string.Join("\n", lines))}{((sites.Count > 8 ? F($"\nほか {sites.Count - 8} か所") : ""))}"),
                 Location = sites.FirstOrDefault()?.Location,
             });
         }
@@ -325,7 +321,7 @@ internal static class ClassDiagramBuilder
     private static Graph CreateGraph(ClassIndex index, Dictionary<string, string> roles, string rootKey, ClassDiagramRequest request)
     {
         var root = index.Classes[rootKey];
-        var graph = new Graph { Kind = GraphKind.ClassDiagram, Title = root.QualifiedName + " のクラス図" };
+        var graph = new Graph { Kind = GraphKind.ClassDiagram, Title = F($"{root.QualifiedName} のクラス図") };
 
         foreach (var (key, role) in roles)
         {
@@ -390,9 +386,7 @@ internal static class ClassDiagramBuilder
                     TargetId = b.Key,
                     Kind = EdgeKind.Inheritance,
                     Label = notes.Count == 0 ? null : string.Join(" ", notes),
-                    Description = $"継承: {model.QualifiedName} は {baseName} を {access}{(b.IsVirtual ? " virtual" : "")} 継承している\n"
-                        + InheritanceMeaning(access, b.IsVirtual)
-                        + (b.Location is { } at ? $"\n{Path.GetFileName(at.FilePath)}:{at.Line}" : ""),
+                    Description = F($"継承: {model.QualifiedName} は {baseName} を {access}{(b.IsVirtual ? " virtual" : "")} 継承している\n{InheritanceMeaning(access, b.IsVirtual)}{((b.Location is { } at ? $"\n{Path.GetFileName(at.FilePath)}:{at.Line}" : ""))}"),
                     Location = b.Location,
                 });
             }
@@ -404,9 +398,9 @@ internal static class ClassDiagramBuilder
                 var target = index.Classes[group.Key.TargetKey].QualifiedName;
                 var heading = group.Key.Kind switch
                 {
-                    EdgeKind.Composition => $"コンポジション: {model.QualifiedName} が {target} を持ち、一緒に消える（{target} は独立して残れない）",
-                    EdgeKind.Aggregation => $"集約: {model.QualifiedName} が {target} をほかと共有して持つ（{target} は独立して残れる）",
-                    _ => $"関連: {model.QualifiedName} が {target} を指している（持ってはいない。寿命はほかが決める）",
+                    EdgeKind.Composition => F($"コンポジション: {model.QualifiedName} が {target} を持ち、一緒に消える（{target} は独立して残れない）"),
+                    EdgeKind.Aggregation => F($"集約: {model.QualifiedName} が {target} をほかと共有して持つ（{target} は独立して残れる）"),
+                    _ => F($"関連: {model.QualifiedName} が {target} を指している（持ってはいない。寿命はほかが決める）"),
                 };
                 graph.Edges.Add(new GraphEdge
                 {
@@ -416,9 +410,7 @@ internal static class ClassDiagramBuilder
                     Label = string.Join(", ", uses.Select(u => u.IsMany ? u.FieldName + "[*]" : u.FieldName)),
                     Description = heading + "\n"
                         + string.Join("\n", uses.Select(u =>
-                            $"・{u.FieldName} : {u.TypeText}"
-                            + (u.Location is { } at ? $"　{Path.GetFileName(at.FilePath)}:{at.Line}" : "")
-                            + $"\n　→ {OwnershipMeaning(u, model.Name)}")),
+                            F($"・{u.FieldName} : {u.TypeText}{((u.Location is { } at ? $"　{Path.GetFileName(at.FilePath)}:{at.Line}" : ""))}\n　→ {OwnershipMeaning(u, model.Name)}"))),
                     Location = uses.Select(u => u.Location).FirstOrDefault(l => l is not null),
                 });
             }
@@ -449,10 +441,7 @@ internal static class ClassDiagramBuilder
                 SourceId = outer,
                 TargetId = key,
                 Kind = EdgeKind.Nesting,
-                Description = $"入れ子: {inner.QualifiedName} は {outerName} の中で宣言された型\n"
-                    + $"外からは {inner.QualifiedName} と書いて使う。{outerName} の private / protected の中なら、{outerName} の中でしか使えない\n"
-                    + $"{outerName} がこの型のメンバ変数を持っているわけではない（持っていれば、持っている線を引く）"
-                    + (inner.Location is { } at ? $"\n{Path.GetFileName(at.FilePath)}:{at.Line}" : ""),
+                Description = F($"入れ子: {inner.QualifiedName} は {outerName} の中で宣言された型\n外からは {inner.QualifiedName} と書いて使う。{outerName} の private / protected の中なら、{outerName} の中でしか使えない\n{outerName} がこの型のメンバ変数を持っているわけではない（持っていれば、持っている線を引く）{((inner.Location is { } at ? $"\n{Path.GetFileName(at.FilePath)}:{at.Line}" : ""))}"),
                 Location = inner.Location,
             });
         }
@@ -462,38 +451,38 @@ internal static class ClassDiagramBuilder
     private static string OwnershipMeaning(TypeUse use, string owner)
     {
         var type = use.TypeText;
-        var many = use.IsMany ? "（複数）" : "";
+        var many = use.IsMany ? L("（複数）") : "";
         if (type.StartsWith("static ", StringComparison.Ordinal))
         {
-            return $"static: {owner} のオブジェクトごとではなく、クラスに 1 つだけある（持ち主はクラス全体）";
+            return F($"static: {owner} のオブジェクトごとではなく、クラスに 1 つだけある（持ち主はクラス全体）");
         }
 
         switch (use.Kind)
         {
             case EdgeKind.Composition when type.Contains("unique_ptr"):
-                return $"unique_ptr{many}: {owner} だけが持ち主。{owner} が消えると一緒に消える（ほかとは共有しない）";
+                return F($"unique_ptr{many}: {owner} だけが持ち主。{owner} が消えると一緒に消える（ほかとは共有しない）");
 
             case EdgeKind.Composition:
-                return $"値{many}: {owner} の中に埋め込まれ、{owner} と一緒に作られて一緒に消える";
+                return F($"値{many}: {owner} の中に埋め込まれ、{owner} と一緒に作られて一緒に消える");
 
             case EdgeKind.Aggregation when type.Contains("shared_ptr"):
-                return $"shared_ptr{many}: ほかと共有している。最後の持ち主が手放したときに消える";
+                return F($"shared_ptr{many}: ほかと共有している。最後の持ち主が手放したときに消える");
 
             case EdgeKind.Aggregation:
-                return $"参照カウント{many}（ComPtr など）: 全員が手放したときに消える";
+                return F($"参照カウント{many}（ComPtr など）: 全員が手放したときに消える");
         }
 
         if (type.Contains("weak_ptr"))
         {
-            return $"weak_ptr{many}: 見ているだけ。相手が先に消えることがある（使う前に lock() で確かめる）";
+            return F($"weak_ptr{many}: 見ているだけ。相手が先に消えることがある（使う前に lock() で確かめる）");
         }
 
         if (type.Contains('&'))
         {
-            return $"参照: 別の所で作られたものを指しているだけ。{owner} より長く生きている前提";
+            return F($"参照: 別の所で作られたものを指しているだけ。{owner} より長く生きている前提");
         }
 
-        return $"ポインタ{many}: 指しているだけ。作る・消すのが誰かは型からは分からない（{owner} が new / delete しているなら、実際は持ち主）";
+        return F($"ポインタ{many}: 指しているだけ。作る・消すのが誰かは型からは分からない（{owner} が new / delete しているなら、実際は持ち主）");
     }
 
     /// <summary>継承の仕方が何を意味するか（線の説明に添える一文）。</summary>
@@ -501,11 +490,11 @@ internal static class ClassDiagramBuilder
     {
         var text = access switch
         {
-            "public" => "基底の public メンバは、派生でも外から使える（「〜は〜の一種」の関係）",
-            "protected" => "基底の public メンバは、派生の中と、さらにその派生からだけ使える",
-            _ => "基底のメンバは派生の中でだけ使える（外からは基底として扱えない。実装を借りるための継承）",
+            "public" => L("基底の public メンバは、派生でも外から使える（「〜は〜の一種」の関係）"),
+            "protected" => L("基底の public メンバは、派生の中と、さらにその派生からだけ使える"),
+            _ => L("基底のメンバは派生の中でだけ使える（外からは基底として扱えない。実装を借りるための継承）"),
         };
-        return isVirtual ? text + "。virtual 継承なので、ひし形の継承でも基底は 1 つだけになる" : text;
+        return isVirtual ? F($"{text}。virtual 継承なので、ひし形の継承でも基底は 1 つだけになる") : text;
     }
 
     private static void AddSection(GraphNode node, List<MemberModel> allMembers, int limit, ClassDiagramStyle style)
@@ -516,7 +505,7 @@ internal static class ClassDiagramBuilder
         var locations = members.Take(limit).Select(m => m.Location).ToList();
         if (members.Count > limit)
         {
-            lines.Add($"… ほか {members.Count - limit} 件");
+            lines.Add(F($"… ほか {members.Count - limit} 件"));
             locations.Add(null);
         }
 

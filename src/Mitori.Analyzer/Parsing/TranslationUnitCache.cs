@@ -1,6 +1,7 @@
 using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
 using Mitori.Protocol;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Parsing;
 
@@ -60,7 +61,7 @@ internal sealed class TranslationUnitCache : IDisposable
                 }
 
                 // 再解析に失敗した構文木は壊れているので、捨てて作り直す。
-                Console.Error.WriteLine($"再解析に失敗したので作り直します ({reparsed})");
+                Console.Error.WriteLine(F($"再解析に失敗したので作り直します ({reparsed})"));
             }
 
             entry?.Dispose();
@@ -73,7 +74,7 @@ internal sealed class TranslationUnitCache : IDisposable
             if (error != CXErrorCode.CXError_Success || translationUnit.Handle == IntPtr.Zero)
             {
                 index.Dispose();
-                return new AcquiredTranslationUnit(default, filePath, arguments, $"libclang が構文木を作れませんでした ({error})。");
+                return new AcquiredTranslationUnit(default, filePath, arguments, F($"libclang が構文木を作れませんでした ({error})。"));
             }
 
             entry = new Entry(key, index, translationUnit);

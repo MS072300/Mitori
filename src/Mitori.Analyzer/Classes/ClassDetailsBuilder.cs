@@ -7,6 +7,7 @@ using Mitori.Analyzer.References;
 using Mitori.Protocol.Classes;
 using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Classes;
 
@@ -43,7 +44,7 @@ internal static class ClassDetailsBuilder
 
             if (!index.Classes.TryGetValue(request.ClassKey, out var model))
             {
-                result.Message = "クラスが見つかりません（ファイルを変えたあとなら、クラス図を作り直してください）。";
+                result.Message = L("クラスが見つかりません（ファイルを変えたあとなら、クラス図を作り直してください）。");
                 return result;
             }
 
@@ -80,7 +81,7 @@ internal static class ClassDetailsBuilder
             {
                 Name = target?.QualifiedName ?? b.Name,
                 Key = target?.Key,
-                Note = AccessText(b.Access) + " 継承" + (b.IsVirtual ? "（virtual）" : "") + (target is null ? "・標準ライブラリなど" : ""),
+                Note = F($"{AccessText(b.Access)} 継承{((b.IsVirtual ? "（virtual）" : ""))}{((target is null ? L("・標準ライブラリなど") : ""))}"),
                 Location = target?.Location ?? b.Location,
             });
         }
@@ -93,7 +94,7 @@ internal static class ClassDetailsBuilder
                 {
                     Name = other.QualifiedName,
                     Key = other.Key,
-                    Note = AccessText(b.Access) + " 継承",
+                    Note = F($"{AccessText(b.Access)} 継承"),
                     Location = other.Location,
                 });
             }
@@ -106,9 +107,9 @@ internal static class ClassDetailsBuilder
                     Key = other.Key,
                     Note = $"{use.FieldName} : {use.TypeText}　" + use.Kind switch
                     {
-                        EdgeKind.Composition => "（コンポジション: 一緒に消える）",
-                        EdgeKind.Aggregation => "（集約: 共有して持つ）",
-                        _ => "（関連: 指しているだけ）",
+                        EdgeKind.Composition => L("（コンポジション: 一緒に消える）"),
+                        EdgeKind.Aggregation => L("（集約: 共有して持つ）"),
+                        _ => L("（関連: 指しているだけ）"),
                     },
                     Location = use.Location ?? other.Location,
                 });
@@ -164,8 +165,8 @@ internal static class ClassDetailsBuilder
         result.Users = usages
             // メンバ変数の型として書いている所は、入れ物がクラスになる。関数と見分けられるようにする。
             .GroupBy(r => r.ContainerUsr is { } container && index.Classes.ContainsKey(container)
-                ? $"{r.ContainerName}（メンバ変数の型）"
-                : r.ContainerName ?? "（関数の外）")
+                ? F($"{r.ContainerName}（メンバ変数の型）")
+                : r.ContainerName ?? L("（関数の外）"))
             .Select(g => new UsageGroup { Container = g.Key, Count = g.Count(), Location = g.First().Location })
             .OrderByDescending(g => g.Count)
             .ThenBy(g => g.Container, StringComparer.Ordinal)

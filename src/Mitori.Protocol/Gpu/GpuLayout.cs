@@ -150,6 +150,9 @@ namespace Mitori.Protocol.Gpu
 
         public string Note { get; set; } = "";
 
+        /// <summary>大きさの行で、直したほうがよいもの（C++ の方が小さい・StructuredBuffer の要素の大きさが違う）。</summary>
+        public bool IsSizeProblem { get; set; }
+
         public SourceLocation? HlslLocation { get; set; }
     }
 }

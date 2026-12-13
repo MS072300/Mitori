@@ -4,6 +4,7 @@ using Mitori.Analyzer.Indexing;
 using Mitori.Analyzer.Smells;
 using Mitori.Protocol;
 using Mitori.Protocol.Numbers;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Numbers;
 
@@ -23,15 +24,15 @@ internal static class NanSourceFinder
 
     private static readonly (Regex Pattern, string Why)[] Risks =
     {
-        (new Regex(@"\b(std::)?(sqrt|sqrtf|sqrtl)\s*\(", RegexOptions.Compiled), "sqrt: 負の数を入れると NaN（誤差で -0.0000001 になる場合も）。std::max(0.0f, x) で挟む"),
-        (new Regex(@"\b(std::)?(acos|acosf|asin|asinf)\s*\(", RegexOptions.Compiled), "acos・asin: -1〜1 の外（内積の誤差で 1.0000001 など）だと NaN。std::clamp(x, -1.0f, 1.0f) で挟む"),
-        (new Regex(@"\b(std::)?(log|logf|log10|log10f|log2|log2f)\s*\(", RegexOptions.Compiled), "log: 0 は -inf、負の数は NaN"),
-        (new Regex(@"\b(std::)?(pow|powf)\s*\(", RegexOptions.Compiled), "pow: 負の数の小数乗は NaN"),
-        (new Regex(@"\b(std::)?(fmod|fmodf)\s*\(", RegexOptions.Compiled), "fmod: 割る数が 0 だと NaN"),
-        (new Regex(@"\b(XMVector[234]Normalize|XMQuaternionNormalize|Normalize|Normalized|normalize|normalized|GetNormalized)\s*\(", RegexOptions.Compiled), "正規化: 長さ 0 のベクトルを正規化すると 0 ÷ 0 で NaN。長さが 0 に近いときは正規化しない"),
-        (new Regex(@"\b(XMMatrixInverse|Inverse|inverse|Inverse4x4|MakeInverse\w*)\s*\(", RegexOptions.Compiled), "逆行列: 拡大が 0 などで行列式が 0 だと、inf・NaN になる"),
-        (new Regex(@"\b(std::)?(tan|tanf)\s*\(", RegexOptions.Compiled), "tan: 90 度（π/2）付近でとても大きい値・inf になる"),
-        (new Regex(@"\b(XMMatrixPerspectiveFov\w*|MakePerspectiveFov\w*|MakeOrthographic\w*)\s*\(", RegexOptions.Compiled), "射影行列: 縦横比（高さ 0 のウィンドウ）・近い面と遠い面が同じ・画角 0 だと 0 で割る"),
+        (new Regex(@"\b(std::)?(sqrt|sqrtf|sqrtl)\s*\(", RegexOptions.Compiled), L("sqrt: 負の数を入れると NaN（誤差で -0.0000001 になる場合も）。std::max(0.0f, x) で挟む")),
+        (new Regex(@"\b(std::)?(acos|acosf|asin|asinf)\s*\(", RegexOptions.Compiled), L("acos・asin: -1〜1 の外（内積の誤差で 1.0000001 など）だと NaN。std::clamp(x, -1.0f, 1.0f) で挟む")),
+        (new Regex(@"\b(std::)?(log|logf|log10|log10f|log2|log2f)\s*\(", RegexOptions.Compiled), L("log: 0 は -inf、負の数は NaN")),
+        (new Regex(@"\b(std::)?(pow|powf)\s*\(", RegexOptions.Compiled), L("pow: 負の数の小数乗は NaN")),
+        (new Regex(@"\b(std::)?(fmod|fmodf)\s*\(", RegexOptions.Compiled), L("fmod: 割る数が 0 だと NaN")),
+        (new Regex(@"\b(XMVector[234]Normalize|XMQuaternionNormalize|Normalize|Normalized|normalize|normalized|GetNormalized)\s*\(", RegexOptions.Compiled), L("正規化: 長さ 0 のベクトルを正規化すると 0 ÷ 0 で NaN。長さが 0 に近いときは正規化しない")),
+        (new Regex(@"\b(XMMatrixInverse|Inverse|inverse|Inverse4x4|MakeInverse\w*)\s*\(", RegexOptions.Compiled), L("逆行列: 拡大が 0 などで行列式が 0 だと、inf・NaN になる")),
+        (new Regex(@"\b(std::)?(tan|tanf)\s*\(", RegexOptions.Compiled), L("tan: 90 度（π/2）付近でとても大きい値・inf になる")),
+        (new Regex(@"\b(XMMatrixPerspectiveFov\w*|MakePerspectiveFov\w*|MakeOrthographic\w*)\s*\(", RegexOptions.Compiled), L("射影行列: 縦横比（高さ 0 のウィンドウ）・近い面と遠い面が同じ・画角 0 だと 0 で割る")),
     };
 
     private static readonly Regex CallName = new(@"\b([A-Za-z_]\w*)\s*\(", RegexOptions.Compiled);
@@ -41,13 +42,13 @@ internal static class NanSourceFinder
     {
         if (request.Location is not { } at)
         {
-            return new NanSourceResult { Message = "止まっている場所がわかりません。" };
+            return new NanSourceResult { Message = L("止まっている場所がわかりません。") };
         }
 
         var (root, member) = Parse(request.Expression);
         if (root.Length == 0)
         {
-            return new NanSourceResult { Message = $"式「{request.Expression}」から変数の名前を取り出せませんでした。" };
+            return new NanSourceResult { Message = F($"式「{request.Expression}」から変数の名前を取り出せませんでした。") };
         }
 
         var spans = project.OwnershipFacts.SelectMany(f => f.Functions)
@@ -56,7 +57,7 @@ internal static class NanSourceFinder
             .ToList();
         if (spans.Count == 0)
         {
-            return new NanSourceResult { Message = "索引がまだありません（索引ができてから押してください）。" };
+            return new NanSourceResult { Message = L("索引がまだありません（索引ができてから押してください）。") };
         }
 
         var files = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
@@ -90,7 +91,7 @@ internal static class NanSourceFinder
         var name = member ?? root;
         if (isLocal && current is not null)
         {
-            result.Target = $"{root}（{current.Name} のローカル変数・引数）";
+            result.Target = F($"{root}（{current.Name} のローカル変数・引数）");
             searched.Add(current);
         }
         else
@@ -98,7 +99,7 @@ internal static class NanSourceFinder
             var owner = current?.Name ?? request.FunctionName;
             var separator = owner.LastIndexOf("::", StringComparison.Ordinal);
             var className = separator > 0 ? owner[..separator] : "";
-            result.Target = className.Length > 0 ? $"{root}（{className} のメンバ）" : root;
+            result.Target = className.Length > 0 ? F($"{root}（{className} のメンバ）") : root;
             searched.AddRange(spans.Where(s => className.Length > 0 && s.Name.StartsWith(className + "::", StringComparison.Ordinal)));
         }
 
@@ -213,9 +214,8 @@ internal static class NanSourceFinder
 
         var risky = rows.Count(r => r.Risk.Length > 0);
         result.Message = writes.Count == 0
-            ? $"{result.Target} に値を入れている所が見つかりませんでした（初期化していないまま使っているなら、それが NaN の元です。メンバの初期値・コンストラクタを確かめてください）。"
-            : $"{result.Target} に値を入れている所 {writes.Count} 個・NaN を作りうる計算 {risky} 個"
-              + (isLocal ? "" : "（クラスの関数の中を探しました）");
+            ? F($"{result.Target} に値を入れている所が見つかりませんでした（初期化していないまま使っているなら、それが NaN の元です。メンバの初期値・コンストラクタを確かめてください）。")
+            : F($"{result.Target} に値を入れている所 {writes.Count} 個・NaN を作りうる計算 {risky} 個{((isLocal ? "" : L("（クラスの関数の中を探しました）")))}");
         return result;
     }
 
@@ -266,7 +266,7 @@ internal static class NanSourceFinder
         var found = Risks.Where(r => r.Pattern.IsMatch(code)).Select(r => r.Why).ToList();
         if (HasRiskyDivision(code))
         {
-            found.Insert(0, "割り算: 割る数が 0 だと inf、0 ÷ 0 なら NaN（長さ・時間・個数で割るとき）");
+            found.Insert(0, L("割り算: 割る数が 0 だと inf、0 ÷ 0 なら NaN（長さ・時間・個数で割るとき）"));
         }
 
         return string.Join(" / ", found);

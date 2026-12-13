@@ -12,6 +12,7 @@ using Mitori.Infrastructure;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -48,7 +49,7 @@ namespace Mitori.ToolWindows
         private void SequenceButton_Click(object sender, RoutedEventArgs e) =>
             package.JoinableTaskFactory.RunAsync(ShowSequenceAsync).FileAndForget("Mitori/Sequence");
 
-        internal Task ShowSequenceAsync() => RunAsync(SequenceButton, "シーケンス図を作成中…", async () =>
+        internal Task ShowSequenceAsync() => RunAsync(SequenceButton, L("シーケンス図を作成中…"), async () =>
         {
             await package.JoinableTaskFactory.SwitchToMainThreadAsync();
             var options = ReadSequenceOptions();
@@ -74,7 +75,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(SequenceButton, "シーケンス図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(SequenceButton, L("シーケンス図を作成中…"), async () =>
             {
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync();
                 var options = ReadSequenceOptions();
@@ -99,23 +100,18 @@ namespace Mitori.ToolWindows
             ShowAccuracy(result.ParseErrorCount);
             if (!result.Succeeded)
             {
-                SummaryText.Text = result.Message ?? "シーケンス図を作れませんでした。";
+                SummaryText.Text = result.Message ?? L("シーケンス図を作れませんでした。");
                 return;
             }
 
             TargetText.Text = result.Title;
-            SummaryText.Text = $"オブジェクト {result.Lifelines.Count} 個 / 呼び出し {result.Messages.Count} 本"
-                + (result.HiddenTrivialCount > 0 ? $"（細かい関数 {result.HiddenTrivialCount} 本は省略）" : "")
-                + $"　{result.ElapsedMilliseconds:F0} ms"
-                + (result.Scope is { } scope ? "　" + scope : "")
-                + (result.Truncated ? $"　※上限（{lastSequenceRequest?.MaxMessages ?? 150} 本）で打ち切りました。段数を減らすか上限を上げてください" : "")
-                + (result.Message is { } message ? "\n" + message : "");
+            SummaryText.Text = F($"オブジェクト {result.Lifelines.Count} 個 / 呼び出し {result.Messages.Count} 本{((result.HiddenTrivialCount > 0 ? F($"（細かい関数 {result.HiddenTrivialCount} 本は省略）") : ""))}　{result.ElapsedMilliseconds:F0} ms{((result.Scope is { } scope ? "　" + scope : ""))}{((result.Truncated ? F($"　※上限（{lastSequenceRequest?.MaxMessages ?? 150} 本）で打ち切りました。段数を減らすか上限を上げてください") : ""))}{((result.Message is { } message ? "\n" + message : ""))}");
 
             sequenceView.Show(result);
             SequenceEmptyText.Visibility = result.Messages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (result.Messages.Count == 0)
             {
-                SequenceEmptyText.Text = result.Message ?? "呼び出しがありません。";
+                SequenceEmptyText.Text = result.Message ?? L("呼び出しがありません。");
             }
 
             try
@@ -126,7 +122,7 @@ namespace Mitori.ToolWindows
             catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 communication.Clear();
-                package.Output.WriteLine("コミュニケーション図の描画に失敗: " + ex);
+                package.Output.WriteLine(F($"コミュニケーション図の描画に失敗: {ex}"));
             }
 
             SequenceScroll.ScrollToHome();
@@ -162,15 +158,15 @@ namespace Mitori.ToolWindows
         /// </summary>
         private static Graph BuildCommunicationGraph(SequenceDiagramResult result)
         {
-            var graph = new Graph { Kind = GraphKind.CallGraph, Title = result.Title.Replace("のシーケンス図", "のコミュニケーション図") };
+            var graph = new Graph { Kind = GraphKind.CallGraph, Title = result.Subject.Length > 0 ? F($"{result.Subject} のコミュニケーション図") : result.Title };
             foreach (var lifeline in result.Lifelines)
             {
                 var selfCalls = result.Messages.Where(m => m.From == lifeline.Id && m.To == lifeline.Id).ToList();
                 var label = SequenceView.LifelineText(lifeline);
                 if (selfCalls.Count > 0)
                 {
-                    label += "\n↺ " + string.Join("、", selfCalls.Take(4).Select(m => $"{m.Number} {m.Name}()"))
-                        + (selfCalls.Count > 4 ? $" …ほか {selfCalls.Count - 4}" : "");
+                    label += "\n↺ " + string.Join(L("、"), selfCalls.Take(4).Select(m => $"{m.Number} {m.Name}()"))
+                        + (selfCalls.Count > 4 ? F($" …ほか {selfCalls.Count - 4}") : "");
                 }
 
                 var node = new GraphNode { Id = lifeline.Id, Label = label, Shape = NodeShape.Box };
@@ -187,7 +183,7 @@ namespace Mitori.ToolWindows
                     TargetId = group.Key.To,
                     Kind = EdgeKind.Call,
                     Label = string.Join("\n", messages.Take(3).Select(m => $"{m.Number}: {(m.InLoop ? "↻" : "")}{m.Name}()"))
-                        + (messages.Count > 3 ? $"\n…ほか {messages.Count - 3}" : ""),
+                        + (messages.Count > 3 ? F($"\n…ほか {messages.Count - 3}") : ""),
                     Description = string.Join("\n", messages.Select(m => $"{m.Number}: {m.FunctionName}()  {m.Text}")),
                     Location = messages[0].Location,
                 });
@@ -242,8 +238,8 @@ namespace Mitori.ToolWindows
             }
 
             SummaryText.Text = sequenceView.Result is { Messages.Count: > 0 } result
-                ? DiagramExporter.CopyText("```mermaid\n" + BuildSequenceMermaid(result) + "```\n", $"Mermaid をコピーしました（矢印 {result.Messages.Count} 本）。Markdown に貼ると図になります。")
-                : "書き出す図がありません。先に図を出してください。";
+                ? DiagramExporter.CopyText("```mermaid\n" + BuildSequenceMermaid(result) + "```\n", F($"Mermaid をコピーしました（矢印 {result.Messages.Count} 本）。Markdown に貼ると図になります。"))
+                : L("書き出す図がありません。先に図を出してください。");
         }
 
         private void SequenceImageButton_Click(object sender, RoutedEventArgs e) =>
@@ -255,7 +251,7 @@ namespace Mitori.ToolWindows
                 ? DiagramExporter.SaveAs(communication)
                 : sequenceView.Result is { } result
                     ? DiagramExporter.SaveElement(sequenceView, result.Title, BuildSequenceMermaid(result))
-                    : "書き出す図がありません。先に図を出してください。";
+                    : L("書き出す図がありません。先に図を出してください。");
             if (message is not null)
             {
                 SummaryText.Text = message;
@@ -302,7 +298,7 @@ namespace Mitori.ToolWindows
                 MaxNodes = Math.Max(60, options.MaxNodes),
             };
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(StructureButton, "構造図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(StructureButton, L("構造図を作成中…"), async () =>
             {
                 await TaskScheduler.Default;
                 var service = await package.Analyzer.GetServiceAsync(package.DisposalToken);
@@ -312,15 +308,12 @@ namespace Mitori.ToolWindows
                 CallGraphTab.IsSelected = true;
                 if (!result.Succeeded || result.Graph is not { } graph)
                 {
-                    SummaryText.Text = result.Message ?? "構造図を作れませんでした。";
+                    SummaryText.Text = result.Message ?? L("構造図を作れませんでした。");
                     return;
                 }
 
                 TargetText.Text = graph.Title;
-                SummaryText.Text = $"関数 {graph.Nodes.Count} 個・{request.Depth} 段"
-                    + (result.HiddenTrivialCount > 0 ? $"（細かい関数の呼び出し {result.HiddenTrivialCount} か所は省略）" : "")
-                    + $"　{result.ElapsedMilliseconds:F0} ms　線の数字 = 何番目に呼ぶか、↻ = ループの中、◇ = if などの中"
-                    + (result.Truncated ? $"\n※上限（{request.MaxNodes} 個）に達したので、残りは出していません。段数を減らすか上限を上げてください" : "");
+                SummaryText.Text = F($"関数 {graph.Nodes.Count} 個・{request.Depth} 段{((result.HiddenTrivialCount > 0 ? F($"（細かい関数の呼び出し {result.HiddenTrivialCount} か所は省略）") : ""))}　{result.ElapsedMilliseconds:F0} ms　線の数字 = 何番目に呼ぶか、↻ = ループの中、◇ = if などの中{((result.Truncated ? F($"\n※上限（{request.MaxNodes} 個）に達したので、残りは出していません。段数を減らすか上限を上げてください") : ""))}");
                 try
                 {
                     if (callGraph.Show(graph) is { } warning)
@@ -333,8 +326,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     callGraph.Clear();
-                    SummaryText.Text = "構造図を描けませんでした: " + ex.Message;
-                    package.Output.WriteLine("構造図の描画に失敗: " + ex);
+                    SummaryText.Text = F($"構造図を描けませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"構造図の描画に失敗: {ex}"));
                 }
             })).FileAndForget("Mitori/Structure");
         }
@@ -347,7 +340,7 @@ namespace Mitori.ToolWindows
             var solution = package.Debugger.Dte.Solution?.FullName ?? "";
             if (solution.Length == 0)
             {
-                SummaryText.Text = "ソリューションを開いてから押してください。";
+                SummaryText.Text = L("ソリューションを開いてから押してください。");
                 return;
             }
 
@@ -358,7 +351,7 @@ namespace Mitori.ToolWindows
                 ShowOutside = FolderOutsideBox.IsChecked == true,
             };
 
-            package.JoinableTaskFactory.RunAsync(() => RunAsync(FolderGraphButton, "フォルダの依存図を作成中…", async () =>
+            package.JoinableTaskFactory.RunAsync(() => RunAsync(FolderGraphButton, L("フォルダの依存図を作成中…"), async () =>
             {
                 await TaskScheduler.Default;
                 var service = await package.Analyzer.GetServiceAsync(package.DisposalToken);
@@ -368,15 +361,15 @@ namespace Mitori.ToolWindows
                 IncludeGraphTab.IsSelected = true;
                 if (!result.Succeeded || result.Graph is not { } graph)
                 {
-                    SummaryText.Text = result.Message ?? "フォルダの依存図を作れませんでした。";
+                    SummaryText.Text = result.Message ?? L("フォルダの依存図を作れませんでした。");
                     return;
                 }
 
                 TargetText.Text = graph.Title;
-                SummaryText.Text = result.Message + $"　{result.ElapsedMilliseconds:F0} ms　線にマウスを乗せると、どのファイルの #include か出ます";
+                SummaryText.Text = F($"{result.Message}　{result.ElapsedMilliseconds:F0} ms　線にマウスを乗せると、どのファイルの #include か出ます");
                 foreach (var cycle in result.Cycles)
                 {
-                    package.Output.WriteLine("[フォルダの依存] 互いに #include: " + cycle);
+                    package.Output.WriteLine(F($"[フォルダの依存] 互いに #include: {cycle}"));
                 }
 
                 try
@@ -391,8 +384,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     includeGraph.Clear();
-                    SummaryText.Text = "フォルダの依存図を描けませんでした: " + ex.Message;
-                    package.Output.WriteLine("フォルダの依存図の描画に失敗: " + ex);
+                    SummaryText.Text = F($"フォルダの依存図を描けませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"フォルダの依存図の描画に失敗: {ex}"));
                 }
             })).FileAndForget("Mitori/FolderGraph");
         }

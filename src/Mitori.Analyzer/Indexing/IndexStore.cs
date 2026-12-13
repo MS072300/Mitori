@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Indexing;
 
@@ -58,7 +59,8 @@ internal static class IndexStore
             using var file = File.OpenRead(path);
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             var stored = JsonSerializer.Deserialize<StoredIndex>(gzip, Options);
-            if (stored is null || stored.Version != FormatVersion)
+            // 索引には文（「押した瞬間」など）も入っているので、言葉が変わったら作り直す。
+            if (stored is null || stored.Version != FormatVersion || stored.Language != Mitori.Localization.Text.Language)
             {
                 return new List<FileEntry>();
             }
@@ -86,7 +88,7 @@ internal static class IndexStore
         }
         catch (Exception e) when (e is IOException or JsonException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
         {
-            Console.Error.WriteLine($"保存してあった索引を読めないので、作り直します: {e.Message}");
+            Console.Error.WriteLine(F($"保存してあった索引を読めないので、作り直します: {e.Message}"));
             return new List<FileEntry>();
         }
     }
@@ -101,7 +103,7 @@ internal static class IndexStore
         using (var file = File.Create(temporary))
         using (var gzip = new GZipStream(file, CompressionLevel.Fastest))
         {
-            JsonSerializer.Serialize(gzip, new StoredIndex { Version = FormatVersion, Entries = entries }, Options);
+            JsonSerializer.Serialize(gzip, new StoredIndex { Version = FormatVersion, Language = Mitori.Localization.Text.Language, Entries = entries }, Options);
         }
 
         File.Move(temporary, path, overwrite: true);
@@ -110,6 +112,7 @@ internal static class IndexStore
     private sealed class StoredIndex
     {
         public int Version { get; set; }
+        public string Language { get; set; } = "";
         public List<FileEntry> Entries { get; set; } = new();
     }
 }

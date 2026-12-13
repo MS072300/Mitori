@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using ClangSharp.Interop;
 using Mitori.Analyzer.Clang;
 using Mitori.Analyzer.Flow;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -91,12 +92,12 @@ internal sealed partial class OwnershipExtractor
                     && Regex.IsMatch(ClangInterop.Take(constant.SemanticParent.Spelling), "(?i)(action|button|key|input|pad|command)");
                 if (isKey || isAction)
                 {
-                    var style = Regex.IsMatch(name, "Trigger|Press(ed)?$|Down$") && !name.Contains("Push", StringComparison.Ordinal) ? "押した瞬間"
-                        : Regex.IsMatch(name, "Release|Up$") ? "離した瞬間"
-                        : "押している間";
+                    var style = Regex.IsMatch(name, "Trigger|Press(ed)?$|Down$") && !name.Contains("Push", StringComparison.Ordinal) ? L("押した瞬間")
+                        : Regex.IsMatch(name, "Release|Up$") ? L("離した瞬間")
+                        : L("押している間");
                     if (name is "GetAsyncKeyState" or "GetKeyState")
                     {
-                        style = "押している間";
+                        style = L("押している間");
                     }
 
                     var keyName = isAction ? ShortEnum(argumentText) : argumentText;
@@ -217,7 +218,7 @@ internal sealed partial class OwnershipExtractor
             }
         }
 
-        return functionName.Contains("::", StringComparison.Ordinal) && !functionName.Contains("Scene", StringComparison.Ordinal) ? null : "開始";
+        return functionName.Contains("::", StringComparison.Ordinal) && !functionName.Contains("Scene", StringComparison.Ordinal) ? null : L("開始");
     }
 
     private string? SceneTypeIn(CXCursor expression)
@@ -337,7 +338,7 @@ internal sealed partial class OwnershipExtractor
             var value = (text.Of(side) ?? "").Trim();
             if (value.StartsWith("XINPUT_GAMEPAD_", StringComparison.Ordinal) && KeyArgument.IsMatch(value))
             {
-                AddList("input", value, "wButtons &", "押している間", OwnerName(binary), "", binary);
+                AddList("input", value, "wButtons &", L("押している間"), OwnerName(binary), "", binary);
             }
         }
     }
@@ -394,7 +395,7 @@ internal sealed partial class OwnershipExtractor
             Kind = "tuning",
             A = name,
             B = Shorten(value),
-            C = isConst ? "定数" : "初期値",
+            C = isConst ? L("定数") : L("初期値"),
             D = owner,
             Key = key,
             FunctionName = isLocal ? functionName : owner,

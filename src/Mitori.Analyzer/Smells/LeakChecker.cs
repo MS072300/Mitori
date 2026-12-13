@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Mitori.Protocol.Smells;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Smells;
 
@@ -83,14 +84,14 @@ internal static class LeakChecker
                 var arrayDelete = direct.Where(r => r.Kind == "delete" && r.IsArray).ToList();
                 if (arrayNew.Count > 0 && plainDelete.Count > 0)
                 {
-                    findings.Add(Mismatch(first, arrayNew, plainDelete, "new[] で作ったものを delete（[] なし）で消している",
-                        "new[] で作った配列は delete[] で消す。delete だと、要素のデストラクタが 1 つしか呼ばれず、メモリの解放も正しく行われない（未定義の動作）。"));
+                    findings.Add(Mismatch(first, arrayNew, plainDelete, L("new[] で作ったものを delete（[] なし）で消している"),
+                        L("new[] で作った配列は delete[] で消す。delete だと、要素のデストラクタが 1 つしか呼ばれず、メモリの解放も正しく行われない（未定義の動作）。")));
                 }
 
                 if (plainNew.Count > 0 && arrayDelete.Count > 0)
                 {
-                    findings.Add(Mismatch(first, plainNew, arrayDelete, "new で作ったものを delete[] で消している",
-                        "new で作った 1 つのオブジェクトは delete で消す。delete[] は new[] の配列用（未定義の動作）。"));
+                    findings.Add(Mismatch(first, plainNew, arrayDelete, L("new で作ったものを delete[] で消している"),
+                        L("new で作った 1 つのオブジェクトは delete で消す。delete[] は new[] の配列用（未定義の動作）。")));
                 }
             }
 
@@ -107,51 +108,47 @@ internal static class LeakChecker
                 IsGuess = guess,
             };
 
-            var what = first.Kind == "new" ? " new したもの" : $" {first.CalleeName}() で作ったもの";
+            var what = first.Kind == "new" ? L(" new したもの") : F($" {first.CalleeName}() で作ったもの");
             switch (first.Target)
             {
                 case "member":
                     finding.Level = guess ? SmellLevel.Warning : SmellLevel.Problem;
-                    finding.Title = $"メンバ変数 {first.Name} の{what}を delete している所が無い";
-                    finding.Reason = "プロジェクトのどこにも delete " + first.Name + " が見つからない。クラスが消えても中身は残り、リークになる。"
-                        + "デストラクタ（か Finalize）で delete するか、std::unique_ptr にすると自動で消える。";
+                    finding.Title = F($"メンバ変数 {first.Name} の{what}を delete している所が無い");
+                    finding.Reason = F($"プロジェクトのどこにも delete {first.Name} が見つからない。クラスが消えても中身は残り、リークになる。デストラクタ（か Finalize）で delete するか、std::unique_ptr にすると自動で消える。");
                     break;
 
                 case "global":
                     finding.Level = guess ? SmellLevel.Warning : SmellLevel.Problem;
-                    finding.Title = $"{first.Name} の{what}を delete している所が無い";
-                    finding.Reason = "プロジェクトのどこにも delete " + first.Name + " が見つからない。終了するまで残り、リークになる（終了時のリーク報告にも出る）。";
+                    finding.Title = F($"{first.Name} の{what}を delete している所が無い");
+                    finding.Reason = F($"プロジェクトのどこにも delete {first.Name} が見つからない。終了するまで残り、リークになる（終了時のリーク報告にも出る）。");
                     break;
 
                 case "container":
                     finding.Level = guess ? SmellLevel.Warning : SmellLevel.Problem;
-                    finding.Title = $"{first.Name} に{what}を入れているが、中身を delete している所が無い";
-                    finding.Reason = "コンテナを clear() したり、コンテナが消えたりしても、中の生ポインタが指す先は消えない。"
-                        + $"for (auto* p : {first.Name}) {{ delete p; }} のように回して消すか、std::vector<std::unique_ptr<…>> にする。";
+                    finding.Title = F($"{first.Name} に{what}を入れているが、中身を delete している所が無い");
+                    finding.Reason = F($"コンテナを clear() したり、コンテナが消えたりしても、中の生ポインタが指す先は消えない。for (auto* p : {first.Name}) {{{{ delete p; }}}} のように回して消すか、std::vector<std::unique_ptr<…>> にする。");
                     break;
 
                 default:
                 {
                     var passed = reach.Arguments.Where(a => !BorrowingName.IsMatch(a.CalleeName ?? "")).ToList();
                     finding.Level = guess || passed.Count > 0 ? SmellLevel.Warning : SmellLevel.Problem;
-                    finding.Title = $"{first.Name} の{what}を delete している所が無い（{first.FunctionName}）";
+                    finding.Title = F($"{first.Name} の{what}を delete している所が無い（{first.FunctionName}）");
                     finding.Reason = passed.Count > 0
-                        ? $"関数の中で delete も return もしていない。{string.Join("・", passed.Select(p => p.CalleeName + "()").Distinct())} に渡しているので、"
-                          + "渡した先で delete しているなら問題ない（していなければリーク）。"
-                        : "関数の中で delete も return もしていない。関数を抜けると、この変数が指していた先を消せなくなり、リークになる。"
-                          + "最後に delete するか、std::unique_ptr（std::make_unique）にすると自動で消える。";
+                        ? F($"関数の中で delete も return もしていない。{string.Join(L("・"), passed.Select(p => p.CalleeName + "()").Distinct())} に渡しているので、渡した先で delete しているなら問題ない（していなければリーク）。")
+                        : F($"関数の中で delete も return もしていない。関数を抜けると、この変数が指していた先を消せなくなり、リークになる。最後に delete するか、std::unique_ptr（std::make_unique）にすると自動で消える。");
                     break;
                 }
             }
 
             if (guess)
             {
-                finding.Reason += $"（{first.CalleeName} はライブラリの関数で中身が見えない。static で名前が Create で始まり、自分のクラスのポインタを返すので、new したものを渡す関数と推定した）";
+                finding.Reason += F($"（{first.CalleeName} はライブラリの関数で中身が見えない。static で名前が Create で始まり、自分のクラスのポインタを返すので、new したものを渡す関数と推定した）");
             }
 
             foreach (var (alloc, _) in items.Take(MaxEvidence))
             {
-                finding.Evidence.Add(new SmellEvidence { Kind = alloc.Kind == "new" ? "new" : "作る", Text = $"{alloc.FunctionName}: {alloc.Text}", Location = alloc.Location });
+                finding.Evidence.Add(new SmellEvidence { Kind = alloc.Kind == "new" ? "new" : L("作る"), Text = $"{alloc.FunctionName}: {alloc.Text}", Location = alloc.Location });
             }
 
             foreach (var flow in reach.Steps.Take(MaxEvidence))
@@ -176,15 +173,14 @@ internal static class LeakChecker
             if (alloc.Target == "arg")
             {
                 finding.Level = SmellLevel.Warning;
-                finding.Title = $"new したものをそのまま {alloc.CalleeName}() に渡している（{alloc.FunctionName}）";
-                finding.Reason = $"受け取った変数が無いので、ここでは delete できない。{alloc.CalleeName}() の中（か、渡した先のクラス）で delete しているなら問題ない。"
-                    + "持ち主を渡すなら std::unique_ptr で渡すと、誰が消すかがはっきりする。";
+                finding.Title = F($"new したものをそのまま {alloc.CalleeName}() に渡している（{alloc.FunctionName}）");
+                finding.Reason = F($"受け取った変数が無いので、ここでは delete できない。{alloc.CalleeName}() の中（か、渡した先のクラス）で delete しているなら問題ない。持ち主を渡すなら std::unique_ptr で渡すと、誰が消すかがはっきりする。");
             }
             else
             {
                 finding.Level = SmellLevel.Problem;
-                finding.Title = $"new したものを受け取っていない（{alloc.FunctionName}）";
-                finding.Reason = "new した結果をどの変数にも入れていないので、二度と delete できない。";
+                finding.Title = F($"new したものを受け取っていない（{alloc.FunctionName}）");
+                finding.Reason = L("new した結果をどの変数にも入れていないので、二度と delete できない。");
             }
 
             finding.Evidence.Add(new SmellEvidence { Kind = "new", Text = $"{alloc.FunctionName}: {alloc.Text}", Location = alloc.Location });
@@ -282,12 +278,12 @@ internal static class LeakChecker
 
     private static string FlowName(OwnFlow flow) => flow.Kind switch
     {
-        "assign" => "代入",
-        "container" => "コンテナへ",
-        "alias" => "中身を回す",
+        "assign" => L("代入"),
+        "container" => L("コンテナへ"),
+        "alias" => L("中身を回す"),
         "return" => "return",
-        "smart" => "スマートポインタへ",
-        "arg" => "渡す",
+        "smart" => L("スマートポインタへ"),
+        "arg" => L("渡す"),
         _ => flow.Kind,
     };
 }

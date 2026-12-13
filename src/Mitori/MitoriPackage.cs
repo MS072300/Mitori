@@ -10,6 +10,7 @@ using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Task = System.Threading.Tasks.Task;
+using static Mitori.Localization.Text;
 
 namespace Mitori
 {
@@ -24,6 +25,8 @@ namespace Mitori
     [ProvideToolWindow(typeof(MitoriToolWindow), Style = VsDockStyle.Tabbed, Window = "3ae79031-e1bc-11d0-8f78-00a0c9110057")]
     // デバッガのイベントを最初から受け取りたいので、ソリューションを開いた時点で（裏で）読み込む。
     [ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExistsAndFullyLoaded_string, PackageAutoLoadFlags.BackgroundLoad)]
+    // ツール > オプション > Mitori > 全般（言葉）。
+    [ProvideOptionPage(typeof(MitoriOptions), "Mitori", "General", 0, 0, true)]
     public sealed class MitoriPackage : AsyncPackage
     {
         internal MitoriOutputPane Output { get; private set; } = null!;
@@ -50,13 +53,17 @@ namespace Mitori
         {
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
+            // 言葉はいちばん先に決める（この後に作る画面・出力・解析サーバーがみな使う）。
+            var options = (MitoriOptions)GetDialogPage(typeof(MitoriOptions));
+            Language = options.LanguageCode ?? Detect(null);
+
             Output = await MitoriOutputPane.CreateAsync(this);
             Analyzer = new AnalyzerClient(AnalyzerClient.DefaultExecutablePath, Output);
             Debugger = await DebuggerEventHub.CreateAsync(this);
 
             // 値の履歴。どちらの記録も、ユーザーが始めるまでは何もしない。
             History = new ValueHistoryLog();
-            History.NoteAdded += message => Output.WriteLine("[履歴] " + message);
+            History.NoteAdded += message => Output.WriteLine(F($"[履歴] {message}"));
             Tracepoints = new TracepointRecorder(Debugger, History);
             Tracepoints.CleanupLeftovers();
             Watches = new WatchRecorder(Debugger, History, Tracepoints);

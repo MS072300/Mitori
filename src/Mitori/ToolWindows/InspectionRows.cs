@@ -1,6 +1,7 @@
 using System.IO;
 using Mitori.Protocol;
 using Mitori.Protocol.Classes;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -61,7 +62,7 @@ namespace Mitori.ToolWindows
         }
 
         public static VirtualRow Overrider(OverriderInfo info, string functionName) =>
-            new VirtualRow("　└ " + info.ClassName, "派生クラスで上書き", info.ClassName, "", $"{info.ClassName} の {functionName}", info.Location)
+            new VirtualRow("　└ " + info.ClassName, L("派生クラスで上書き"), info.ClassName, "", F($"{info.ClassName} の {functionName}"), info.Location)
             {
                 IsOverrider = true,
             };
@@ -71,13 +72,13 @@ namespace Mitori.ToolWindows
             switch (info.State)
             {
                 case VirtualFunctionState.Introduced:
-                    return info.IsPure ? "追加（純粋仮想 = 0）" : "追加（virtual）";
+                    return info.IsPure ? L("追加（純粋仮想 = 0）") : L("追加（virtual）");
 
                 case VirtualFunctionState.Overridden:
-                    var text = "上書き";
+                    var text = L("上書き");
                     if (info.IsPure)
                     {
-                        text += "（= 0 にし直し）";
+                        text += L("（= 0 にし直し）");
                     }
 
                     if (info.IsFinal)
@@ -87,16 +88,16 @@ namespace Mitori.ToolWindows
 
                     if (info.MissingOverrideKeyword)
                     {
-                        text += "（override の書き忘れ）";
+                        text += L("（override の書き忘れ）");
                     }
 
                     return text;
 
                 case VirtualFunctionState.ImplicitlyOverridden:
-                    return "上書き（コンパイラが作る）";
+                    return L("上書き（コンパイラが作る）");
 
                 default:
-                    return info.IsPure ? "未実装（純粋仮想のまま）" : "受け継ぐ";
+                    return info.IsPure ? L("未実装（純粋仮想のまま）") : L("受け継ぐ");
             }
         }
     }
@@ -111,9 +112,9 @@ namespace Mitori.ToolWindows
 
         public LayoutEntry Entry { get; }
 
-        public string Offset => Entry.BitOffset is { } bit && bit > 0 ? $"{Entry.Offset} の {bit} ビット目" : Entry.Offset.ToString();
+        public string Offset => Entry.BitOffset is { } bit && bit > 0 ? F($"{Entry.Offset} の {bit} ビット目") : Entry.Offset.ToString();
 
-        public string Size => Entry.BitWidth is { } width ? $"{width} ビット" : Entry.Size.ToString();
+        public string Size => Entry.BitWidth is { } width ? F($"{width} ビット") : Entry.Size.ToString();
 
         /// <summary>入れ子（基底クラスの中身）は字下げする。</summary>
         public string Name => new string('　', Entry.Depth) + Entry.Name;
@@ -122,14 +123,14 @@ namespace Mitori.ToolWindows
 
         public string Kind => Entry.Kind switch
         {
-            LayoutEntryKind.Base => "基底クラス",
-            LayoutEntryKind.VirtualBase => "仮想基底クラス",
-            LayoutEntryKind.Field => "メンバ変数",
-            LayoutEntryKind.BitField => "ビットフィールド",
-            LayoutEntryKind.AnonymousRecord => "名前のない入れ子",
-            LayoutEntryKind.VfPtr => "隠れたポインタ",
-            LayoutEntryKind.VbPtr => "隠れたポインタ",
-            LayoutEntryKind.Padding => "隙間",
+            LayoutEntryKind.Base => L("基底クラス"),
+            LayoutEntryKind.VirtualBase => L("仮想基底クラス"),
+            LayoutEntryKind.Field => L("メンバ変数"),
+            LayoutEntryKind.BitField => L("ビットフィールド"),
+            LayoutEntryKind.AnonymousRecord => L("名前のない入れ子"),
+            LayoutEntryKind.VfPtr => L("隠れたポインタ"),
+            LayoutEntryKind.VbPtr => L("隠れたポインタ"),
+            LayoutEntryKind.Padding => L("隙間"),
             _ => Entry.Kind.ToString(),
         };
 
@@ -139,7 +140,6 @@ namespace Mitori.ToolWindows
 
         public SourceLocation? Location => Entry.Location;
 
-        public string Tip => $"{Entry.Offset}〜{Entry.Offset + System.Math.Max(1, Entry.Size) - 1} バイト目（{Entry.Size} バイト、境界 {Entry.Alignment}）"
-            + (Location is null ? "" : $"\n{Path.GetFileName(Location.FilePath)}({Location.Line})");
+        public string Tip => F($"{Entry.Offset}〜{Entry.Offset + System.Math.Max(1, Entry.Size) - 1} バイト目（{Entry.Size} バイト、境界 {Entry.Alignment}）{((Location is null ? "" : $"\n{Path.GetFileName(Location.FilePath)}({Location.Line})"))}");
     }
 }

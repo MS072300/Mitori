@@ -15,6 +15,7 @@ using Mitori.Infrastructure;
 using Mitori.Protocol;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -66,10 +67,7 @@ namespace Mitori.ToolWindows
             {
                 if (!automatic || leaks.Count == 0)
                 {
-                    LeakStatusText.Text = "出力ウィンドウに、メモリリークの一覧（Detected memory leaks!）はありませんでした。リークが無いか、検出を有効にしていません。\n"
-                        + "有効にするには、main（WinMain）の最初に次の 1 行を書きます（Debug ビルドだけで動き、終了したときに一覧が出ます）:\n"
-                        + "    _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);   // #include <crtdbg.h>\n"
-                        + "確保したファイルと行も出すには、すべての .cpp の先頭（stdafx.h など）で #define _CRTDBG_MAP_ALLOC してから <crtdbg.h> を読みます（new には効かないことがあるので、番号で止めるほうが確か）。";
+                    LeakStatusText.Text = F($"出力ウィンドウに、メモリリークの一覧（Detected memory leaks!）はありませんでした。リークが無いか、検出を有効にしていません。\n有効にするには、main（WinMain）の最初に次の 1 行を書きます（Debug ビルドだけで動き、終了したときに一覧が出ます）:\n    _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);   // #include <crtdbg.h>\n確保したファイルと行も出すには、すべての .cpp の先頭（stdafx.h など）で #define _CRTDBG_MAP_ALLOC してから <crtdbg.h> を読みます（new には効かないことがあるので、番号で止めるほうが確か）。");
                 }
 
                 return;
@@ -99,11 +97,9 @@ namespace Mitori.ToolWindows
             var bytes = leaks.Sum(l => l.Bytes);
             var withPlace = leaks.Count(l => l.File is not null);
             LeakStatusText.Text = leaks.Count == 0
-                ? "メモリリークはありませんでした。"
-                : $"delete・free し忘れたメモリ {leaks.Count} 個（合計 {bytes:N0} バイト）。"
-                  + (withPlace > 0 ? "確保した所が分かるものはダブルクリックで開きます。" : "確保した所は出ていません。")
-                  + "1 件選んで「この番号で止めてデバッグを始める」を押すと、次のデバッグでその番号を確保した瞬間に止まります。";
-            SetTabBadge(LeakTab, "メモリリーク", leaks.Count, 0);
+                ? L("メモリリークはありませんでした。")
+                : F($"delete・free し忘れたメモリ {leaks.Count} 個（合計 {bytes:N0} バイト）。{((withPlace > 0 ? L("確保した所が分かるものはダブルクリックで開きます。") : L("確保した所は出ていません。")))}1 件選んで「この番号で止めてデバッグを始める」を押すと、次のデバッグでその番号を確保した瞬間に止まります。");
+            SetTabBadge(LeakTab, L("メモリリーク"), leaks.Count, 0);
             LeakBreakButton.IsEnabled = false;
             LeakDetailText.Text = "";
         }
@@ -119,25 +115,25 @@ namespace Mitori.ToolWindows
 
             LeakBreakButton.IsEnabled = !package.Debugger.IsInBreakMode && package.Debugger.Dte.Debugger.CurrentMode == dbgDebugMode.dbgDesignMode;
             var text = new StringBuilder();
-            text.AppendLine($"番号 {string.Join(", ", row.Leaks.Take(30).Select(l => l.Number))}{(row.Leaks.Count > 30 ? " …" : "")}");
-            text.AppendLine($"大きさ {row.First.Bytes} バイト × {row.Leaks.Count} 個（{row.First.Kind} block）");
+            text.AppendLine(F($"番号 {string.Join(", ", row.Leaks.Take(30).Select(l => l.Number))}{(row.Leaks.Count > 30 ? " …" : "")}"));
+            text.AppendLine(F($"大きさ {row.First.Bytes} バイト × {row.Leaks.Count} 個（{row.First.Kind} block）"));
             if (row.First.File is not null)
             {
-                text.AppendLine($"確保した所: {row.First.File}({row.First.Line})");
+                text.AppendLine(F($"確保した所: {row.First.File}({row.First.Line})"));
             }
 
-            text.AppendLine($"先頭のバイト: {string.Join(" ", row.First.Data.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))}  <{row.First.DataText}>");
+            text.AppendLine(F($"先頭のバイト: {string.Join(" ", row.First.Data.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))}  <{row.First.DataText}>"));
             if (row.Guess.Length > 0)
             {
-                text.AppendLine("見当: " + row.Guess);
+                text.AppendLine(F($"見当: {row.Guess}"));
             }
 
             text.AppendLine();
-            text.AppendLine("読み方:");
-            text.AppendLine("・番号は、プログラムが始まってから何回目に確保したか。毎回同じ順に動くなら、次も同じ番号になる。");
-            text.AppendLine("・同じ大きさのものがたくさんあるなら、ループや毎フレームの処理で new して delete していない。");
-            text.AppendLine("・CD CD CD … は「確保しただけで何も書いていない」、全部 0 は「0 で初期化した」。");
-            text.AppendLine("・小さな番号（数百まで）は、main より前（グローバル変数・static）で確保したもので、入口で止める方法では止められないことがある。");
+            text.AppendLine(L("読み方:"));
+            text.AppendLine(L("・番号は、プログラムが始まってから何回目に確保したか。毎回同じ順に動くなら、次も同じ番号になる。"));
+            text.AppendLine(L("・同じ大きさのものがたくさんあるなら、ループや毎フレームの処理で new して delete していない。"));
+            text.AppendLine(L("・CD CD CD … は「確保しただけで何も書いていない」、全部 0 は「0 で初期化した」。"));
+            text.AppendLine(L("・小さな番号（数百まで）は、main より前（グローバル変数・static）で確保したもので、入口で止める方法では止められないことがある。"));
             LeakDetailText.Text = text.ToString();
         }
 
@@ -179,21 +175,20 @@ namespace Mitori.ToolWindows
 
             if (leakEntryBreakpoints.Count == 0)
             {
-                LeakStatusText.Text = "入口（main・WinMain）にブレークポイントを置けませんでした。";
+                LeakStatusText.Text = L("入口（main・WinMain）にブレークポイントを置けませんでした。");
                 return;
             }
 
             leakPendingNumber = row.First.Number;
             LeakCancelButton.Visibility = Visibility.Visible;
-            LeakStatusText.Text = $"番号 {row.First.Number} で止める予約をしました。デバッグを始めます。入口で一度止まり、_crtBreakAlloc に番号を入れて自動で続けます。"
-                + "その番号のメモリを確保した瞬間に「ブレークポイントがトリガーされました」で止まるので、呼び出し履歴（Ctrl+Alt+C）を上にたどってください。";
+            LeakStatusText.Text = F($"番号 {row.First.Number} で止める予約をしました。デバッグを始めます。入口で一度止まり、_crtBreakAlloc に番号を入れて自動で続けます。その番号のメモリを確保した瞬間に「ブレークポイントがトリガーされました」で止まるので、呼び出し履歴（Ctrl+Alt+C）を上にたどってください。");
             try
             {
                 debugger.Go(false);
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException)
             {
-                LeakStatusText.Text += "\nデバッグを始められませんでした（F5 で始めてください）: " + ex.Message;
+                LeakStatusText.Text += F($"\nデバッグを始められませんでした（F5 で始めてください）: {ex.Message}");
             }
         }
 
@@ -203,7 +198,7 @@ namespace Mitori.ToolWindows
             RemoveLeakBreakpoints();
             leakPendingNumber = null;
             leakArmedNumber = null;
-            LeakStatusText.Text = "止める予約を取り消しました。";
+            LeakStatusText.Text = L("止める予約を取り消しました。");
         }
 
         /// <summary>止まったとき: 入口なら番号を書いて続ける。予約した番号で止まったなら知らせる。</summary>
@@ -217,13 +212,13 @@ namespace Mitori.ToolWindows
                 leakPendingNumber = null;
                 if (written is null)
                 {
-                    LeakStatusText.Text = "_crtBreakAlloc に書けませんでした（Release ビルドか、CRT のデバッグ版を使っていない）。Debug ビルドで試してください。";
+                    LeakStatusText.Text = L("_crtBreakAlloc に書けませんでした（Release ビルドか、CRT のデバッグ版を使っていない）。Debug ビルドで試してください。");
                     return;
                 }
 
                 leakArmedNumber = number;
-                LeakStatusText.Text = $"入口で _crtBreakAlloc = {number} にしました（{written}）。続けて動かします。";
-                package.Output.WriteLine($"[メモリリーク] {written} = {number}。この番号を確保した瞬間に止まります。");
+                LeakStatusText.Text = F($"入口で _crtBreakAlloc = {number} にしました（{written}）。続けて動かします。");
+                package.Output.WriteLine(F($"[メモリリーク] {written} = {number}。この番号を確保した瞬間に止まります。"));
                 package.JoinableTaskFactory.RunAsync(async () =>
                 {
                     await Task.Delay(100, package.DisposalToken);
@@ -239,8 +234,7 @@ namespace Mitori.ToolWindows
             if (leakArmedNumber is { } armed && e.FunctionName is { } f && !EntryName.IsMatch(f))
             {
                 leakArmedNumber = null;
-                LeakStatusText.Text = $"止まりました（{f}）。CRT の関数（_heap_alloc_dbg・malloc_dbg など）で止まったなら、番号 {armed} を確保した瞬間です。"
-                    + "呼び出し履歴（Ctrl+Alt+C）を上にたどると、new・malloc した自分のコードがあります。そこで確保したものを、どこで delete するはずだったかを考えてください。";
+                LeakStatusText.Text = F($"止まりました（{f}）。CRT の関数（_heap_alloc_dbg・malloc_dbg など）で止まったなら、番号 {armed} を確保した瞬間です。呼び出し履歴（Ctrl+Alt+C）を上にたどると、new・malloc した自分のコードがあります。そこで確保したものを、どこで delete するはずだったかを考えてください。");
                 LeakCancelButton.Visibility = Visibility.Collapsed;
             }
         }
@@ -252,7 +246,7 @@ namespace Mitori.ToolWindows
             {
                 RemoveLeakBreakpoints();
                 leakPendingNumber = null;
-                LeakStatusText.Text = "入口（main・WinMain）で止まれないままデバッグが終わりました。入口の関数の名前が違うなら、その関数の最初で止めて、ウォッチに _crtBreakAlloc = 番号 と入れてください。";
+                LeakStatusText.Text = L("入口（main・WinMain）で止まれないままデバッグが終わりました。入口の関数の名前が違うなら、その関数の最初で止めて、ウォッチに _crtBreakAlloc = 番号 と入れてください。");
             }
 
             leakArmedNumber = null;
@@ -323,14 +317,14 @@ namespace Mitori.ToolWindows
 
             public List<CrtLeak> Leaks { get; }
             public CrtLeak First => Leaks[0];
-            public string NumberText => Leaks.Count == 1 ? First.Number.ToString(CultureInfo.InvariantCulture) : $"{First.Number} ほか";
+            public string NumberText => Leaks.Count == 1 ? First.Number.ToString(CultureInfo.InvariantCulture) : F($"{First.Number} ほか");
             public string SizeText => $"{First.Bytes:N0} B";
             public string CountText => Leaks.Count.ToString(CultureInfo.InvariantCulture);
-            public string Place => First.File is null ? "（分からない）" : $"{Path.GetFileName(First.File)}:{First.Line}";
+            public string Place => First.File is null ? L("（分からない）") : $"{Path.GetFileName(First.File)}:{First.Line}";
             public string Guess { get; }
             public string DataText => $"<{First.DataText}>";
             public string StateName => "Error";
-            public string Tip => First.File ?? "番号で止めると、確保した所が分かる";
+            public string Tip => First.File ?? L("番号で止めると、確保した所が分かる");
         }
     }
 }

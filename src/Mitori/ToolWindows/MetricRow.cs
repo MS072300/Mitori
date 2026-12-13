@@ -1,5 +1,6 @@
 using Mitori.Protocol;
 using Mitori.Protocol.Metrics;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -27,8 +28,7 @@ namespace Mitori.ToolWindows
         public int Level => LevelOf(Metrics.Complexity);
 
         public string Tip =>
-            $"{Metrics.Signature}\n複雑度 {Metrics.Complexity}（{Describe(Metrics.Complexity)}）　入れ子 {Metrics.MaxNesting} 段　{Metrics.Lines} 行　引数 {Metrics.Parameters} 個　return {Metrics.Returns} 個"
-            + "\nダブルクリックでフローチャートを出す";
+            F($"{Metrics.Signature}\n複雑度 {Metrics.Complexity}（{Describe(Metrics.Complexity)}）　入れ子 {Metrics.MaxNesting} 段　{Metrics.Lines} 行　引数 {Metrics.Parameters} 個　return {Metrics.Returns} 個\nダブルクリックでフローチャートを出す");
 
         public static MetricRow From(FunctionMetrics metrics, bool isCurrent) => new MetricRow(metrics, isCurrent);
 
@@ -43,10 +43,10 @@ namespace Mitori.ToolWindows
         /// <summary>よく使われる目安（McCabe の 10、SEI の 20 / 50 の区切り）。</summary>
         public static string Describe(int complexity) => LevelOf(complexity) switch
         {
-            0 => "単純",
-            1 => "やや複雑",
-            2 => "複雑。分けることを考える",
-            _ => "とても複雑。テストしきれない",
+            0 => L("単純"),
+            1 => L("やや複雑"),
+            2 => L("複雑。分けることを考える"),
+            _ => L("とても複雑。テストしきれない"),
         };
     }
 }

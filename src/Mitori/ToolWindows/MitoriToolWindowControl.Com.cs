@@ -15,6 +15,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Com;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -38,7 +39,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             var version = ++comVersion;
             ComCheckButton.IsEnabled = false;
-            ComStatusText.Text = "調べています…";
+            ComStatusText.Text = L("調べています…");
 
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -56,7 +57,7 @@ namespace Mitori.ToolWindows
 
                     if (!result.Succeeded)
                     {
-                        ComStatusText.Text = result.Message ?? "調べられませんでした。";
+                        ComStatusText.Text = result.Message ?? L("調べられませんでした。");
                         return;
                     }
 
@@ -64,7 +65,7 @@ namespace Mitori.ToolWindows
                     ComHolderList.ItemsSource = comRows;
                     comWarningCount = comRows.Count(r => r.Holder.State == ComHolderState.Warning);
                     ComStatusText.Text =
-                        $"COM を持つメンバ {comRows.Count}（直したほうがよい {comWarningCount} / 気をつける {comRows.Count(r => r.Holder.State == ComHolderState.Note)}）　{result.ElapsedMilliseconds:F0} ms";
+                        F($"COM を持つメンバ {comRows.Count}（直したほうがよい {comWarningCount} / 気をつける {comRows.Count(r => r.Holder.State == ComHolderState.Note)}）　{result.ElapsedMilliseconds:F0} ms");
                     ComStatusText.ToolTip = result.Scope;
                     UpdateComHeader();
                     UpdateComButtons();
@@ -72,7 +73,7 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    ComStatusText.Text = "調べられませんでした: " + ex.Message;
+                    ComStatusText.Text = F($"調べられませんでした: {ex.Message}");
                     package.Output.WriteLine("[COM] " + ex);
                 }
                 finally
@@ -160,8 +161,8 @@ namespace Mitori.ToolWindows
             }
 
             ComStatusText.Text = read == 0
-                ? $"{currentClass ?? function} のメンバには COM を持つものがありません（参照カウントは、止まっている関数のクラスのメンバと static メンバだけ読めます）。"
-                : $"{ConditionChecker.ShortFunction(stop.FunctionName ?? "")} で止まっているときの参照カウント（{read} 個）。";
+                ? F($"{currentClass ?? function} のメンバには COM を持つものがありません（参照カウントは、止まっている関数のクラスのメンバと static メンバだけ読めます）。")
+                : F($"{ConditionChecker.ShortFunction(stop.FunctionName ?? "")} で止まっているときの参照カウント（{read} 個）。");
         }
 
         /// <summary>AddRef() で +1、Release() で -1。Release() が返す数が今の参照カウント。</summary>
@@ -171,7 +172,7 @@ namespace Mitori.ToolWindows
             var value = package.Debugger.TryEvaluate("(void*)" + pointer);
             if (value is null)
             {
-                return "読めない";
+                return L("読めない");
             }
 
             if (Regex.IsMatch(value, @"^0x0+$") || value == "0" || value.Contains("nullptr"))
@@ -181,12 +182,12 @@ namespace Mitori.ToolWindows
 
             if (package.Debugger.TryEvaluate($"({pointer})->AddRef()") is null)
             {
-                return "呼べない";
+                return L("呼べない");
             }
 
             // AddRef できたのに Release に失敗すると 1 つ多いままになるので、もう 1 回試す。
             var released = package.Debugger.TryEvaluate($"({pointer})->Release()") ?? package.Debugger.TryEvaluate($"({pointer})->Release()");
-            return released is null ? "読めない（1 多いまま）" : Regex.Match(released, @"\d+").Value;
+            return released is null ? L("読めない（1 多いまま）") : Regex.Match(released, @"\d+").Value;
         }
 
         private static bool SameClass(string qualified, string current) =>
@@ -244,7 +245,7 @@ namespace Mitori.ToolWindows
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is ArgumentException)
             {
-                package.Output.WriteLine("[COM] 出力ウィンドウを読めませんでした: " + ex.Message);
+                package.Output.WriteLine(F($"[COM] 出力ウィンドウを読めませんでした: {ex.Message}"));
             }
 
             return null;
@@ -350,14 +351,12 @@ namespace Mitori.ToolWindows
             comLeakCount = leaks.Count(l => l.RefCount > 0 && !l.IsDevice);
             var held = leaks.Count(l => l.RefCount > 0);
             ComLeakText.Text = leaks.Count == 0
-                ? "解放漏れ: 最後のデバッグの報告には、生きているオブジェクトがありませんでした。"
-                : $"解放漏れ（最後のデバッグの ReportLiveObjects の時点で生きていたもの）: {leaks.Count} 個、うちアプリが持っていたもの {held} 個。"
-                    + "デバイス自身は、報告に使うためにまだ持っているので出る。Refcount 0 で IntRef だけのものは、ほかのオブジェクトが中で使っているだけ。"
-                    + "名前が空のものは、作ったときに SetName(L\"…\") で名前を付けると、どれか分かる。";
+                ? L("解放漏れ: 最後のデバッグの報告には、生きているオブジェクトがありませんでした。")
+                : F($"解放漏れ（最後のデバッグの ReportLiveObjects の時点で生きていたもの）: {leaks.Count} 個、うちアプリが持っていたもの {held} 個。デバイス自身は、報告に使うためにまだ持っているので出る。Refcount 0 で IntRef だけのものは、ほかのオブジェクトが中で使っているだけ。名前が空のものは、作ったときに SetName(L\"…\") で名前を付けると、どれか分かる。");
             UpdateComHeader();
             if (comLeakCount > 0)
             {
-                package.Output.WriteLine($"[COM] 解放されていない COM オブジェクトが {comLeakCount} 個あります（Mitori の「COM」タブ）。");
+                package.Output.WriteLine(F($"[COM] 解放されていない COM オブジェクトが {comLeakCount} 個あります（Mitori の「COM」タブ）。"));
             }
         }
 
@@ -389,8 +388,8 @@ namespace Mitori.ToolWindows
 
             public string StateText => Holder.State switch
             {
-                ComHolderState.Warning => "× 直す",
-                ComHolderState.Note => "! 注意",
+                ComHolderState.Warning => L("× 直す"),
+                ComHolderState.Note => L("! 注意"),
                 _ => "○",
             };
 
@@ -400,7 +399,7 @@ namespace Mitori.ToolWindows
             public string HoldText => Holder.HoldText;
             public string Note => Holder.Note;
 
-            public string Tip => $"{Holder.TypeText} {Holder.Member}\n{Holder.Note}\nダブルクリックで宣言へ。下の一覧は、作る・Release・借りる所";
+            public string Tip => F($"{Holder.TypeText} {Holder.Member}\n{Holder.Note}\nダブルクリックで宣言へ。下の一覧は、作る・Release・借りる所");
 
             public string RefCount
             {
@@ -453,19 +452,19 @@ namespace Mitori.ToolWindows
 
             public string State => RefCount == 0 ? "Faint" : IsDevice ? "Note" : "Warning";
 
-            public string StateText => RefCount == 0 ? "内部だけ" : IsDevice ? "! デバイス" : "× 漏れ";
+            public string StateText => RefCount == 0 ? L("内部だけ") : IsDevice ? L("! デバイス") : L("× 漏れ");
 
             public string Place => Site is { } site ? $"{Path.GetFileName(site.FilePath)}:{site.Line}" : "";
 
             public string Note => RefCount == 0
-                ? "アプリは持っていない（ほかのオブジェクトが中で使っている）。"
+                ? L("アプリは持っていない（ほかのオブジェクトが中で使っている）。")
                 : IsDevice
-                    ? "報告の時点でまだ持っている（報告のあとで解放するなら問題ない）。"
+                    ? L("報告の時点でまだ持っている（報告のあとで解放するなら問題ない）。")
                     : Name.Length == 0
-                        ? "解放されていない。SetName で名前を付けると、どれか分かる。"
-                        : "解放されていない（持ち主の ComPtr が残っているか、生ポインタで Release していない）。";
+                        ? L("解放されていない。SetName で名前を付けると、どれか分かる。")
+                        : L("解放されていない（持ち主の ComPtr が残っているか、生ポインタで Release していない）。");
 
-            public string Tip => $"{Api}: {Type}  Refcount {RefCount}" + (IntRef is { } i ? $" / IntRef {i}" : "") + (Site is not null ? "\nダブルクリックで名前を付けた所へ" : "");
+            public string Tip => $"{Api}: {Type}  Refcount {RefCount}" + (IntRef is { } i ? $" / IntRef {i}" : "") + (Site is not null ? L("\nダブルクリックで名前を付けた所へ") : "");
         }
     }
 }

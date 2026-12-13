@@ -7,6 +7,7 @@ using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.References;
 using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Calls;
 
@@ -50,7 +51,7 @@ internal static class CallGraphBuilder
 
             if (FindRootFunction(translationUnit, acquired.FilePath, request.Line, request.Column, text) is not { } root)
             {
-                result.Message = "カーソル位置に関数が見つかりません。関数名の上・呼び出しの上・関数の中のどれかにカーソルを置いてください。";
+                result.Message = L("カーソル位置に関数が見つかりません。関数名の上・呼び出しの上・関数の中のどれかにカーソルを置いてください。");
                 return result;
             }
 
@@ -435,29 +436,29 @@ internal static class CallGraphBuilder
             if (function?.Location is { } location)
             {
                 // 定義（本体）が見つからない関数は、宣言の場所を出す。ライブラリの関数や、索引がまだの .cpp にある関数。
-                notes.Add($"{Path.GetFileName(location.FilePath)}:{location.Line}" + (function.IsDefinition || function.IsPure ? "" : "（宣言）"));
+                notes.Add($"{Path.GetFileName(location.FilePath)}:{location.Line}" + (function.IsDefinition || function.IsPure ? "" : L("（宣言）")));
             }
 
             if (function?.IsVirtual == true)
             {
                 node.Attributes["virtual"] = "true";
-                notes.Add(function.IsPure ? "純粋仮想" : "virtual");
+                notes.Add(function.IsPure ? L("純粋仮想") : "virtual");
             }
 
             if (walker.Recursive.Contains(usr))
             {
                 node.Attributes["recursive"] = "true";
-                notes.Add("再帰");
+                notes.Add(L("再帰"));
             }
 
             if (walker.HiddenCallers.TryGetValue(usr, out var callers))
             {
-                notes.Add($"↑ ほか {callers} 件");
+                notes.Add(F($"↑ ほか {callers} 件"));
             }
 
             if (walker.HiddenCallees.TryGetValue(usr, out var callees))
             {
-                notes.Add($"↓ ほか {callees} 件");
+                notes.Add(F($"↓ ほか {callees} 件"));
             }
 
             node.Attributes["detail"] = string.Join("　", notes);
@@ -480,12 +481,12 @@ internal static class CallGraphBuilder
                 Label = kind == EdgeKind.Call && sorted.Count > 1 ? $"×{sorted.Count}" : null,
                 Description = kind == EdgeKind.Call
                     ? DescribeCalls(NameOf(from), NameOf(to), sorted)
-                    : $"仮想関数: {NameOf(from)} の呼び出しは、実際のオブジェクトが {ClassPart(NameOf(to))}（とその派生）なら {NameOf(to)} に行く",
+                    : F($"仮想関数: {NameOf(from)} の呼び出しは、実際のオブジェクトが {ClassPart(NameOf(to))}（とその派生）なら {NameOf(to)} に行く"),
                 Location = sorted.FirstOrDefault()?.Location,
             });
         }
 
-        graph.Title = (functions.TryGetValue(rootUsr, out var root) ? root.Signature : rootUsr) + " の呼び出しグラフ";
+        graph.Title = F($"{((functions.TryGetValue(rootUsr, out var root) ? root.Signature : rootUsr))} の呼び出しグラフ");
         return graph;
     }
 
@@ -501,8 +502,8 @@ internal static class CallGraphBuilder
     {
         const int MaxLines = 8;
         var lines = sites.Take(MaxLines)
-            .Select(s => $"・{Path.GetFileName(s.Location.FilePath)}:{s.Location.Line}　{s.LineText}");
-        var more = sites.Count > MaxLines ? $"\n…ほか {sites.Count - MaxLines} か所" : "";
-        return $"{caller} が {callee} を呼んでいる（{sites.Count} か所）\n" + string.Join("\n", lines) + more;
+            .Select(s => F($"・{Path.GetFileName(s.Location.FilePath)}:{s.Location.Line}　{s.LineText}"));
+        var more = sites.Count > MaxLines ? F($"\n…ほか {sites.Count - MaxLines} か所") : "";
+        return F($"{caller} が {callee} を呼んでいる（{sites.Count} か所）\n{(string.Join("\n", lines))}{more}");
     }
 }

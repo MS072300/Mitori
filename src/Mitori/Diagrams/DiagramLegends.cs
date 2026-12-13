@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -66,10 +67,10 @@ namespace Mitori.Diagrams
         public static FrameworkElement Sequence()
         {
             var panel = Panel();
-            panel.Children.Add(Item(Arrow(null), "呼び出し（番号 = 呼ぶ順）"));
-            panel.Children.Add(Item(Arrow(DiagramStyle.Composition), "[条件] if・switch の中"));
-            panel.Children.Add(Item(Glyph("↻"), "ループの中"));
-            panel.Children.Add(Item(Glyph("▸"), "中はたどっていない"));
+            panel.Children.Add(Item(Arrow(null), L("呼び出し（番号 = 呼ぶ順）")));
+            panel.Children.Add(Item(Arrow(DiagramStyle.Composition), L("[条件] if・switch の中")));
+            panel.Children.Add(Item(Glyph("↻"), L("ループの中")));
+            panel.Children.Add(Item(Glyph("▸"), L("中はたどっていない")));
 
             var bar = new Canvas { Width = SampleWidth, Height = SampleHeight };
             var line = new Line { X1 = 15, Y1 = 0, X2 = 15, Y2 = SampleHeight, StrokeDashArray = new DoubleCollection { 3, 2 }, StrokeThickness = 1 };
@@ -80,7 +81,7 @@ namespace Mitori.Diagrams
             Canvas.SetLeft(rect, 11);
             Canvas.SetTop(rect, 1);
             bar.Children.Add(rect);
-            panel.Children.Add(Item(bar, "実行している間"));
+            panel.Children.Add(Item(bar, L("実行している間")));
 
             var self = new Canvas { Width = SampleWidth, Height = SampleHeight };
             var loop = new Polyline { Points = new PointCollection { new Point(4, 3), new Point(20, 3), new Point(20, 12), new Point(8, 12) }, StrokeThickness = 1.2 };
@@ -89,7 +90,7 @@ namespace Mitori.Diagrams
             var head = new Polygon { Points = new PointCollection { new Point(4, 12), new Point(10, 9), new Point(10, 15) } };
             head.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, VsBrushes.WindowTextKey);
             self.Children.Add(head);
-            panel.Children.Add(Item(self, "自分の関数を呼ぶ"));
+            panel.Children.Add(Item(self, L("自分の関数を呼ぶ")));
             return panel;
         }
 
@@ -103,22 +104,22 @@ namespace Mitori.Diagrams
             branch.Children.Add(Line(15, 10, 30, 0));
             branch.Children.Add(Line(0, 10, 30, 10));
             branch.Children.Add(Line(15, 10, 15, 18));
-            panel.Children.Add(Item(branch, "if（左 = はい、右 = いいえ）"));
+            panel.Children.Add(Item(branch, L("if（左 = はい、右 = いいえ）")));
 
             var loop = Box();
             loop.Children.Add(Line(0, 6, 30, 6));
             loop.Children.Add(Line(6, 6, 6, 18));
-            panel.Children.Add(Item(loop, "ループ（帯の右を繰り返す）"));
+            panel.Children.Add(Item(loop, L("ループ（帯の右を繰り返す）")));
 
             var cases = Box();
             cases.Children.Add(Line(0, 0, 30, 9));
             cases.Children.Add(Line(0, 9, 30, 9));
             cases.Children.Add(Line(10, 9, 10, 18));
             cases.Children.Add(Line(20, 9, 20, 18));
-            panel.Children.Add(Item(cases, "switch（case ごとの列）"));
+            panel.Children.Add(Item(cases, L("switch（case ごとの列）")));
 
-            panel.Children.Add(Item(new TextBlock { Text = "⏎", Foreground = DiagramStyle.Composition, FontWeight = FontWeights.Bold, Width = SampleWidth, TextAlignment = TextAlignment.Center }, "return・break など（ここで抜ける）"));
-            panel.Children.Add(Item(new Border { Width = SampleWidth, Height = SampleHeight, Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xC8, 0x1E)), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) }, "デバッガで止まっている所"));
+            panel.Children.Add(Item(new TextBlock { Text = "⏎", Foreground = DiagramStyle.Composition, FontWeight = FontWeights.Bold, Width = SampleWidth, TextAlignment = TextAlignment.Center }, L("return・break など（ここで抜ける）")));
+            panel.Children.Add(Item(new Border { Width = SampleWidth, Height = SampleHeight, Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xC8, 0x1E)), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) }, L("デバッガで止まっている所")));
             return panel;
         }
 
@@ -129,11 +130,11 @@ namespace Mitori.Diagrams
 
             var signal = new Canvas { Width = SampleWidth, Height = SampleHeight };
             signal.Children.Add(new Polyline { Points = new PointCollection { new Point(0, 13), new Point(10, 13), new Point(10, 3), new Point(21, 3), new Point(21, 13), new Point(30, 13) }, Stroke = DiagramStyle.Inheritance, StrokeThickness = 1.6 });
-            panel.Children.Add(Item(signal, "bool（上 = true）"));
+            panel.Children.Add(Item(signal, L("bool（上 = true）")));
 
             var number = new Canvas { Width = SampleWidth, Height = SampleHeight };
             number.Children.Add(new Polyline { Points = new PointCollection { new Point(0, 4), new Point(9, 4), new Point(9, 9), new Point(20, 9), new Point(20, 14), new Point(30, 14) }, Stroke = DiagramStyle.Inheritance, StrokeThickness = 1.6 });
-            panel.Children.Add(Item(number, "数（段の中の高さ）"));
+            panel.Children.Add(Item(number, L("数（段の中の高さ）")));
 
             var band = new Canvas { Width = SampleWidth, Height = SampleHeight };
             band.Children.Add(new Polygon
@@ -143,7 +144,7 @@ namespace Mitori.Diagrams
                 Fill = new SolidColorBrush(Color.FromArgb(0x30, 0x4A, 0x90, 0xE2)),
                 StrokeThickness = 1,
             });
-            panel.Children.Add(Item(band, "enum・文字列（帯の中が値）"));
+            panel.Children.Add(Item(band, L("enum・文字列（帯の中が値）")));
             return panel;
         }
 

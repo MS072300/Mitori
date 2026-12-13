@@ -6,6 +6,7 @@ using Mitori.Analyzer.Parsing;
 using Mitori.Analyzer.References;
 using Mitori.Protocol;
 using Mitori.Protocol.Graphs;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Flow;
 
@@ -45,8 +46,7 @@ internal static class FlowchartBuilder
 
             if (FindFunction(translationUnit, acquired.FilePath, request.Line, request.Column, text) is not { } function)
             {
-                result.Message = "カーソル位置に、本体のある関数が見つかりません。関数の中にカーソルを置いてください。"
-                    + "（宣言だけの関数は、定義のあるファイルで開いてください）";
+                result.Message = F($"カーソル位置に、本体のある関数が見つかりません。関数の中にカーソルを置いてください。（宣言だけの関数は、定義のあるファイルで開いてください）");
                 return result;
             }
 
@@ -56,7 +56,7 @@ internal static class FlowchartBuilder
             var graph = builder.Run(function, body, model);
             if (builder.TooLarge)
             {
-                result.Message = $"{model.Name} は大きすぎるので描きません（箱が {request.MaxNodes} 個を超えます）。関数を分けるか、「複雑度」の一覧で中を確かめてください。";
+                result.Message = F($"{model.Name} は大きすぎるので描きません（箱が {request.MaxNodes} 個を超えます）。関数を分けるか、「複雑度」の一覧で中を確かめてください。");
                 result.Metrics = FunctionMetricsCalculator.Measure(function, text);
                 return result;
             }
@@ -153,14 +153,15 @@ internal static class FlowchartBuilder
             // 関数の最後の行。デバッガで止まった行がこの関数の中かを、VS 側で判断するのに使う。
             function.Extent.End.GetFileLocation(out _, out var lastLine, out _, out _);
             start.Attributes["lastLine"] = lastLine.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            graph.Title = model.Signature + " のフローチャート";
+            graph.Title = F($"{model.Signature} のフローチャート");
+            graph.Subject = model.Signature;
 
             var ends = Statement(body, new List<Pending> { new(start.Id, null) });
 
             // 最後まで来たら終わり（void の関数・コンストラクタなど）。全部の道が return していれば描かない。
             if (ends.Count > 0)
             {
-                var end = AddNode(NodeShape.Terminal, "終わり", EndLocation(body), "end");
+                var end = AddNode(NodeShape.Terminal, L("終わり"), EndLocation(body), "end");
                 Connect(ends, end.Id);
             }
 
@@ -321,9 +322,9 @@ internal static class FlowchartBuilder
             decision.Attributes["full"] = "if (" + label + ")";
             Connect(incoming, decision.Id);
 
-            var ends = then is { } t ? Statement(t, new List<Pending> { new(decision.Id, "はい") }) : new List<Pending> { new(decision.Id, "はい") };
+            var ends = then is { } t ? Statement(t, new List<Pending> { new(decision.Id, L("はい")) }) : new List<Pending> { new(decision.Id, L("はい")) };
             CloseBox();
-            var elseEnds = otherwise is { } e ? Statement(e, new List<Pending> { new(decision.Id, "いいえ") }) : new List<Pending> { new(decision.Id, "いいえ") };
+            var elseEnds = otherwise is { } e ? Statement(e, new List<Pending> { new(decision.Id, L("いいえ")) }) : new List<Pending> { new(decision.Id, L("いいえ")) };
             CloseBox();
             return ends.Concat(elseEnds).ToList();
         }
@@ -339,12 +340,12 @@ internal static class FlowchartBuilder
 
             var scope = new JumpScope(isLoop: true, continueTarget: decision.Id);
             scopes.Add(scope);
-            var ends = body is { } b ? Statement(b, new List<Pending> { new(decision.Id, "くり返す") }) : new List<Pending> { new(decision.Id, "くり返す") };
+            var ends = body is { } b ? Statement(b, new List<Pending> { new(decision.Id, L("くり返す")) }) : new List<Pending> { new(decision.Id, L("くり返す")) };
             scopes.RemoveAt(scopes.Count - 1);
             CloseBox();
 
             Connect(ends.Concat(scope.Continues).ToList(), decision.Id);
-            return new List<Pending> { new(decision.Id, "終わり") }.Concat(scope.Breaks).ToList();
+            return new List<Pending> { new(decision.Id, L("終わり")) }.Concat(scope.Breaks).ToList();
         }
 
         /// <summary>do-while。本体を先に通り、最後の条件の六角形から本体の始めへ戻る。</summary>
@@ -367,10 +368,10 @@ internal static class FlowchartBuilder
             Connect(ends.Concat(scope.Continues).ToList(), decision.Id);
             if (graph.Nodes.Count - 1 > first)
             {
-                AddEdge(decision.Id, graph.Nodes[first].Id, "くり返す");
+                AddEdge(decision.Id, graph.Nodes[first].Id, L("くり返す"));
             }
 
-            return new List<Pending> { new(decision.Id, "終わり") }.Concat(scope.Breaks).ToList();
+            return new List<Pending> { new(decision.Id, L("終わり")) }.Concat(scope.Breaks).ToList();
         }
 
         /// <summary>
@@ -431,7 +432,7 @@ internal static class FlowchartBuilder
             var ends = flowing.Concat(scope.Breaks).ToList();
             if (!hasDefault)
             {
-                ends.Add(new Pending(decision.Id, "どれでもない"));
+                ends.Add(new Pending(decision.Id, L("どれでもない")));
             }
 
             return ends;
@@ -454,7 +455,7 @@ internal static class FlowchartBuilder
                 }
                 else
                 {
-                    ends.AddRange(Statement(child, new List<Pending> { new(decision.Id, "通常") }));
+                    ends.AddRange(Statement(child, new List<Pending> { new(decision.Id, L("通常")) }));
                 }
             }
 
@@ -472,7 +473,7 @@ internal static class FlowchartBuilder
             }
 
             // break / continue は箱にせず、線の行き先で表す（線に名前を付けて、どこで抜けたか分かるようにする）。
-            var marked = incoming.Select(p => new Pending(p.From, p.Label is null ? (isBreak ? "break" : "continue") : p.Label + "・" + (isBreak ? "break" : "continue"))).ToList();
+            var marked = incoming.Select(p => new Pending(p.From, p.Label is null ? (isBreak ? "break" : "continue") : F($"{p.Label}・{((isBreak ? "break" : "continue"))}"))).ToList();
             if (isBreak)
             {
                 scope.Breaks.AddRange(marked);

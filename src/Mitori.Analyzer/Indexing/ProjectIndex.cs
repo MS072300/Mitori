@@ -14,6 +14,7 @@ using Mitori.Analyzer.References;
 using Mitori.Protocol;
 using Mitori.Protocol.Indexing;
 using Mitori.Protocol.Symbols;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Indexing;
 
@@ -297,13 +298,13 @@ internal sealed class ProjectIndex : IDisposable
         var status = GetStatus();
         if (status.TotalFiles == 0)
         {
-            return "範囲: このファイルと、#include しているヘッダ（プロジェクト全体の索引はまだありません）";
+            return L("範囲: このファイルと、#include しているヘッダ（プロジェクト全体の索引はまだありません）");
         }
 
         var progress = status.IndexedFiles >= status.TotalFiles - status.FailedFiles
-            ? $"索引 {status.IndexedFiles} / {status.TotalFiles} ファイル"
-            : $"索引作成中 {status.IndexedFiles} / {status.TotalFiles} ファイル{(status.IsPaused ? "・一時停止中" : "")}";
-        return $"範囲: プロジェクト全体（{progress}）";
+            ? F($"索引 {status.IndexedFiles} / {status.TotalFiles} ファイル")
+            : F($"索引作成中 {status.IndexedFiles} / {status.TotalFiles} ファイル{(status.IsPaused ? L("・一時停止中") : "")}");
+        return F($"範囲: プロジェクト全体（{progress}）");
     }
 
     public void Dispose()
@@ -379,7 +380,7 @@ internal sealed class ProjectIndex : IDisposable
                 }
                 catch (Exception e) when (e is not OperationCanceledException)
                 {
-                    Console.Error.WriteLine($"索引: {path} の解析に失敗: {e.Message}");
+                    Console.Error.WriteLine(F($"索引: {path} の解析に失敗: {e.Message}"));
                     StoreFailure(path, file);
                 }
                 finally
@@ -477,7 +478,7 @@ internal sealed class ProjectIndex : IDisposable
                 }
 
                 Console.Error.WriteLine(
-                    $"索引: {Path.GetFileName(path)} 参照 {entry.References.Count} / クラス {classModels.Count} / エラー {entry.ErrorCount} / {stopwatch.ElapsedMilliseconds} ms");
+                    F($"索引: {Path.GetFileName(path)} 参照 {entry.References.Count} / クラス {classModels.Count} / エラー {entry.ErrorCount} / {stopwatch.ElapsedMilliseconds} ms"));
             }
             finally
             {
@@ -499,7 +500,7 @@ internal sealed class ProjectIndex : IDisposable
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            Console.Error.WriteLine($"パイプラインの設定を読めませんでした: {Path.GetFileName(path)}: {e.Message}");
+            Console.Error.WriteLine(F($"パイプラインの設定を読めませんでした: {Path.GetFileName(path)}: {e.Message}"));
             return null;
         }
     }
@@ -513,7 +514,7 @@ internal sealed class ProjectIndex : IDisposable
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            Console.Error.WriteLine($"関数の中身（毎フレームの重い処理）を読めませんでした: {Path.GetFileName(path)}: {e.Message}");
+            Console.Error.WriteLine(F($"関数の中身（毎フレームの重い処理）を読めませんでした: {Path.GetFileName(path)}: {e.Message}"));
             return null;
         }
     }
@@ -527,7 +528,7 @@ internal sealed class ProjectIndex : IDisposable
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            Console.Error.WriteLine($"new・delete を読めませんでした: {Path.GetFileName(path)}: {e.Message}");
+            Console.Error.WriteLine(F($"new・delete を読めませんでした: {Path.GetFileName(path)}: {e.Message}"));
             return null;
         }
     }
@@ -541,7 +542,7 @@ internal sealed class ProjectIndex : IDisposable
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            Console.Error.WriteLine($"D3D12・memcpy・通信の呼び出しを読めませんでした: {Path.GetFileName(path)}: {e.Message}");
+            Console.Error.WriteLine(F($"D3D12・memcpy・通信の呼び出しを読めませんでした: {Path.GetFileName(path)}: {e.Message}"));
             return null;
         }
     }
@@ -721,7 +722,7 @@ internal sealed class ProjectIndex : IDisposable
 
         if (loaded.Count > 0)
         {
-            Console.Error.WriteLine($"索引: 保存してあった {loaded.Count} ファイル分を読み込みました");
+            Console.Error.WriteLine(F($"索引: 保存してあった {loaded.Count} ファイル分を読み込みました"));
         }
     }
 
@@ -747,7 +748,7 @@ internal sealed class ProjectIndex : IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"索引を保存できませんでした: {e.Message}");
+            Console.Error.WriteLine(F($"索引を保存できませんでした: {e.Message}"));
         }
     }
 }

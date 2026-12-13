@@ -10,6 +10,7 @@ using Mitori.Protocol;
 using Mitori.Protocol.Performance;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.ToolWindows
 {
@@ -26,7 +27,7 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             FrameCheckButton.IsEnabled = false;
-            FrameStatusText.Text = "調べています…";
+            FrameStatusText.Text = L("調べています…");
             var version = ++frameVersion;
             package.JoinableTaskFactory.RunAsync(async () =>
             {
@@ -45,8 +46,8 @@ namespace Mitori.ToolWindows
                 catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
                     await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-                    FrameStatusText.Text = "調べられませんでした: " + ex.Message;
-                    package.Output.WriteLine("[毎フレーム] " + ex);
+                    FrameStatusText.Text = F($"調べられませんでした: {ex.Message}");
+                    package.Output.WriteLine(F($"[毎フレーム] {ex}"));
                 }
                 finally
                 {
@@ -61,10 +62,10 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             frameRows = result.Findings.Select(f => new FrameRow(f)).ToList();
             var problems = result.Findings.Count(f => f.State == FrameCostState.Problem);
-            FrameTab.Header = problems > 0 ? $"毎フレーム ×{problems}" : "毎フレーム";
+            FrameTab.Header = problems > 0 ? F($"毎フレーム ×{problems}") : L("毎フレーム");
             FrameStatusText.Text = (result.Message ?? "") + $"　{result.ElapsedMilliseconds:F0} ms";
             FrameStatusText.ToolTip = (result.Scope ?? "") + "\n"
-                + string.Join("\n", result.Roots.Select(r => $"根: {r.Function}（{FileAndLine(r.Location)}）{r.Reason}"));
+                + string.Join("\n", result.Roots.Select(r => F($"根: {r.Function}（{FileAndLine(r.Location)}）{r.Reason}")));
             ApplyFrameFilter();
         }
 
@@ -155,18 +156,17 @@ namespace Mitori.ToolWindows
             {
                 FrameCostState.Problem => "×",
                 FrameCostState.Warning => "!",
-                _ => "・",
+                _ => L("・"),
             };
 
-            public string When => (Finding.EveryFrame ? "毎フレーム" : "条件しだい") + (Finding.InLoop ? "・ループ" : "");
+            public string When => (Finding.EveryFrame ? L("毎フレーム") : L("条件しだい")) + (Finding.InLoop ? L("・ループ") : "");
             public string Kind => Finding.Kind;
             public string Call => Finding.Call;
             public string Function => Finding.Function;
             public string Place => FileAndLine(Finding.Location);
             public string Text => Finding.Text;
 
-            public string Tip => $"{Finding.Kind}: {Finding.Call}（{Finding.Function} {FileAndLine(Finding.Location)}）\n"
-                + string.Join(" → ", Finding.Path.Select(s => s.Function)) + "\nダブルクリックでその行へ";
+            public string Tip => F($"{Finding.Kind}: {Finding.Call}（{Finding.Function} {FileAndLine(Finding.Location)}）\n{(string.Join(" → ", Finding.Path.Select(s => s.Function)))}\nダブルクリックでその行へ");
         }
 
         private sealed class FrameStepRow
@@ -180,11 +180,11 @@ namespace Mitori.ToolWindows
             public FrameStep Step { get; }
             public int Index { get; }
             public string Function => (Index == 0 ? "" : new string(' ', Math.Min(Index, 12) * 2) + "→ ") + Step.Function;
-            public string Place => Step.Location is null ? "（重い処理の行）" : FileAndLine(Step.Location);
+            public string Place => Step.Location is null ? L("（重い処理の行）") : FileAndLine(Step.Location);
 
             public string Note => Step.Location is null
                 ? ""
-                : string.Join("・", new[] { Step.Conditional ? "条件の中" : null, Step.InLoop ? "ループの中" : null }.Where(s => s != null));
+                : string.Join(L("・"), new[] { Step.Conditional ? L("条件の中") : null, Step.InLoop ? L("ループの中") : null }.Where(s => s != null));
 
             public string StateName => Step.Conditional ? "Unknown" : "Match";
         }

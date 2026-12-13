@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -154,7 +155,7 @@ namespace Mitori.Diagrams
             {
                 hovered = index;
                 var point = points[index];
-                ToolTip = $"#{point.Number}  {point.Text}\nクリックで履歴の行を選ぶ";
+                ToolTip = F($"#{point.Number}  {point.Text}\nクリックで履歴の行を選ぶ");
                 InvalidateVisual();
             }
         }

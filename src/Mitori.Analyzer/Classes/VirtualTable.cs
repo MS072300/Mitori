@@ -4,6 +4,7 @@ using Mitori.Analyzer.Diagrams;
 using Mitori.Analyzer.Parsing;
 using Mitori.Protocol;
 using Mitori.Protocol.Classes;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analyzer.Classes;
 
@@ -261,9 +262,7 @@ internal sealed unsafe class VirtualTable
             {
                 warnings.Add(new ClassWarning
                 {
-                    Message = $"{model.Name} は仮想関数を持っていますが、デストラクタが virtual ではありません。"
-                        + $"{model.Name}* で指している派生クラスのオブジェクトを delete すると、派生クラスのデストラクタが呼ばれません"
-                        + $"（unique_ptr<{model.Name}> でも同じ）。virtual ~{model.Name}() = default; を足してください。",
+                    Message = F($"{model.Name} は仮想関数を持っていますが、デストラクタが virtual ではありません。{model.Name}* で指している派生クラスのオブジェクトを delete すると、派生クラスのデストラクタが呼ばれません（unique_ptr<{model.Name}> でも同じ）。virtual ~{model.Name}() = default; を足してください。"),
                     Location = destructor is { } found ? ClangInterop.ToLocation(found.Location, text) : model.Location,
                 });
             }
@@ -292,9 +291,7 @@ internal sealed unsafe class VirtualTable
 
             warnings.Add(new ClassWarning
             {
-                Message = $"{ClangInterop.Take(method.DisplayName)}{ConstText(method)} は、{hidden.IntroducedIn} の仮想関数 "
-                    + $"{hidden.Name}{ConstText(hidden.Implementation)} と引数か const が違うため、上書きになっていません。"
-                    + "別の関数として扱われ、基底クラスのポインタから呼ぶと基底の実装が動きます。上書きのつもりなら override を付けるとコンパイラが確かめます。",
+                Message = F($"{ClangInterop.Take(method.DisplayName)}{ConstText(method)} は、{hidden.IntroducedIn} の仮想関数 {hidden.Name}{ConstText(hidden.Implementation)} と引数か const が違うため、上書きになっていません。別の関数として扱われ、基底クラスのポインタから呼ぶと基底の実装が動きます。上書きのつもりなら override を付けるとコンパイラが確かめます。"),
                 Location = ClangInterop.ToLocation(method.Location, text),
             });
         }

@@ -11,6 +11,7 @@ using Mitori.Protocol.Metrics;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Threading;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Analysis
 {
@@ -90,7 +91,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             await TaskScheduler.Default;
             var service = await package.Analyzer.GetServiceAsync(cancellationToken);
@@ -107,7 +108,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             options.Parse = snapshot.Request;
             options.Line = caret.Line;
@@ -118,11 +119,11 @@ namespace Mitori.Analysis
             var result = await service.GetClassDiagramAsync(options, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== クラス図: {snapshot.Caret}");
+            package.Output.WriteLine(F($"=== クラス図: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded && result.Graph is { } graph
-                ? $"結果: クラス {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? "（上限で打ち切り）" : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"
-                : "見つかりません: " + result.Message);
+                ? F($"結果: クラス {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? L("（上限で打ち切り）") : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms")
+                : F($"見つかりません: {result.Message}"));
             return result;
         }
 
@@ -131,7 +132,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             options.Parse = snapshot.Request;
             options.Line = caret.Line;
@@ -142,11 +143,11 @@ namespace Mitori.Analysis
             var result = await service.GetCallGraphAsync(options, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== 呼び出しグラフ: {snapshot.Caret}");
+            package.Output.WriteLine(F($"=== 呼び出しグラフ: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded && result.Graph is { } graph
-                ? $"結果: 関数 {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? "（上限で打ち切り）" : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"
-                : "見つかりません: " + result.Message);
+                ? F($"結果: 関数 {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? L("（上限で打ち切り）") : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms")
+                : F($"見つかりません: {result.Message}"));
             return result;
         }
 
@@ -155,7 +156,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             options.Parse = snapshot.Request;
             options.Line = caret.Line;
@@ -166,11 +167,11 @@ namespace Mitori.Analysis
             var result = await service.GetSequenceDiagramAsync(options, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== シーケンス図: {snapshot.Caret}");
+            package.Output.WriteLine(F($"=== シーケンス図: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded
-                ? $"結果: オブジェクト {result.Lifelines.Count} / 矢印 {result.Messages.Count}{(result.Truncated ? "（上限で打ち切り）" : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"
-                : "描けません: " + result.Message);
+                ? F($"結果: オブジェクト {result.Lifelines.Count} / 矢印 {result.Messages.Count}{(result.Truncated ? L("（上限で打ち切り）") : "")} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms")
+                : F($"描けません: {result.Message}"));
             return result;
         }
 
@@ -179,7 +180,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             options.Parse = snapshot.Request;
             options.Line = caret.Line;
@@ -191,11 +192,11 @@ namespace Mitori.Analysis
             var metrics = await service.GetFunctionMetricsAsync(new FunctionMetricsRequest { Parse = snapshot.Request }, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== フローチャート: {snapshot.Caret}");
+            package.Output.WriteLine(F($"=== フローチャート: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded && result.Graph is { } graph
-                ? $"結果: 箱 {graph.Nodes.Count} / 線 {graph.Edges.Count} / 複雑度 {result.Metrics?.Complexity} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"
-                : "描けません: " + result.Message);
+                ? F($"結果: 箱 {graph.Nodes.Count} / 線 {graph.Edges.Count} / 複雑度 {result.Metrics?.Complexity} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms")
+                : F($"描けません: {result.Message}"));
             return (result, metrics);
         }
 
@@ -212,11 +213,11 @@ namespace Mitori.Analysis
             var result = await service.GetStateMachineAsync(options, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== 状態遷移図: {snapshot.FilePath}");
+            package.Output.WriteLine(F($"=== 状態遷移図: {snapshot.FilePath}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded && result.Graph is { } graph
-                ? $"結果: {result.EnumName} / 箱 {graph.Nodes.Count} / 遷移 {graph.Edges.Count} / 気になる所 {result.Findings.Count} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"
-                : "描けません: " + result.Message);
+                ? F($"結果: {result.EnumName} / 箱 {graph.Nodes.Count} / 遷移 {graph.Edges.Count} / 気になる所 {result.Findings.Count} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms")
+                : F($"描けません: {result.Message}"));
             return result;
         }
 
@@ -231,11 +232,11 @@ namespace Mitori.Analysis
             var result = await service.GetIncludeGraphAsync(options, cancellationToken);
 
             package.Output.WriteLine("");
-            package.Output.WriteLine($"=== #include グラフ: {snapshot.FilePath}");
+            package.Output.WriteLine(F($"=== #include グラフ: {snapshot.FilePath}"));
             WriteCommonHeader(snapshot, null);
             package.Output.WriteLine(result.Succeeded && result.Graph is { } graph
-                ? $"結果: ファイル {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? "（上限で打ち切り）" : "")} / 読むファイル {result.TotalFiles}（システムヘッダ以外 {result.UserFiles}）/ {result.ElapsedMilliseconds:F0} ms"
-                : "作れません: " + result.Message);
+                ? F($"結果: ファイル {graph.Nodes.Count} / 線 {graph.Edges.Count}{(result.Truncated ? L("（上限で打ち切り）") : "")} / 読むファイル {result.TotalFiles}（システムヘッダ以外 {result.UserFiles}）/ {result.ElapsedMilliseconds:F0} ms")
+                : F($"作れません: {result.Message}"));
             return result;
         }
 
@@ -244,7 +245,7 @@ namespace Mitori.Analysis
         {
             var snapshot = await CaptureAsync(cancellationToken);
             var caret = snapshot.Caret
-                ?? throw new InvalidOperationException("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。");
+                ?? throw new InvalidOperationException(L("カーソル位置を取得できません。コードのエディタでカーソルを置いてください。"));
 
             await TaskScheduler.Default;
             var service = await package.Analyzer.GetServiceAsync(cancellationToken);
@@ -254,11 +255,11 @@ namespace Mitori.Analysis
 
             var output = package.Output;
             output.WriteLine("");
-            output.WriteLine($"=== 仮想関数・配置: {snapshot.Caret}");
+            output.WriteLine(F($"=== 仮想関数・配置: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
             if (!result.Succeeded)
             {
-                output.WriteLine("見つかりません: " + result.Message);
+                output.WriteLine(F($"見つかりません: {result.Message}"));
                 return result;
             }
 
@@ -267,9 +268,7 @@ namespace Mitori.Analysis
                 output.WriteLine($"{warning.Location?.ToString() ?? "Mitori"}: warning: {warning.Message}");
             }
 
-            output.WriteLine($"結果: {result.ClassName} / 仮想関数 {result.VirtualFunctions.Count}"
-                + (result.Layout is { } layout ? $" / sizeof {layout.Size} / 隙間 {layout.PaddingBytes}" : " / 配置なし")
-                + $" / 注意 {result.Warnings.Count} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms");
+            output.WriteLine(F($"結果: {result.ClassName} / 仮想関数 {result.VirtualFunctions.Count}{((result.Layout is { } layout ? F($" / sizeof {layout.Size} / 隙間 {layout.PaddingBytes}") : L(" / 配置なし")))} / 注意 {result.Warnings.Count} / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"));
             return result;
         }
 
@@ -298,10 +297,10 @@ namespace Mitori.Analysis
             await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
             var dte = await package.GetServiceAsync(typeof(SDTE)) as DTE2
-                ?? throw new InvalidOperationException("DTE を取得できませんでした。");
+                ?? throw new InvalidOperationException(L("DTE を取得できませんでした。"));
             var document = filePath is null
-                ? dte.ActiveDocument ?? throw new InvalidOperationException("エディタでファイルが開かれていません。")
-                : FindOpenDocument(dte, filePath) ?? throw new InvalidOperationException($"{System.IO.Path.GetFileName(filePath)} が開かれていません。");
+                ? dte.ActiveDocument ?? throw new InvalidOperationException(L("エディタでファイルが開かれていません。"))
+                : FindOpenDocument(dte, filePath) ?? throw new InvalidOperationException(F($"{System.IO.Path.GetFileName(filePath)} が開かれていません。"));
 
             var path = document.FullName;
             var arguments = CompileArgumentsProvider.TryCreate(dte, document, out var label)
@@ -336,12 +335,12 @@ namespace Mitori.Analysis
         {
             var output = package.Output;
             output.WriteLine("");
-            output.WriteLine($"=== 解析: {snapshot.FilePath}");
+            output.WriteLine(F($"=== 解析: {snapshot.FilePath}"));
             WriteCommonHeader(snapshot, result.ClangArguments);
 
             if (!result.Succeeded)
             {
-                output.WriteLine("失敗: " + result.FailureMessage);
+                output.WriteLine(F($"失敗: {result.FailureMessage}"));
                 return;
             }
 
@@ -352,37 +351,37 @@ namespace Mitori.Analysis
             }
 
             var errors = result.Diagnostics.Count(d => d.Severity >= DiagnosticSeverity.Error);
-            output.WriteLine($"結果: エラー {errors} / 診断 {result.Diagnostics.Count} / 宣言 {result.Declarations.Count} / {result.ElapsedMilliseconds:F0} ms");
+            output.WriteLine(F($"結果: エラー {errors} / 診断 {result.Diagnostics.Count} / 宣言 {result.Declarations.Count} / {result.ElapsedMilliseconds:F0} ms"));
         }
 
         private void WriteTrackingToOutput(DocumentSnapshot snapshot, FindReferencesResult result)
         {
             var output = package.Output;
             output.WriteLine("");
-            output.WriteLine($"=== 追跡: {snapshot.Caret}");
+            output.WriteLine(F($"=== 追跡: {snapshot.Caret}"));
             WriteCommonHeader(snapshot, null);
 
             if (!result.Succeeded || result.Target is null)
             {
-                output.WriteLine("見つかりません: " + result.Message);
+                output.WriteLine(F($"見つかりません: {result.Message}"));
                 return;
             }
 
-            output.WriteLine($"対象: {result.Target.QualifiedName} ({result.Target.Kind})");
+            output.WriteLine(F($"対象: {result.Target.QualifiedName} ({result.Target.Kind})"));
             foreach (var r in result.References)
             {
                 output.WriteLine($"{r.Location}: {ReferenceKindText.Get(r.Kind)}: {r.LineText}");
             }
 
-            output.WriteLine($"結果: 参照 {result.References.Count} 件 / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms");
+            output.WriteLine(F($"結果: 参照 {result.References.Count} 件 / 解析エラー {result.ParseErrorCount} / {result.ElapsedMilliseconds:F0} ms"));
         }
 
         private void WriteCommonHeader(DocumentSnapshot snapshot, System.Collections.Generic.IEnumerable<string>? clangArguments)
         {
-            package.Output.WriteLine($"構成: {snapshot.ConfigurationLabel}");
+            package.Output.WriteLine(F($"構成: {snapshot.ConfigurationLabel}"));
             if (clangArguments is not null)
             {
-                package.Output.WriteLine($"引数: {string.Join(" ", clangArguments.Select(Quote))}");
+                package.Output.WriteLine(F($"引数: {string.Join(" ", clangArguments.Select(Quote))}"));
             }
         }
 

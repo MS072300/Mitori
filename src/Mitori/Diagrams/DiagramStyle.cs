@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Mitori.Protocol.Graphs;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 
 namespace Mitori.Diagrams
 {
@@ -62,55 +63,55 @@ namespace Mitori.Diagrams
             string hint;
             if (kind == GraphKind.Flowchart)
             {
-                panel.Children.Add(LegendItem(EdgeKind.Flow, "処理の流れ（上へ戻る線はループ）"));
-                panel.Children.Add(DiagramLegends.Shape("rounded", "始まり・終わり・return"));
-                panel.Children.Add(DiagramLegends.Shape("hexagon", "分岐（if・ループ・switch・try）"));
-                panel.Children.Add(DiagramLegends.Shape("box", "文の並び"));
+                panel.Children.Add(LegendItem(EdgeKind.Flow, L("処理の流れ（上へ戻る線はループ）")));
+                panel.Children.Add(DiagramLegends.Shape("rounded", L("始まり・終わり・return")));
+                panel.Children.Add(DiagramLegends.Shape("hexagon", L("分岐（if・ループ・switch・try）")));
+                panel.Children.Add(DiagramLegends.Shape("box", L("文の並び")));
                 panel.Children.Add(DiagramLegends.Shape("rounded", "throw", warning: true));
-                hint = "箱をダブルクリックでコードへ移動";
+                hint = L("箱をダブルクリックでコードへ移動");
             }
             else if (kind == GraphKind.IncludeGraph)
             {
-                panel.Children.Add(LegendItem(EdgeKind.Include, "#include（矢印の先が読まれるファイル）"));
-                panel.Children.Add(DiagramLegends.Shape("box", "ファイル"));
-                panel.Children.Add(DiagramLegends.Shape("ellipse", "システムヘッダ（中はたどらない）"));
-                panel.Children.Add(DiagramLegends.Shape("box", "ぐるっと回る依存（フォルダの依存）", warning: true));
-                hint = "線にマウスを乗せると #include の行、ダブルクリックでそこへ移動";
+                panel.Children.Add(LegendItem(EdgeKind.Include, L("#include（矢印の先が読まれるファイル）")));
+                panel.Children.Add(DiagramLegends.Shape("box", L("ファイル")));
+                panel.Children.Add(DiagramLegends.Shape("ellipse", L("システムヘッダ（中はたどらない）")));
+                panel.Children.Add(DiagramLegends.Shape("box", L("ぐるっと回る依存（フォルダの依存）"), warning: true));
+                hint = L("線にマウスを乗せると #include の行、ダブルクリックでそこへ移動");
             }
             else if (kind == GraphKind.StateMachine)
             {
-                panel.Children.Add(LegendItem(EdgeKind.Flow, "遷移（矢印に付いているのは遷移する条件。×n は同じ遷移を書いている箇所の数）"));
-                panel.Children.Add(LegendItem(EdgeKind.Dependency, "候補（enum を返す関数の中に書いてある状態）"));
-                panel.Children.Add(DiagramLegends.Shape("rounded", "状態"));
-                panel.Children.Add(DiagramLegends.Shape("box", "外から遷移させる関数"));
-                panel.Children.Add(DiagramLegends.Shape("hexagon", "戻り値で次の状態を決める関数"));
-                panel.Children.Add(DiagramLegends.Shape("rounded", "気になる所", warning: true));
-                hint = "線にマウスを乗せると条件と場所、ダブルクリックで遷移している行へ移動。状態をダブルクリックで enum の宣言へ";
+                panel.Children.Add(LegendItem(EdgeKind.Flow, L("遷移（矢印に付いているのは遷移する条件。×n は同じ遷移を書いている箇所の数）")));
+                panel.Children.Add(LegendItem(EdgeKind.Dependency, L("候補（enum を返す関数の中に書いてある状態）")));
+                panel.Children.Add(DiagramLegends.Shape("rounded", L("状態")));
+                panel.Children.Add(DiagramLegends.Shape("box", L("外から遷移させる関数")));
+                panel.Children.Add(DiagramLegends.Shape("hexagon", L("戻り値で次の状態を決める関数")));
+                panel.Children.Add(DiagramLegends.Shape("rounded", L("気になる所"), warning: true));
+                hint = L("線にマウスを乗せると条件と場所、ダブルクリックで遷移している行へ移動。状態をダブルクリックで enum の宣言へ");
             }
             else if (kind == GraphKind.ObjectGraph)
             {
-                panel.Children.Add(LegendItem(EdgeKind.Composition, "unique_ptr（持ち主と一緒に消える）"));
-                panel.Children.Add(LegendItem(EdgeKind.Aggregation, "shared_ptr・ComPtr（共有）"));
-                panel.Children.Add(LegendItem(EdgeKind.Association, "生ポインタ（指しているだけ）"));
+                panel.Children.Add(LegendItem(EdgeKind.Composition, L("unique_ptr（持ち主と一緒に消える）")));
+                panel.Children.Add(LegendItem(EdgeKind.Aggregation, L("shared_ptr・ComPtr（共有）")));
+                panel.Children.Add(LegendItem(EdgeKind.Association, L("生ポインタ（指しているだけ）")));
                 panel.Children.Add(LegendItem(EdgeKind.Dependency, "weak_ptr"));
-                panel.Children.Add(DiagramLegends.Shape("box", "気になる値（解放済み・初期化していないメモリなど）", warning: true));
-                hint = "線のラベルはメンバ変数の名前。箱にマウスを乗せると、その箱のつながりだけを強調";
+                panel.Children.Add(DiagramLegends.Shape("box", L("気になる値（解放済み・初期化していないメモリなど）"), warning: true));
+                hint = L("線のラベルはメンバ変数の名前。箱にマウスを乗せると、その箱のつながりだけを強調");
             }
             else if (kind == GraphKind.CallGraph)
             {
-                panel.Children.Add(LegendItem(EdgeKind.Call, "呼び出し（矢印の先が呼ばれる関数。×n は呼んでいる箇所の数）"));
-                panel.Children.Add(LegendItem(EdgeKind.Override, "仮想関数の行き先（基底の関数の呼び出しが、実行時に行きうる関数）"));
-                hint = "関数にマウスを乗せると、その関数のつながりだけを強調";
+                panel.Children.Add(LegendItem(EdgeKind.Call, L("呼び出し（矢印の先が呼ばれる関数。×n は呼んでいる箇所の数）")));
+                panel.Children.Add(LegendItem(EdgeKind.Override, L("仮想関数の行き先（基底の関数の呼び出しが、実行時に行きうる関数）")));
+                hint = L("関数にマウスを乗せると、その関数のつながりだけを強調");
             }
             else
             {
-                panel.Children.Add(LegendItem(EdgeKind.Inheritance, "継承（三角の先が親クラス）"));
-                panel.Children.Add(LegendItem(EdgeKind.Composition, "コンポジション: 値・unique_ptr で持つ（一緒に消える。ひし形の側が持ち主）"));
-                panel.Children.Add(LegendItem(EdgeKind.Aggregation, "集約: shared_ptr・ComPtr で共有して持つ"));
-                panel.Children.Add(LegendItem(EdgeKind.Association, "関連: 生ポインタ・参照で指すだけ"));
-                panel.Children.Add(LegendItem(EdgeKind.Dependency, "依存: 引数・関数の中で使うだけ"));
-                panel.Children.Add(LegendItem(EdgeKind.Nesting, "入れ子: クラスの中で宣言した型（⊕ の側が外側）"));
-                hint = "クラスにマウスを乗せると、そのクラスのつながりだけを強調";
+                panel.Children.Add(LegendItem(EdgeKind.Inheritance, L("継承（三角の先が親クラス）")));
+                panel.Children.Add(LegendItem(EdgeKind.Composition, L("コンポジション: 値・unique_ptr で持つ（一緒に消える。ひし形の側が持ち主）")));
+                panel.Children.Add(LegendItem(EdgeKind.Aggregation, L("集約: shared_ptr・ComPtr で共有して持つ")));
+                panel.Children.Add(LegendItem(EdgeKind.Association, L("関連: 生ポインタ・参照で指すだけ")));
+                panel.Children.Add(LegendItem(EdgeKind.Dependency, L("依存: 引数・関数の中で使うだけ")));
+                panel.Children.Add(LegendItem(EdgeKind.Nesting, L("入れ子: クラスの中で宣言した型（⊕ の側が外側）")));
+                hint = L("クラスにマウスを乗せると、そのクラスのつながりだけを強調");
             }
 
             panel.Children.Add(new TextBlock
