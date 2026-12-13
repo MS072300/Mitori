@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    解析サーバー。VS 拡張機能から子プロセスとして起動され、標準入出力で JSON-RPC を話す。
+    最新の libclang (ClangSharp) は .NET Framework では動かないため、別プロセスに分けている。
+    libclang がクラッシュしても VS 本体は落ちない、という利点もある。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- libclang のコールバックが void* を受け取るため -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Mitori.Analyzer</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      libclang のメジャーバージョンは、組み込みヘッダ (resource-dir) を借りる LLVM と揃えること。
+      この PC には LLVM 21 が入っているので 21 系を使う。
+    -->
+    <PackageReference Include="ClangSharp" Version="21.1.8.4" />
+    <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      clang の組み込みヘッダ（stddef.h・intrin.h など）。NuGet の libclang には入っていないので、
+      third_party/clang に写したものを出力の clang\<メジャー>\include に置く（tools/Update-ClangHeaders.ps1）。
+      ClangEnvironment.FindResourceDirectory がいちばん先に見る。
+    -->
+    <None Include="..\..\third_party\clang\**\*" Exclude="..\..\third_party\clang\LICENSE.TXT" LinkBase="clang" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\third_party\clang\LICENSE.TXT" Link="clang\LICENSE.TXT" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mitori.Protocol\Mitori.Protocol.csproj" />
+  </ItemGroup>
+
+</Project>

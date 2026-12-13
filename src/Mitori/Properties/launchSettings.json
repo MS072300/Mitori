@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Mitori (実験用インスタンス)": {
+      "commandName": "Executable",
+      "executablePath": "$(DevEnvDir)devenv.exe",
+      "commandLineArgs": "/rootsuffix Exp"
+    }
+  }
+}

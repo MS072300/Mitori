@@ -1,0 +1,86 @@
+<Project>
+
+  <!--
+    VS 拡張機能本体。VS のプロセス内で動くので .NET Framework 4.8。
+    重い解析はここでは行わず、子プロセスの Mitori.Analyzer に JSON-RPC で依頼する。
+
+    Sdk="..." 属性ではなく Import で SDK を読み込んでいるのは、SDK の後に VSSDK の
+    ビルド定義 (Microsoft.VsSDK.targets) を読み込む必要があるため（ファイル末尾）。
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Mitori</RootNamespace>
+    <AssemblyName>Mitori</AssemblyName>
+    <UseWPF>true</UseWPF>
+
+    <!-- VSIX のビルド設定 -->
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
+    <IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
+    <IncludeDebugSymbolsInVSIXContainer>true</IncludeDebugSymbolsInVSIXContainer>
+    <IncludeDebugSymbolsInLocalVSIXDeployment>true</IncludeDebugSymbolsInLocalVSIXDeployment>
+    <CopyBuildOutputToOutputDirectory>true</CopyBuildOutputToOutputDirectory>
+    <CopyOutputSymbolsToOutputDirectory>true</CopyOutputSymbolsToOutputDirectory>
+
+    <!-- F5 で何を起動するかは Properties\launchSettings.json に書く。
+         SDK 形式のプロジェクトでは StartAction / StartProgram は使われない。 -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 実体は VS 本体に入っているので、参照だけして VSIX には含めない (ExcludeAssets="runtime") -->
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VisualStudio.VCProjectEngine" Version="17.14.40264" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="17.14.2142" PrivateAssets="all" />
+
+    <!-- 図の自動配置 (Microsoft Automatic Graph Layout)。配置の計算にだけ使い、描画は WPF で自前で行う
+         （クラス図の「名前 / メンバ変数 / メンバ関数」の区切りを描くため）。VS には入っていないので VSIX に同梱する。 -->
+    <PackageReference Include="AutomaticGraphLayout" Version="1.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mitori.Protocol\Mitori.Protocol.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- コマンド登録 (MenuCommandService) に必要な .NET Framework のアセンブリ -->
+    <Reference Include="System.Design" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <VSCTCompile Include="MitoriPackage.vsct" ResourceName="Menus.ctmenu" />
+    <None Include="source.extension.vsixmanifest" SubType="Designer" />
+  </ItemGroup>
+
+  <!--
+    解析サーバー (Mitori.Analyzer, .NET 10) を VSIX の Analyzer\ フォルダに同梱する。
+    ProjectReference にしないのは、net48 から net10.0 のプロジェクトを参照すると NuGet が互換性エラーにするため。
+    代わりに、ビルド前に MSBuild タスクで解析サーバーをビルドし、その出力をまるごと VSIX に入れる。
+  -->
+  <PropertyGroup>
+    <MitoriAnalyzerProject>$(MSBuildThisFileDirectory)..\Mitori.Analyzer\Mitori.Analyzer.csproj</MitoriAnalyzerProject>
+  </PropertyGroup>
+
+  <Target Name="BuildMitoriAnalyzer" BeforeTargets="BeforeBuild">
+    <MSBuild Projects="$(MitoriAnalyzerProject)" Targets="Build" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_MitoriAnalyzerAssembly" />
+    </MSBuild>
+  </Target>
+
+  <Target Name="IncludeMitoriAnalyzerInVsix" BeforeTargets="GetVsixSourceItems" DependsOnTargets="BuildMitoriAnalyzer">
+    <PropertyGroup>
+      <_MitoriAnalyzerOutputDir>@(_MitoriAnalyzerAssembly->'%(RootDir)%(Directory)')</_MitoriAnalyzerOutputDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_MitoriAnalyzerFile Include="$(_MitoriAnalyzerOutputDir)**\*" Exclude="$(_MitoriAnalyzerOutputDir)**\*.pdb" />
+      <VSIXSourceItem Include="@(_MitoriAnalyzerFile)" VSIXSubPath="Analyzer\%(_MitoriAnalyzerFile.RecursiveDir)" />
+    </ItemGroup>
+  </Target>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- VSIX の作成、.vsct のコンパイル、pkgdef の生成、F5 時の実験用インスタンスへの配置を行う。
+       VSToolsPath は NuGet の Microsoft.VSSDK.BuildTools が設定する。 -->
+  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="Exists('$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets')" />
+
+</Project>

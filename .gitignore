@@ -1,0 +1,21 @@
+# ビルドの出力
+bin/
+obj/
+*.vsix
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.ipch
+
+# テストの結果
+TestResults/
+*.trx
+coverage/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

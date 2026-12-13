@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidMitoriPackage">
+    <Groups>
+      <!-- エディタの右クリックメニューの中の、Mitori のコマンドのまとまり -->
+      <Group guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <!-- 表示 > その他のウィンドウ > Mitori -->
+      <Button guid="guidMitoriCommandSet" id="cmdidShowMitoriToolWindow" priority="0x0100" type="Button">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWS1" />
+        <Strings>
+          <ButtonText>Mitori</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: カーソル位置を追跡 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidTrackSymbol" priority="0x0100" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: カーソル位置を追跡</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: クラス図を表示 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidShowClassDiagram" priority="0x0110" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: クラス図を表示</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: 仮想関数とメモリ配置を表示 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidInspectClass" priority="0x0120" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: 仮想関数とメモリ配置を表示</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: 呼び出しグラフを表示 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidShowCallGraph" priority="0x0115" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: 呼び出しグラフを表示</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: フローチャートを表示 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidShowFlowchart" priority="0x0116" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: フローチャートを表示</ButtonText>
+        </Strings>
+      </Button>
+
+      <!-- エディタの右クリック > Mitori: #include グラフを表示 -->
+      <Button guid="guidMitoriCommandSet" id="cmdidShowIncludeGraph" priority="0x0125" type="Button">
+        <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <Strings>
+          <ButtonText>Mitori: #include グラフを表示</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <Symbols>
+    <!-- PackageGuids.cs と同じ値にすること -->
+    <GuidSymbol name="guidMitoriPackage" value="{c8a1ebc3-128a-49f7-896b-8fcc8adce3fd}" />
+    <GuidSymbol name="guidMitoriCommandSet" value="{8425c583-536b-483b-8806-7fedf0ef65d1}">
+      <IDSymbol name="cmdidShowMitoriToolWindow" value="0x0100" />
+      <IDSymbol name="cmdidTrackSymbol" value="0x0101" />
+      <IDSymbol name="cmdidShowClassDiagram" value="0x0102" />
+      <IDSymbol name="cmdidInspectClass" value="0x0103" />
+      <IDSymbol name="cmdidShowCallGraph" value="0x0104" />
+      <IDSymbol name="cmdidShowFlowchart" value="0x0105" />
+      <IDSymbol name="cmdidShowIncludeGraph" value="0x0106" />
+      <IDSymbol name="MitoriEditorContextGroup" value="0x1020" />
+    </GuidSymbol>
+  </Symbols>
+
+</CommandTable>

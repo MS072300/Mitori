@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VS 拡張機能 (.NET Framework 4.8) と解析サーバー (.NET 10) の両方から参照するため netstandard2.0。
+    ここには「通信で受け渡す型」と「全段階で共通に使う設計上の型」だけを置く。
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Mitori.Protocol</RootNamespace>
+  </PropertyGroup>
+
+</Project>
