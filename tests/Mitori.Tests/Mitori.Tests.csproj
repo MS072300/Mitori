@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    自動テスト。dotnet test tests/Mitori.Tests で動く。
+    - 解析サーバー (Mitori.Analyzer) は参照して、Fixtures の C++ を本当に libclang で解析して確かめる。
+    - VS 拡張機能 (Mitori) は VS の中でしか動かないので、VS に依存しないファイルだけをリンクして確かめる。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- libclang.dll（x64）を読むため、解析サーバーと揃える -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Mitori.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Mitori.Analyzer\Mitori.Analyzer.csproj" />
+    <ProjectReference Include="..\..\src\Mitori.Protocol\Mitori.Protocol.csproj" />
+  </ItemGroup>
+
+  <!-- VS 拡張機能のうち、VS に依存しない部分 -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Mitori\Debugging\CrtLeakParser.cs" Link="Linked\CrtLeakParser.cs" />
+    <Compile Include="..\..\src\Mitori\Debugging\BufferData.cs" Link="Linked\BufferData.cs" />
+    <Compile Include="..\..\src\Mitori\Debugging\BufferInspector.cs" Link="Linked\BufferInspector.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+# リポジトリの中は LF にそろえ、取り出すときは各自の設定に任せる。
+* text=auto
+
+# Windows の道具で読むもの・BOM 付きで書くものは CRLF のまま。
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+*.vsct text eol=crlf
+
+# 解析の材料は、行番号がテストに書いてあるので改行を変えない。
+tests/Mitori.Tests/Fixtures/** -text
+
+*.png binary
+*.ico binary

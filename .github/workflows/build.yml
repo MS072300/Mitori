@@ -1,0 +1,31 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: microsoft/setup-msbuild@v2
+
+      # 解析サーバーの自動テスト（Fixtures の C++ を libclang で本当に解析する）
+      - name: test
+        run: dotnet test tests/Mitori.Tests -c Release -p:TreatWarningsAsErrors=true
+
+      # VS 拡張機能（Mitori.vsix）。解析サーバーも一緒にビルドして同梱する。
+      - name: vsix
+        run: msbuild Mitori.sln -restore -p:Configuration=Release -p:DeployExtension=false -p:TreatWarningsAsErrors=true -m -v:minimal
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mitori.vsix
+          path: src/Mitori/bin/Release/net48/Mitori.vsix

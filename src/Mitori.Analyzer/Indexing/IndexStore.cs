@@ -30,8 +30,13 @@ internal static class IndexStore
         WriteIndented = false,
     };
 
+    /// <summary>保存先を変えたいとき（テストなど）用。</summary>
+    public const string DirectoryEnvironmentVariable = "MITORI_INDEX_DIR";
+
     public static string Directory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mitori", "Index");
+        Environment.GetEnvironmentVariable(DirectoryEnvironmentVariable) is { Length: > 0 } custom
+            ? custom
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mitori", "Index");
 
     public static string PathFor(string solutionPath)
     {
