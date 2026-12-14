@@ -203,7 +203,7 @@ internal static class IncludeGraphBuilder
                     }
                 }
 
-                node.Attributes["detail"] = string.Join("　", notes);
+                node.Attributes["detail"] = string.Join(Gap, notes);
             }
 
             graph.Nodes.Add(node);

@@ -284,7 +284,7 @@ namespace Mitori.ToolWindows
             {
                 StateMachineLevel.Problem => "×",
                 StateMachineLevel.Warning => "!",
-                _ => L("・"),
+                _ => Bullet,
             };
 
             public string Place => FileAndLine(Finding.Location);

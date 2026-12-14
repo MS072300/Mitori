@@ -194,7 +194,7 @@ internal static partial class PitfallChecker
             var finding = Finding(
                 SmellLevel.Problem,
                 SmellCategories.Network,
-                F($"API キー・パスワードらしい文字列（{literal.Value}）をソースに直接書いている{((literal.Variable.Length > 0 ? $"（{literal.Variable}）" : ""))}"),
+                F($"API キー・パスワードらしい文字列（{literal.Value}）をソースに直接書いている{((literal.Variable.Length > 0 ? Paren(literal.Variable) : ""))}"),
                 F($"ソースに書いたキーは、git に上げた時点で履歴に残り、提出物や exe からも読める。知った人があなたのキーで API を使える（料金がかかる・止められる）。キーは git に入れない設定ファイル（.gitignore に書く）や環境変数から読む。もう上げてしまったなら、そのキーは無効にして作り直す。"),
                 literal,
                 $"secret|{FileOf(literal)}|{literal.Variable}|{literal.Value}",

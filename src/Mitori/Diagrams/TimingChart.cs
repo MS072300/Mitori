@@ -172,7 +172,7 @@ namespace Mitori.Diagrams
 
                     geometry.Freeze();
                     dc.DrawGeometry(null, signal, geometry);
-                    var range = Text($"{Format(min)}〜{Format(max)}", foreground, 9);
+                    var range = Text(F($"{Format(min)}〜{Format(max)}"), foreground, 9);
                     dc.PushOpacity(0.6);
                     dc.DrawText(range, new Point(Left - range.Width - 4, low - range.Height + 4));
                     dc.Pop();

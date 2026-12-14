@@ -970,7 +970,7 @@ namespace Mitori.ToolWindows
             }
 
             var target = result.Target;
-            TargetText.Text = $"{target.QualifiedName}（{SymbolKindText(target.Kind)}）";
+            TargetText.Text = target.QualifiedName + Paren(SymbolKindText(target.Kind));
 
             var references = result.References;
             var modifications = references.Count(r => ReferenceKindText.IsModification(r.Kind));

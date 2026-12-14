@@ -828,7 +828,7 @@ internal sealed partial class FileChecker
                 Reason = F($"ゲームが読むフォルダ（コードや .mtl が読むファイルのあるフォルダ）に、Blender・Photoshop などの元のファイルがある。ゲームは読まないので、提出物・リポジトリが重くなるだけ。元のファイルは別のフォルダ（art/ など）にまとめると分かりやすい。"),
                 Path = group.Key,
                 Key = "junk|authoring|" + folder.Relative(group.Key),
-                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = L("ファイル"), Text = $"{folder.Relative(f)}（{FormatSize(new FileInfo(f).Length)}）", Path = f }).ToList(),
+                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = L("ファイル"), Text = folder.Relative(f) + Paren(FormatSize(new FileInfo(f).Length)), Path = f }).ToList(),
             });
         }
 
@@ -879,5 +879,5 @@ internal sealed partial class FileChecker
         bytes >= 1024 * 1024 ? $"{bytes / 1024.0 / 1024.0:F1} MB" : bytes >= 1024 ? $"{bytes / 1024.0:F0} KB" : $"{bytes} B";
 
     private static string LiteralText(PathLiteral literal) =>
-        $"{literal.Prefix}\"{literal.Value}\"" + (literal.Location is { } at ? $"（{Path.GetFileName(at.FilePath)}:{at.Line}）" : "");
+        $"{literal.Prefix}\"{literal.Value}\"" + (literal.Location is { } at ? Paren($"{Path.GetFileName(at.FilePath)}:{at.Line}") : "");
 }

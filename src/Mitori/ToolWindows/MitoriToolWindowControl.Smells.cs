@@ -147,7 +147,7 @@ namespace Mitori.ToolWindows
         {
             ThreadHelper.ThrowIfNotOnUIThread();
             smellRows = result.Findings.Select(f => new SmellRow(f)).ToList();
-            SmellStatusText.Text = (result.Message ?? "") + $"　{result.ElapsedMilliseconds:F0} ms";
+            SmellStatusText.Text = (result.Message ?? "") + $"{Gap}{result.ElapsedMilliseconds:F0} ms";
             SmellStatusText.ToolTip = result.Scope;
             foreach (var line in (result.Scope ?? "").Split('\n'))
             {

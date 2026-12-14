@@ -297,7 +297,7 @@ internal static partial class PipelineChecker
     {
         var index = call.Index;
         var cpp = $"{site.Function}: [{index}] ← {call.TargetText}";
-        var guess = site.IsGuess ? $"（{site.Basis}）" : "";
+        var guess = site.IsGuess ? Paren(site.Basis) : "";
         if (index < 0 || index >= root.Parameters.Count)
         {
             return Row(BindingSection, PipelineRowState.Error, cpp, "",
@@ -353,7 +353,7 @@ internal static partial class PipelineChecker
             return Row(BindingSection, PipelineRowState.Match, cpp, shader, F($"種類が合っています（{reason}）"), call.Location, shaderAt);
         }
 
-        cpp += $"（{cppType.Name}{SizeText(cppType.Size)}）";
+        cpp += Paren(cppType.Name + SizeText(cppType.Size));
         var shaderName = $"{shaderType.Name}{SizeText(shaderType.Size)}";
         if (SameTypeName(cppType.Name, shaderType.Name))
         {
@@ -460,7 +460,7 @@ internal static partial class PipelineChecker
     }
 
     private static string UsersText(List<ShaderUser> users) =>
-        string.Join("、", users.Select(u => $"{u.Stage}: {u.Binding.Kind} {u.Binding.Name} : {u.Binding.RegisterText}").Distinct());
+        string.Join(L("、"), users.Select(u => $"{u.Stage}: {u.Binding.Kind} {u.Binding.Name} : {u.Binding.RegisterText}").Distinct());
 
     private static string ParameterKind(long? type) => type switch
     {

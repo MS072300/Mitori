@@ -1097,7 +1097,7 @@ internal sealed class StateMachineBuilder
             {
                 EnsureStart(extraNodes);
                 starts.Add(constant);
-                Connect("start", "state:" + constant, L("初期値"), EdgeKind.Flow, null, F($"{variable} の初期値{((location is null ? "" : $"（{Path.GetFileName(location.FilePath)}:{location.Line}）"))}"));
+                Connect("start", "state:" + constant, L("初期値"), EdgeKind.Flow, null, F($"{variable} の初期値{((location is null ? "" : Paren($"{Path.GetFileName(location.FilePath)}:{location.Line}")))}"));
             }
         }
 
@@ -1287,7 +1287,7 @@ internal sealed class StateMachineBuilder
         {
             var facts = pair.Value.Facts;
             var description = pair.Value.Description ?? string.Join("\n", facts.Take(4).Select(f =>
-                $"{f.Function.FullName}（{(f.Location is { } at ? $"{Path.GetFileName(at.FilePath)}:{at.Line}" : "?")}）: {StatementText.Shorten(f.Text, 80)}"))
+                $"{f.Function.FullName}{Paren(f.Location is { } at ? $"{Path.GetFileName(at.FilePath)}:{at.Line}" : "?")}: {StatementText.Shorten(f.Text, 80)}"))
                 + (facts.Count > 4 ? F($"\nほか {facts.Count - 4} か所") : "");
             var fullLabel = facts.Select(f => FullLabelOf(f, enumUsr)).FirstOrDefault(l => l.Length > pair.Key.Label.Length);
             if (fullLabel is not null)

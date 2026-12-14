@@ -63,7 +63,7 @@ namespace Mitori.ToolWindows
             frameRows = result.Findings.Select(f => new FrameRow(f)).ToList();
             var problems = result.Findings.Count(f => f.State == FrameCostState.Problem);
             FrameTab.Header = problems > 0 ? F($"毎フレーム ×{problems}") : L("毎フレーム");
-            FrameStatusText.Text = (result.Message ?? "") + $"　{result.ElapsedMilliseconds:F0} ms";
+            FrameStatusText.Text = (result.Message ?? "") + $"{Gap}{result.ElapsedMilliseconds:F0} ms";
             FrameStatusText.ToolTip = (result.Scope ?? "") + "\n"
                 + string.Join("\n", result.Roots.Select(r => F($"根: {r.Function}（{FileAndLine(r.Location)}）{r.Reason}")));
             ApplyFrameFilter();
@@ -107,7 +107,7 @@ namespace Mitori.ToolWindows
                 return;
             }
 
-            FrameDetailText.Text = $"{row.Finding.Function}（{FileAndLine(row.Finding.Location)}）: {row.Finding.Text}\n{row.Finding.Explanation}";
+            FrameDetailText.Text = $"{row.Finding.Function}{Paren(FileAndLine(row.Finding.Location))}: {row.Finding.Text}\n{row.Finding.Explanation}";
             FramePathList.ItemsSource = row.Finding.Path.Select((s, i) => new FrameStepRow(s, i)).ToList();
         }
 
@@ -156,7 +156,7 @@ namespace Mitori.ToolWindows
             {
                 FrameCostState.Problem => "×",
                 FrameCostState.Warning => "!",
-                _ => L("・"),
+                _ => Bullet,
             };
 
             public string When => (Finding.EveryFrame ? L("毎フレーム") : L("条件しだい")) + (Finding.InLoop ? L("・ループ") : "");

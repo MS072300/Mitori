@@ -286,7 +286,7 @@ namespace Mitori.Debugging
 
             parts.Add(F($"回転 {Vector(euler.Select(a => a * RadToDeg).ToArray())}°"));
             parts.Add(F($"拡大 {Vector(scales)}"));
-            report.Summary = string.Join("　", parts);
+            report.Summary = string.Join(Gap, parts);
 
             if (translation is not null && translation.Any(t => Math.Abs(t) > 1e5))
             {

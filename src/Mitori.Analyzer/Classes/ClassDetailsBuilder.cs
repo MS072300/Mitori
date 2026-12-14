@@ -105,7 +105,7 @@ internal static class ClassDetailsBuilder
                 {
                     Name = other.QualifiedName,
                     Key = other.Key,
-                    Note = $"{use.FieldName} : {use.TypeText}　" + use.Kind switch
+                    Note = $"{use.FieldName} : {use.TypeText}{Gap}" + use.Kind switch
                     {
                         EdgeKind.Composition => L("（コンポジション: 一緒に消える）"),
                         EdgeKind.Aggregation => L("（集約: 共有して持つ）"),

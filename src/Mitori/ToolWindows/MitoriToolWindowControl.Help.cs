@@ -83,7 +83,7 @@ namespace Mitori.ToolWindows
                 new HelpEntry(L("関数の処理の流れ・複雑さ"), FlowchartTab, L("関数の中にカーソルを置いて「フローチャート」")),
                 new HelpEntry(L("関数の流れを N-S チャート（箱の入れ子）で"), FlowchartTab, L("フローチャートを出して「図:」を「N-S チャート」に")),
                 new HelpEntry(L("状態（enum）の切り替わり"), StateMachineTab, L("「状態遷移図」")),
-                new HelpEntry(L("#include のつながり"), IncludeGraphTab, "「#include」"),
+                new HelpEntry(L("#include のつながり"), IncludeGraphTab, L("「#include」")),
                 new HelpEntry(L("フォルダどうしの依存（エンジンとゲームの分け方）"), IncludeGraphTab, L("タブの「フォルダの依存」")),
                 new HelpEntry(L("仮想関数の上書き・メモリの並び（隙間）"), InspectTab, L("クラス名にカーソルを置いて「仮想関数・配置」")),
                 new HelpEntry(L("今のファイルの宣言の一覧"), DeclarationsTab, L("「ファイルを解析」")),
@@ -160,7 +160,7 @@ namespace Mitori.ToolWindows
         private void AddHelpText(string text) =>
             HelpPanel.Children.Add(new TextBlock { Text = text, Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap, LineHeight = 20 });
 
-        private void AddHelpBullet(string text) => AddHelpRow(L("・"), text);
+        private void AddHelpBullet(string text) => AddHelpRow(Bullet, text);
 
         private void AddHelpStep(int number, string text) => AddHelpRow(number + ".", text);
 
@@ -252,7 +252,7 @@ namespace Mitori.ToolWindows
             var title = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 4) };
             title.Children.Add(new CrispImage { Moniker = group.Icon, Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
             title.Children.Add(new TextBlock { Text = group.Name, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = "　" + group.Hint, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = Gap + group.Hint, Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center });
             HelpPanel.Children.Add(title);
 
             var grid = new Grid { Margin = new Thickness(4, 0, 0, 0) };

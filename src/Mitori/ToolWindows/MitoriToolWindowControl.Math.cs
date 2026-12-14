@@ -181,7 +181,7 @@ namespace Mitori.ToolWindows
             var report = row.Report;
             MathNanButton.IsEnabled = report.Values.Any(v => double.IsNaN(v) || double.IsInfinity(v)) || report.State == MathState.Problem;
             var text = new StringBuilder();
-            text.AppendLine($"{report.Name}　{report.Type}　{report.Kind}" + (report.Form is 'R' or 'C' ? "　" + MatrixInspector.FormText(report.Form) : ""));
+            text.AppendLine($"{report.Name}{Gap}{report.Type}{Gap}{report.Kind}" + (report.Form is 'R' or 'C' ? Gap + MatrixInspector.FormText(report.Form) : ""));
             text.AppendLine();
             text.Append(MatrixInspector.Grid(report));
             text.AppendLine();
@@ -192,7 +192,7 @@ namespace Mitori.ToolWindows
                 {
                     MathState.Problem => "× ",
                     MathState.Note => "! ",
-                    _ => L("・"),
+                    _ => Bullet,
                 };
                 text.AppendLine(mark + finding.Text);
             }

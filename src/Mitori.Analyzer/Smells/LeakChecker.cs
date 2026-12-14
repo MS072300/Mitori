@@ -126,7 +126,7 @@ internal static class LeakChecker
                 case "container":
                     finding.Level = guess ? SmellLevel.Warning : SmellLevel.Problem;
                     finding.Title = F($"{first.Name} に{what}を入れているが、中身を delete している所が無い");
-                    finding.Reason = F($"コンテナを clear() したり、コンテナが消えたりしても、中の生ポインタが指す先は消えない。for (auto* p : {first.Name}) {{{{ delete p; }}}} のように回して消すか、std::vector<std::unique_ptr<…>> にする。");
+                    finding.Reason = F($"コンテナを clear() したり、コンテナが消えたりしても、中の生ポインタが指す先は消えない。for (auto* p : {first.Name}) {{ delete p; }} のように回して消すか、std::vector<std::unique_ptr<…>> にする。");
                     break;
 
                 default:

@@ -113,7 +113,7 @@ internal static partial class PitfallChecker
 
     private static string FileOf(PitEvent e) => Path.GetFileName(e.Location?.FilePath ?? "");
 
-    private static string Where(PitEvent e) => e.FunctionName.Length > 0 ? $"（{e.FunctionName}）" : "";
+    private static string Where(PitEvent e) => e.FunctionName.Length > 0 ? Paren(e.FunctionName) : "";
 
     // ---- 文字の小道具 ----
 

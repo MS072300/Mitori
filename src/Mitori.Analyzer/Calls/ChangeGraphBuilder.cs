@@ -223,7 +223,7 @@ internal static class ChangeGraphBuilder
             {
                 Id = usr,
                 Usr = usr,
-                Label = duplicated.Contains(span.Name) ? $"{span.Name}（{Path.GetFileName(span.FilePath)}）" : span.Name,
+                Label = duplicated.Contains(span.Name) ? span.Name + Paren(Path.GetFileName(span.FilePath)) : span.Name,
                 Shape = NodeShape.Box,
                 Location = new SourceLocation { FilePath = span.FilePath, Line = span.StartLine, Column = 1 },
             };
@@ -232,11 +232,11 @@ internal static class ChangeGraphBuilder
             if (changed.TryGetValue(usr, out var change))
             {
                 node.Attributes["change"] = change.IsAdded ? "added" : "changed";
-                node.Attributes["detail"] = $"{place}　{(change.IsAdded ? L("新しい関数") : F($"{change.Lines} 行変更"))}";
+                node.Attributes["detail"] = $"{place}{Gap}{(change.IsAdded ? L("新しい関数") : F($"{change.Lines} 行変更"))}";
             }
             else
             {
-                node.Attributes["detail"] = $"{place}　{(role == "caller" ? L("変えた関数を呼んでいる") : L("変えた関数が呼んでいる"))}";
+                node.Attributes["detail"] = $"{place}{Gap}{(role == "caller" ? L("変えた関数を呼んでいる") : L("変えた関数が呼んでいる"))}";
             }
 
             graph.Nodes.Add(node);
@@ -261,7 +261,7 @@ internal static class ChangeGraphBuilder
             Graph = graph.Nodes.Count == 0 ? null : graph,
             ChangedFunctions = changed.Values
                 .OrderBy(c => c.Span.FilePath, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Span.StartLine)
-                .Select(c => $"{c.Span.Name}（{Path.GetFileName(c.Span.FilePath)}:{c.Span.StartLine}）  {(c.IsAdded ? L("新しい関数") : F($"{c.Lines} 行変更"))}")
+                .Select(c => $"{c.Span.Name}{Paren($"{Path.GetFileName(c.Span.FilePath)}:{c.Span.StartLine}")}  {(c.IsAdded ? L("新しい関数") : F($"{c.Lines} 行変更"))}")
                 .ToList(),
             OutsideFunctions = outside,
             ElapsedMilliseconds = stopwatch.Elapsed.TotalMilliseconds,

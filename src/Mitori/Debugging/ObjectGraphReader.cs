@@ -447,7 +447,7 @@ namespace Mitori.Debugging
                 var text = Shorten(value);
                 if (UninitializedValue(clean, value) is { } meaning)
                 {
-                    Warn(node, lines, $"⚠ {name} = {text}（{meaning}）",
+                    Warn(node, lines, $"⚠ {name} = {text}{Paren(meaning)}",
                         ObjectFindingLevel.Warning, F($"{node.Label}（{Detail(node)}）の {name} が {text} です。{meaning}の値に見えます。"));
                     return;
                 }
@@ -508,7 +508,7 @@ namespace Mitori.Debugging
 
                 if (FillPattern(address) is { } meaning)
                 {
-                    Warn(node, lines, $"⚠ {name} = {ShortAddress(address)}（{meaning}）",
+                    Warn(node, lines, $"⚠ {name} = {ShortAddress(address)}{Paren(meaning)}",
                         ObjectFindingLevel.Problem, F($"{node.Label}（{Detail(node)}）の {name} は {meaning} を指しています。使うと落ちるか、こわれた値を読みます。"));
                     return;
                 }
@@ -578,7 +578,7 @@ namespace Mitori.Debugging
                     {
                         EdgeKind.Composition => F($"{label}（unique_ptr・値: 持ち主と一緒に消える）"),
                         EdgeKind.Aggregation => F($"{label}（shared_ptr・ComPtr: 共有して持つ）"),
-                        EdgeKind.Dependency => $"{label}（weak_ptr）",
+                        EdgeKind.Dependency => label + Paren("weak_ptr"),
                         _ => F($"{label}（ポインタ: 指しているだけ）"),
                     },
                 });

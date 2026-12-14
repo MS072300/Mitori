@@ -244,7 +244,7 @@ namespace Mitori.Debugging
                 return;
             }
 
-            item.LastChecked = Describe(location) + (e?.FunctionName is { } f ? $"（{ShortFunction(f)}）" : "");
+            item.LastChecked = Describe(location) + (e?.FunctionName is { } f ? Paren(ShortFunction(f)) : "");
             if (holds == true)
             {
                 if (item.State == ConditionState.Broken)

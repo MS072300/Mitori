@@ -167,7 +167,8 @@ internal sealed class CSharpRewriter : CSharpSyntaxRewriter
                     {
                         if (content is InterpolatedStringTextSyntax text)
                         {
-                            builder.Append(EscapeForInterpolation(text.TextToken.ValueText));
+                            // 補間文字列の ValueText は \n などは戻してあるが、{{ }} は {{ }} のまま。
+                            builder.Append(EscapeForInterpolation(text.TextToken.ValueText, doubleBraces: false));
                         }
                         else
                         {
@@ -291,15 +292,15 @@ internal sealed class CSharpRewriter : CSharpSyntaxRewriter
         return simple && !text.Contains(':') && !text.Contains('?') && !text.Contains('"') ? text : $"({text})";
     }
 
-    private static string EscapeForInterpolation(string text)
+    private static string EscapeForInterpolation(string text, bool doubleBraces = true)
     {
         var builder = new StringBuilder();
         foreach (var c in text)
         {
             builder.Append(c switch
             {
-                '{' => "{{",
-                '}' => "}}",
+                '{' when doubleBraces => "{{",
+                '}' when doubleBraces => "}}",
                 '"' => "\\\"",
                 '\\' => "\\\\",
                 '\n' => "\\n",

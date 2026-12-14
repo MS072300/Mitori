@@ -146,8 +146,8 @@ namespace Mitori.ToolWindows
                 {
                     GpuMatchState.NoCandidate => F($"{info.Summary}　下は HLSL での並び（C++ 側はこれに合わせる）。"),
                     GpuMatchState.Unreadable => info.Summary,
-                    _ => $"{info.Title}（{info.Kind}、{(info.Kind.Contains("StructuredBuffer") ? L("詰めて並べる") : L("16 バイトの区切りで並べる"))}）"
-                        + $" ↔ {info.CppName}　{info.MatchReason}",
+                    _ => info.Title + Paren(info.Kind + L("、") + (info.Kind.Contains("StructuredBuffer") ? L("詰めて並べる") : L("16 バイトの区切りで並べる")))
+                        + $" ↔ {info.CppName}{Gap}{info.MatchReason}",
                 };
                 if (info.CppName is { Length: > 0 })
                 {

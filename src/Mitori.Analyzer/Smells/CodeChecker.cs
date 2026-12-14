@@ -48,7 +48,7 @@ internal static class CodeChecker
             {
                 Level = SmellLevel.Warning,
                 Category = SmellCategories.Code,
-                Title = title + (use.FunctionName.Length > 0 ? $"（{use.FunctionName}）" : ""),
+                Title = title + (use.FunctionName.Length > 0 ? Paren(use.FunctionName) : ""),
                 Reason = reason,
                 Location = use.Location,
                 Key = $"angle|{use.Callee}|{use.Argument}|{use.FunctionName}",
@@ -78,7 +78,7 @@ internal static class CodeChecker
                     F($"{issue.Begin} は、false が返ったとき（ウィンドウを畳んだとき・隠れているとき）でも {issue.End} を呼ぶ決まり。今の書き方だと、ウィンドウを畳んだ瞬間に ImGui の assert で止まる。{issue.End} を if の外（後ろ）へ出す。")),
                 "unchecked-begin" => (
                     F($"{issue.Begin} の戻り値を見ずに {issue.End} を呼んでいる（{issue.FunctionName}）"),
-                    F($"{issue.Begin} は true が返ったときだけ {issue.End} を呼ぶ決まり（ImGui::Begin・BeginChild と逆）。false のとき（メニューが閉じているときなど）に {issue.End} を呼ぶと assert で止まる。if ({issue.Begin}(…)) {{{{ …; {issue.End}(); }}}} にする。")),
+                    F($"{issue.Begin} は true が返ったときだけ {issue.End} を呼ぶ決まり（ImGui::Begin・BeginChild と逆）。false のとき（メニューが閉じているときなど）に {issue.End} を呼ぶと assert で止まる。if ({issue.Begin}(…)) {{ …; {issue.End}(); }} にする。")),
                 _ => (
                     F($"{issue.Begin} のあと、{issue.End} の前で return している（{issue.FunctionName}）"),
                     F($"この return を通ると {issue.End} が呼ばれない。{((issue.End.StartsWith("ImGui::", StringComparison.Ordinal)

@@ -80,7 +80,8 @@ internal static partial class KeyExtractor
             switch (content)
             {
                 case InterpolatedStringTextSyntax text:
-                    builder.Append(text.TextToken.ValueText.Replace("{", "{{").Replace("}", "}}"));
+                    // ValueText は \n などは戻してあるが、{{ }} は {{ }} のまま（Format と同じ形）。
+                    builder.Append(text.TextToken.ValueText);
                     break;
                 case InterpolationSyntax hole:
                     builder.Append('{').Append(index++);

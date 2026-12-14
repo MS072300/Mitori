@@ -127,7 +127,7 @@ internal static partial class PipelineChecker
             var variable = pso.ShaderTexts.GetValueOrDefault(stage, "");
             if (!shaders.TryGetValue(key, out var compiled))
             {
-                shaderNames.Add($"{stage}: {variable}（?）");
+                shaderNames.Add($"{stage}: {variable}{Paren("?")}");
                 rows.Add(Row(L("シェーダー"), PipelineRowState.Unknown, $"{stage} = {variable}", "",
                     F($"{variable} にシェーダーをコンパイルして入れている所が見つかりません（ファイル名を文字列で直接渡している所を探します）。この段は調べられません。"), pso.Location, null));
                 continue;
@@ -337,7 +337,7 @@ internal static partial class PipelineChecker
             rows.Add(Row(section,
                 users.Count > 0 ? PipelineRowState.Match : PipelineRowState.Note,
                 CoverText(root, first),
-                string.Join("、", users.Select(u => u.Text).Distinct()),
+                string.Join(L("、"), users.Select(u => u.Text).Distinct()),
                 users.Count > 0
                     ? L("使われています")
                     : L("どのシェーダーも使っていません（動きますが、番号・space・見える範囲がずれていないか確かめてください）"),
@@ -372,7 +372,7 @@ internal static partial class PipelineChecker
             4 => $"UAV u{parameter.Register}{SpaceText(parameter.Space)}",
             _ => L("種類が読めない"),
         };
-        return $"[{cover.Parameter}] {body}（{VisibilityText(parameter.Visibility)}）";
+        return $"[{cover.Parameter}] {body}{Paren(VisibilityText(parameter.Visibility))}";
     }
 
     private static string Label(Cover cover) => cover.IsSampler ? F($"静的サンプラー[{cover.Parameter}]") : F($"ルートパラメータ[{cover.Parameter}]");
@@ -382,8 +382,8 @@ internal static partial class PipelineChecker
     private static string ClassText(char registerClass) => registerClass switch
     {
         'b' => L("定数バッファ（b）"),
-        't' => "SRV（t）",
-        'u' => "UAV（u）",
+        't' => "SRV" + Paren("t"),
+        'u' => "UAV" + Paren("u"),
         's' => L("サンプラー（s）"),
         _ => registerClass.ToString(),
     };
@@ -616,7 +616,7 @@ internal static partial class PipelineChecker
             var run = runs.FirstOrDefault(r => r.Offset == offset);
             if (run is not null && run.Count * run.Size == format.Bytes)
             {
-                rows.Add(Row(section, PipelineRowState.Match, cppText, $"{best.Name}::{run.Path}（{run.TypeText}）", L("同じ位置・大きさです"), element.Location, best.Location));
+                rows.Add(Row(section, PipelineRowState.Match, cppText, $"{best.Name}::{run.Path}{Paren(run.TypeText)}", L("同じ位置・大きさです"), element.Location, best.Location));
                 continue;
             }
 
@@ -627,7 +627,7 @@ internal static partial class PipelineChecker
                 : inside is not null
                     ? F($"C++ では +{offset} は {inside.Path} の途中です（{inside.Path} は +{inside.Offset} から {inside.Count * inside.Size} バイト）。並び・形式を確かめてください。")
                     : F($"C++ の {best.Name} には +{offset} から始まるメンバがありません。");
-            rows.Add(Row(section, problem, cppText, inside is not null ? $"{best.Name}::{inside.Path}（{inside.TypeText}）" : best.Name, message + guess, element.Location, best.Location));
+            rows.Add(Row(section, problem, cppText, inside is not null ? $"{best.Name}::{inside.Path}{Paren(inside.TypeText)}" : best.Name, message + guess, element.Location, best.Location));
         }
 
         if (best.Size is { } size && size != stride)
@@ -740,7 +740,7 @@ internal static partial class PipelineChecker
             var format = FormatInfo.Of(value);
             var formatText = i < pso.RtvFormatTexts.Count ? pso.RtvFormatTexts[i] : "";
             var name = format?.Name ?? value?.ToString() ?? "?";
-            var cppText = $"RTVFormats[{i}] = " + (formatText.Length > 0 && !formatText.EndsWith(name, StringComparison.Ordinal) ? $"{formatText}（{name}）" : name);
+            var cppText = $"RTVFormats[{i}] = " + (formatText.Length > 0 && !formatText.EndsWith(name, StringComparison.Ordinal) ? formatText + Paren(name) : name);
             if (i >= count)
             {
                 rows.Add(Row(section, PipelineRowState.Note, $"NumRenderTargets = {count}", shaderText,
@@ -847,7 +847,7 @@ internal static partial class PipelineChecker
     {
         private static readonly Dictionary<long, string> Names = BuildNames();
 
-        public string KindText => Kind switch { 'f' => L("float（FLOAT・UNORM・SNORM）"), 'i' => "int（SINT）", 'u' => "uint（UINT）", _ => L("型なし（TYPELESS）") };
+        public string KindText => Kind switch { 'f' => L("float（FLOAT・UNORM・SNORM）"), 'i' => "int" + Paren("SINT"), 'u' => "uint" + Paren("UINT"), _ => L("型なし（TYPELESS）") };
 
         public static FormatInfo? Of(long? value)
         {

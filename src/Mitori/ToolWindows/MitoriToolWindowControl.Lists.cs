@@ -51,7 +51,7 @@ namespace Mitori.ToolWindows
                     if (version == listVersion)
                     {
                         lastLists = result;
-                        ListStatusText.Text = (result.Message ?? "") + $"　{result.ElapsedMilliseconds:F0} ms";
+                        ListStatusText.Text = (result.Message ?? "") + $"{Gap}{result.ElapsedMilliseconds:F0} ms";
                         ListSceneGraphButton.IsEnabled = result.SceneGraph is not null;
                         ApplyListFilter();
                     }
@@ -134,7 +134,7 @@ namespace Mitori.ToolWindows
             ThreadHelper.ThrowIfNotOnUIThread();
             if (ProjectList.SelectedItem is ProjectListViewRow row)
             {
-                ListDetailText.Text = $"{row.Row.FunctionName}（{row.Place}）: {row.Text}" + (row.Row.Note.Length > 0 ? "\n" + row.Row.Note : "");
+                ListDetailText.Text = $"{row.Row.FunctionName}{Paren(row.Place)}: {row.Text}" + (row.Row.Note.Length > 0 ? "\n" + row.Row.Note : "");
             }
         }
 
@@ -173,7 +173,7 @@ namespace Mitori.ToolWindows
             }
 
             public ProjectListRow Row { get; }
-            public string Mark => Row.IsWarning ? "!" : Row.Note.Length > 0 ? L("・") : "";
+            public string Mark => Row.IsWarning ? "!" : Row.Note.Length > 0 ? Bullet : "";
             public string StateName => Row.IsWarning ? "Note" : "";
             public string Tip => Row.Note.Length > 0 ? Row.Note : L("ダブルクリックでその行へ");
             public string Group => Row.Group;

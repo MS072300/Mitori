@@ -111,7 +111,7 @@ namespace Mitori.ToolWindows
             }
 
             var info = row.Info;
-            PipelineDetailText.Text = $"{info.Function}（{FileAndLine(info.Location)}）　{info.ShaderText}"
+            PipelineDetailText.Text = $"{info.Function}{Paren(FileAndLine(info.Location))}{Gap}{info.ShaderText}"
                 + (info.RootSignatureText.Length > 0 ? F($"　ルートシグネチャ: {info.RootSignatureText}") : "");
             var onlyProblems = PipelineProblemsOnlyBox.IsChecked == true;
             PipelineRowList.ItemsSource = info.Rows

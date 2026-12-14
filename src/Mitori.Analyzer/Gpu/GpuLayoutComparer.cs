@@ -555,7 +555,7 @@ internal static class GpuLayoutComparer
         {
             info.State = GpuMatchState.Note;
             var note = info.Rows.First(r => r.State is GpuRowState.Note or GpuRowState.Unused);
-            info.Summary = F($"一致（気をつけること: {((note.State == GpuRowState.Unused ? F($"{note.Cpp} はシェーダーから読まれない") : note.Note.Split('（')[0]))}）");
+            info.Summary = F($"一致（気をつけること: {((note.State == GpuRowState.Unused ? F($"{note.Cpp} はシェーダーから読まれない") : note.Note.Split('（', '(')[0]))}）");
         }
         else
         {

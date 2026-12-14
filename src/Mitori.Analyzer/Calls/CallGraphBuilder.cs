@@ -461,7 +461,7 @@ internal static class CallGraphBuilder
                 notes.Add(F($"↓ ほか {callees} 件"));
             }
 
-            node.Attributes["detail"] = string.Join("　", notes);
+            node.Attributes["detail"] = string.Join(Gap, notes);
             graph.Nodes.Add(node);
         }
 

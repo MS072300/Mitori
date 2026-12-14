@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -135,7 +135,7 @@ namespace Mitori.Diagrams
                 facts.Add(F($"名前空間 {d.Namespace}"));
             }
 
-            AddText(string.Join("　", facts), opacity: 0.8);
+            AddText(string.Join(Gap, facts), opacity: 0.8);
             AddText(d.Size is { } size
                 ? F($"sizeof {size} バイト・alignof {d.Alignment}（x64・MSVC の規則）")
                 : L("大きさ: 決まらない（テンプレートなど）"), opacity: 0.8);
@@ -144,12 +144,12 @@ namespace Mitori.Diagrams
             if (d.Location is { } location)
             {
                 actions.Inlines.Add(Link(L("定義へ移動"), () => NavigateRequested?.Invoke(location)));
-                actions.Inlines.Add(new Run($"（{Place(location)}）"));
+                actions.Inlines.Add(new Run(Paren(Place(location))));
             }
 
             if (!isCenter)
             {
-                actions.Inlines.Add(new Run("　"));
+                actions.Inlines.Add(new Run(Gap));
                 actions.Inlines.Add(Link(L("このクラスを中心に描き直す"), () => CenterRequested?.Invoke(d.Key)));
             }
 
@@ -175,7 +175,7 @@ namespace Mitori.Diagrams
 
                 if (c.Container is { } container)
                 {
-                    line.Inlines.Add(new Run("　" + container));
+                    line.Inlines.Add(new Run(Gap + container));
                 }
 
                 if (!string.IsNullOrEmpty(c.LineText))
@@ -203,7 +203,7 @@ namespace Mitori.Diagrams
                     line.Inlines.Add(new Run(u.Container));
                 }
 
-                line.Inlines.Add(new Run($"　×{u.Count}"));
+                line.Inlines.Add(new Run($"{Gap}×{u.Count}"));
             }
 
             // ---- メンバ（図では件数を絞っているので、ここでは全部） ----
@@ -245,12 +245,12 @@ namespace Mitori.Diagrams
 
                 if (!string.IsNullOrEmpty(link.Note))
                 {
-                    line.Inlines.Add(new Run($"　{link.Note}") { FontSize = 11 });
+                    line.Inlines.Add(new Run(Gap + link.Note) { FontSize = 11 });
                 }
 
                 if (link.Location is { } at)
                 {
-                    line.Inlines.Add(new Run("　"));
+                    line.Inlines.Add(new Run(Gap));
                     line.Inlines.Add(Link(Place(at), () => NavigateRequested?.Invoke(at)));
                 }
             }

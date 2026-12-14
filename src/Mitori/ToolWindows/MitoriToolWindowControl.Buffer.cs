@@ -145,7 +145,7 @@ namespace Mitori.ToolWindows
 
                 var problems = report.Rows.Count(r => r.Level == 3);
                 var warnings = report.Rows.Count(r => r.Level == 2);
-                var counts = report.Counts.Count == 0 ? L("印の付く値はありません") : string.Join("、", report.Counts.Select(c => $"{c.Key} {c.Value}"));
+                var counts = report.Counts.Count == 0 ? L("印の付く値はありません") : string.Join(L("、"), report.Counts.Select(c => $"{c.Key} {c.Value}"));
                 var lines = new List<string>
                 {
                     F($"{data.ElementType} × {data.Values.Length} 個（1 つ {data.ElementSize} バイト・0x{data.Address:X}）  × {problems}・! {warnings}（{counts}）"),
@@ -311,7 +311,7 @@ namespace Mitori.ToolWindows
             {
                 3 => "×",
                 2 => "!",
-                1 => L("・"),
+                1 => Bullet,
                 _ => "",
             };
         }

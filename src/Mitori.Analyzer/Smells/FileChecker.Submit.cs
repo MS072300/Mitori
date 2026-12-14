@@ -154,7 +154,7 @@ internal sealed partial class FileChecker
                 Reason = F($"コードの文字列・.obj・.mtl・シェーダーの #include・.vcxproj のどこにも、名前（拡張子なしの名前・入っているフォルダの名前も）が出てこない。要らなければ消すと、提出物・リポジトリが軽くなる。名前を実行中に組み立てて読んでいる（\"enemy\" + std::to_string(i) + \".png\" など）なら使っているので、この件は出さないにする。"),
                 Path = group.Key,
                 Key = "junk|unused|" + folder.Relative(group.Key),
-                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = L("ファイル"), Text = $"{folder.Relative(f)}（{FormatSize(new FileInfo(f).Length)}）", Path = f }).ToList(),
+                Evidence = items.Take(MaxEvidence).Select(f => new SmellEvidence { Kind = L("ファイル"), Text = folder.Relative(f) + Paren(FormatSize(new FileInfo(f).Length)), Path = f }).ToList(),
             });
         }
     }

@@ -83,7 +83,7 @@ namespace Mitori.ToolWindows
 
                     if (info.IsFinal)
                     {
-                        text += "（final）";
+                        text += Paren("final");
                     }
 
                     if (info.MissingOverrideKeyword)

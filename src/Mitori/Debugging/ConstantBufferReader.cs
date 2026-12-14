@@ -140,7 +140,8 @@ namespace Mitori.Debugging
             var baseAddress = $"((const char*)&({instance}))";
             foreach (var row in rows)
             {
-                if (row.State is GpuRowState.Size || row.Hlsl.StartsWith("（", StringComparison.Ordinal))
+                // HLSL の側が「（すき間）」の行（英語では "(gap)"）は、GPU が読む値が無い。
+                if (row.State is GpuRowState.Size || row.Hlsl.StartsWith("（", StringComparison.Ordinal) || row.Hlsl.StartsWith("(", StringComparison.Ordinal))
                 {
                     continue;
                 }

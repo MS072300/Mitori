@@ -55,6 +55,17 @@ namespace Mitori.Localization
 
         public static bool IsJapanese => language == Japanese;
 
+        /// <summary>
+        /// 行頭の印（参考・箇条書き）。<c>L("・")</c> は区切り（英語では ", "）なので、印にはこちらを使う。
+        /// </summary>
+        public static string Bullet => IsJapanese ? "・" : "•";
+
+        /// <summary>補足のかっこ。日本語は全角の（）、英語は前に空白を置いた半角の ( )。</summary>
+        public static string Paren(string text) => IsJapanese ? "（" + text + "）" : " (" + text + ")";
+
+        /// <summary>項目どうしの間（日本語は全角の空白、英語は半角 2 つ）。</summary>
+        public static string Gap => IsJapanese ? "\u3000" : "  ";
+
         /// <summary>英語にしようとして見つからなかった文（開発用）。</summary>
         public static HashSet<string> Missing { get; } = new HashSet<string>(StringComparer.Ordinal);
 

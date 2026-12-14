@@ -168,7 +168,7 @@ internal static class NanSourceFinder
                                 rows.Add(new NanSourceRow
                                 {
                                     Kind = "trace",
-                                    FunctionName = $"{span.Name}（{local}）",
+                                    FunctionName = span.Name + Paren(local),
                                     Location = new SourceLocation { FilePath = span.FilePath, Line = l, Column = 1 },
                                     Text = lines0[l - 1].Trim(),
                                     Risk = RiskOf(previous),

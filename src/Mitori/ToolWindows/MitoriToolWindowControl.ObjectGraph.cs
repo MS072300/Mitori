@@ -152,7 +152,7 @@ namespace Mitori.ToolWindows
             {
                 ObjectFindingLevel.Problem => "×",
                 ObjectFindingLevel.Warning => "!",
-                _ => L("・"),
+                _ => Bullet,
             };
 
             public string Message => Finding.Message;
