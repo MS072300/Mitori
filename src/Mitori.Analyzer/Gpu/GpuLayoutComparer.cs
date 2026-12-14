@@ -225,11 +225,15 @@ internal static class GpuLayoutComparer
 
         private Dictionary<long, GpuLeaf>? leaves;
         private Dictionary<string, long>? labelStarts;
+        private Dictionary<string, long>? pathStarts;
 
         public Dictionary<long, GpuLeaf> Leaves => leaves ??= BuildLeaves(Runs);
 
         /// <summary>メンバ（配列は要素ごと）の呼び名 → 始まりの位置。</summary>
         public Dictionary<string, long> LabelStarts => labelStarts ??= BuildLabelStarts(Runs);
+
+        /// <summary>メンバの名前（数値の配列は配列ごと。"padding[0]" ではなく "padding"）→ 始まりの位置。</summary>
+        public Dictionary<string, long> PathStarts => pathStarts ??= BuildPathStarts(Runs);
     }
 
     private static Dictionary<long, GpuLeaf> BuildLeaves(IEnumerable<GpuRun> runs)
@@ -255,6 +259,17 @@ internal static class GpuLayoutComparer
             {
                 map.TryAdd(leaf.Label, leaf.Offset);
             }
+        }
+
+        return map;
+    }
+
+    private static Dictionary<string, long> BuildPathStarts(IEnumerable<GpuRun> runs)
+    {
+        var map = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var run in runs.Where(r => r.Count > 0))
+        {
+            map[run.Path] = map.TryGetValue(run.Path, out var start) ? Math.Min(start, run.Offset) : run.Offset;
         }
 
         return map;
@@ -410,17 +425,20 @@ internal static class GpuLayoutComparer
                     : null,
             };
 
-            // 同じ範囲にある C++ のメンバ。
+            // 同じ範囲にある C++ のメンバ。数値の配列は要素ごとでなく 1 つ（"float[3] padding"）。
             var overlapping = cpp.Runs
                 .SelectMany(r => r.Leaves())
                 .Where(c => c.Offset < end && c.Offset + c.Size > start)
-                .Select(c => $"{c.Run.TypeText} {c.Label}")
+                .Select(c => $"{c.Run.TypeText} {c.Run.Path}")
                 .Distinct()
                 .ToList();
             row.Cpp = CollapseLabels(overlapping);
 
             // C++ のメンバの途中から始まっている（float3 の後の float3 で、C++ だけ詰めている など）なら、数値の位置が合っていてもずれ。
-            var startsInside = cppLeaves.TryGetValue(start, out var head) && cpp.LabelStarts[head.Label] != start;
+            // ただし、C++ で 1 つにまとめた小さな構造体（ambient）の中のメンバ（HLSL の ambient.intensity）は、途中にあって当たり前。
+            var startsInside = cppLeaves.TryGetValue(start, out var head)
+                && cpp.LabelStarts[head.Label] != start
+                && !group.Key.StartsWith(head.Run.Path + ".", StringComparison.Ordinal);
             var missing = leaves.Where(l => !cppLeaves.ContainsKey(l.Offset)).ToList();
             var wrong = leaves.Where(l => cppLeaves.TryGetValue(l.Offset, out var c) && (c.Size != l.Size || !Compatible(l.Kind, c.Kind))).ToList();
             var byName = FindByName(cpp, group.Key);
@@ -622,21 +640,47 @@ internal static class GpuLayoutComparer
     /// 同じ名前の C++ のメンバの、最初の数値。いちばん内側の名前と、[] の添字の並びが同じもの（"pointLights[1].color" と "pointLights[1].color"）。
     /// 名前が同じものが無ければ、片方がもう片方を含むもの（world と matWorld）を、1 つに決まるときだけ使う。
     /// </summary>
+    /// <remarks>
+    /// 名前はメンバの名前（<see cref="GpuRun.Path"/>）で比べる。数値 1 つずつの呼び名（<see cref="GpuLeaf.Label"/>）で比べると、
+    /// C++ の <c>float padding[3]</c> は "padding[0]"・"padding[1]"… になり、HLSL の <c>float3 padding</c> と添字の数が合わない。
+    /// すると同じ名前が見つからず、名前を含むだけの別のメンバ（cameraPadding）を選んで「ずれ」にしてしまう。
+    /// <para>
+    /// HLSL の "ambient.color" のように親があるときは、C++ の同じ親の中で探す。C++ の側で親そのものが 1 つのメンバに
+    /// まとめてある（Vector3 + float の AmbientLightData → "ambient"）なら、名前では決めずに位置で比べる。
+    /// どちらでもないと、別の親の同じ名前（"directional.color"）を選んで「ずれ」にしてしまう。
+    /// </para>
+    /// </remarks>
     private static GpuLeaf? FindByName(Candidate cpp, string hlslPath)
     {
         var target = Normalize(LastName(hlslPath));
         var indexes = Indexes(hlslPath);
-        var sameIndexes = cpp.LabelStarts.Keys.Where(label => Indexes(label) == indexes).ToList();
+        var sameIndexes = cpp.PathStarts.Keys.Where(path => Indexes(path) == indexes).ToList();
 
-        var exact = sameIndexes.Where(label => Normalize(LastName(label)) == target).ToList();
-        var chosen = exact.Count >= 1 ? exact.OrderBy(label => label == hlslPath ? 0 : 1).First() : null;
+        var parent = ParentPath(hlslPath);
+        if (parent.Length > 0)
+        {
+            if (cpp.PathStarts.ContainsKey(parent))
+            {
+                return null;
+            }
+
+            // 親の名前が C++ と違う（HLSL は sun、C++ は sunLight など）ときは、今までどおり全体から探す。
+            var inParent = sameIndexes.Where(path => path.StartsWith(parent + ".", StringComparison.Ordinal)).ToList();
+            if (inParent.Count > 0)
+            {
+                sameIndexes = inParent;
+            }
+        }
+
+        var exact = sameIndexes.Where(path => Normalize(LastName(path)) == target).ToList();
+        var chosen = exact.Count >= 1 ? exact.OrderBy(path => path == hlslPath ? 0 : 1).First() : null;
         if (chosen is null)
         {
-            var similar = sameIndexes.Where(label => SameName(target, Normalize(LastName(label)))).ToList();
+            var similar = sameIndexes.Where(path => SameName(target, Normalize(LastName(path)))).ToList();
             chosen = similar.Count == 1 ? similar[0] : null;
         }
 
-        return chosen is null ? null : cpp.Leaves[cpp.LabelStarts[chosen]];
+        return chosen is null ? null : cpp.Leaves[cpp.PathStarts[chosen]];
     }
 
     private static string Indexes(string path) => string.Concat(Regex.Matches(path, @"\[\d+\]").Select(m => m.Value));
@@ -650,7 +694,14 @@ internal static class GpuLayoutComparer
 
     private static string StripIndexes(string path) => Regex.Replace(path, @"\[\d+\]", "");
 
-    /// <summary>"Vector3 a, float pad[0], float pad[1]" → "Vector3 a, float pad[0..1]" のように、配列の続きを縮める。</summary>
+    /// <summary>"pointLights[1].color" → "pointLights[1]"、"color" → ""。</summary>
+    private static string ParentPath(string path)
+    {
+        var dot = path.LastIndexOf('.');
+        return dot < 0 ? "" : path.Substring(0, dot);
+    }
+
+    /// <summary>4 個までは全部、それより多ければ先頭の 3 個と「ほか n」。</summary>
     private static string CollapseLabels(List<string> labels)
     {
         if (labels.Count <= 4)

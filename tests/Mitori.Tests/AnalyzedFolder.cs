@@ -1,5 +1,6 @@
 using Mitori.Analyzer;
 using Mitori.Protocol;
+using Mitori.Protocol.Gpu;
 using Mitori.Protocol.Indexing;
 using Mitori.Protocol.Smells;
 
@@ -46,10 +47,22 @@ public abstract class AnalyzedFolder : IAsyncLifetime
         Smells = await service.CheckSmellsAsync(new SmellRequest(), CancellationToken.None);
     }
 
+    /// <summary>「GPU」タブと同じ比較（フォルダの下の .hlsl と、索引の C++ の構造体）。</summary>
+    public Task<GpuLayoutResult> CompareGpuLayoutsAsync() =>
+        service!.GetGpuLayoutsAsync(new GpuLayoutRequest(), CancellationToken.None);
+
     public Task DisposeAsync()
     {
         service?.Dispose();
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>シェーダーのバッファと C++ の構造体（Fixtures/Gpu）。</summary>
+public sealed class GpuFolder : AnalyzedFolder
+{
+    public GpuFolder() : base("Gpu")
+    {
     }
 }
 
