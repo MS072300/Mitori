@@ -3,7 +3,7 @@
   <Metadata>
     <Identity Id="Mitori.c8a1ebc3-128a-49f7-896b-8fcc8adce3fd" Version="0.1.0" Language="en-US" Publisher="Mitori" />
     <DisplayName>Mitori</DisplayName>
-    <Description xml:space="preserve">Diagrams, debugger views and pre-submission checks for C++ (especially DirectX 12 games). English and Japanese.</Description>
+    <Description xml:space="preserve">See your C++ code as class diagrams, call graphs and flowcharts. Read matrices, vertex buffers and live objects at a breakpoint. Catch DirectX 12 pipeline and shader mismatches, leaks and Release-only bugs, and check that the project builds on another PC before you submit it. Runs locally and never edits your code. English and Japanese.</Description>
     <License>LICENSE.txt</License>
     <Icon>Resources\Mitori.png</Icon>
     <PreviewImage>Resources\Mitori.png</PreviewImage>

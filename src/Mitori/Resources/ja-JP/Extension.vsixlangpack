@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日本語の Visual Studio の「拡張機能の管理」に出る名前と説明。VSIX の ja-JP フォルダに入れる。 -->
+<VsixLanguagePack Version="1.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema-lp/2010">
+  <LocalizedName>Mitori</LocalizedName>
+  <LocalizedDescription>C++ のコードをクラス図・呼び出し図・フローチャートで見る。ブレークポイントで止めたときの行列・頂点バッファ・オブジェクトを読み解く。DirectX 12 のパイプラインとシェーダーの食い違い、リーク、Release でだけ壊れる所を見つけ、提出の前に別の PC でビルドできるかを確かめる。解析は手元だけで行い、コードは書き換えない。日本語・英語に対応。</LocalizedDescription>
+  <License>LICENSE.txt</License>
+</VsixLanguagePack>
