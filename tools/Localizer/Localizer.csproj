@@ -5,7 +5,7 @@
       Localizer rewrite src/Mitori.Analyzer   日本語の文字列を L()・F() で包む
       Localizer xaml src/Mitori/ToolWindows/MitoriToolWindowControl.xaml
       Localizer extract                       en.json に鍵を足す・使っていない鍵を出す
-    詳しくは docs/localization.md。
+    詳しくは docs/development.ja.md の「言葉の切り替え」。
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

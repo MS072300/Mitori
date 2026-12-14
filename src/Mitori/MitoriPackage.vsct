@@ -24,6 +24,7 @@
       <!-- エディタの右クリック > Mitori: カーソル位置を追跡 -->
       <Button guid="guidMitoriCommandSet" id="cmdidTrackSymbol" priority="0x0100" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: カーソル位置を追跡</ButtonText>
         </Strings>
@@ -32,6 +33,7 @@
       <!-- エディタの右クリック > Mitori: クラス図を表示 -->
       <Button guid="guidMitoriCommandSet" id="cmdidShowClassDiagram" priority="0x0110" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: クラス図を表示</ButtonText>
         </Strings>
@@ -40,6 +42,7 @@
       <!-- エディタの右クリック > Mitori: 仮想関数とメモリ配置を表示 -->
       <Button guid="guidMitoriCommandSet" id="cmdidInspectClass" priority="0x0120" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: 仮想関数とメモリ配置を表示</ButtonText>
         </Strings>
@@ -48,6 +51,7 @@
       <!-- エディタの右クリック > Mitori: 呼び出しグラフを表示 -->
       <Button guid="guidMitoriCommandSet" id="cmdidShowCallGraph" priority="0x0115" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: 呼び出しグラフを表示</ButtonText>
         </Strings>
@@ -56,6 +60,7 @@
       <!-- エディタの右クリック > Mitori: フローチャートを表示 -->
       <Button guid="guidMitoriCommandSet" id="cmdidShowFlowchart" priority="0x0116" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: フローチャートを表示</ButtonText>
         </Strings>
@@ -64,6 +69,7 @@
       <!-- エディタの右クリック > Mitori: #include グラフを表示 -->
       <Button guid="guidMitoriCommandSet" id="cmdidShowIncludeGraph" priority="0x0125" type="Button">
         <Parent guid="guidMitoriCommandSet" id="MitoriEditorContextGroup" />
+        <CommandFlag>TextChanges</CommandFlag>
         <Strings>
           <ButtonText>Mitori: #include グラフを表示</ButtonText>
         </Strings>

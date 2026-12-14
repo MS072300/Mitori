@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Localizer;
 
-// 言葉の切り替えの道具。docs/localization.md を参照。
+// 言葉の切り替えの道具。docs/development.ja.md の「言葉の切り替え」を参照。
 var repo = FindRepositoryRoot();
 if (args.Length == 0)
 {

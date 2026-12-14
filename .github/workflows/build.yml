@@ -17,6 +17,10 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v2
 
+      # 画面・解析の結果に出す文に、英語の抜けが無いか（docs/development.md の「言葉の切り替え」）
+      - name: translations
+        run: dotnet run --project tools/Localizer -c Release -- check
+
       # 解析サーバーの自動テスト（Fixtures の C++ を libclang で本当に解析する）
       - name: test
         run: dotnet test tests/Mitori.Tests -c Release -p:TreatWarningsAsErrors=true

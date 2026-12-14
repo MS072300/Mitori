@@ -810,7 +810,7 @@ internal sealed partial class FileChecker
                 Key = "submit|uncommitted|" + git.Root,
                 Evidence = changes.Take(MaxEvidence).Select(c => new SmellEvidence
                 {
-                    Kind = c.Status switch { "??" => L("新しい"), "M" or "MM" or "AM" => L("変更"), "D" => L("削除"), "A" => L("add 済み"), _ => c.Status },
+                    Kind = c.Status switch { "??" => L("新しい"), "M" or "MM" or "AM" => L("変更"), "D" => L("削除済み"), "A" => L("add 済み"), _ => c.Status },
                     Text = Path.GetRelativePath(git.Root, c.Path),
                     Path = c.Path,
                 }).ToList(),

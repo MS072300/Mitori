@@ -50,6 +50,10 @@
   <ItemGroup>
     <VSCTCompile Include="MitoriPackage.vsct" ResourceName="Menus.ctmenu" />
     <None Include="source.extension.vsixmanifest" SubType="Designer" />
+    <!-- Marketplace と「拡張機能の管理」に出るアイコンと使用許諾 -->
+    <Content Include="Resources\Mitori.png" IncludeInVSIX="true" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" TargetPath="LICENSE.txt" IncludeInVSIX="true" />
+    <Content Include="..\..\third_party\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" TargetPath="THIRD-PARTY-NOTICES.txt" IncludeInVSIX="true" />
   </ItemGroup>
 
   <!--

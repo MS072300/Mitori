@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/vsix-publish",
+  "categories": [ "coding", "debugging", "visualization" ],
+  "identity": {
+    "internalName": "Mitori"
+  },
+  "overview": "overview.md",
+  "priceCategory": "free",
+  "publisher": "REPLACE-WITH-PUBLISHER-ID",
+  "private": false,
+  "qna": true,
+  "repo": "REPLACE-WITH-GITHUB-REPOSITORY-URL"
+}

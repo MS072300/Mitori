@@ -1,5 +1,6 @@
 using System.ComponentModel.Design;
 using Microsoft.VisualStudio.Shell;
+using static Mitori.Localization.Text;
 using Task = System.Threading.Tasks.Task;
 
 namespace Mitori.ToolWindows
@@ -17,7 +18,8 @@ namespace Mitori.ToolWindows
             }
 
             var id = new CommandID(PackageGuids.CommandSet, PackageIds.InspectClass);
-            commandService.AddCommand(new MenuCommand((_, _) => Execute(package), id));
+            // メニューの文字は vsct の日本語を鍵にして、選んだ言葉にする（vsct 側に TextChanges）。
+            commandService.AddCommand(new OleMenuCommand((_, _) => Execute(package), id) { Text = L("Mitori: 仮想関数とメモリ配置を表示") });
         }
 
         private static void Execute(MitoriPackage package)
