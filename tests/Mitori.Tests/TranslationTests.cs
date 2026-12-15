@@ -7,6 +7,7 @@ namespace Mitori.Tests;
 /// 英語の表（src/Mitori.Protocol/Localization/en.json）。
 /// 鍵がコードのどこにも無い・英語が無い、は tools/Localizer の check で見る（CI でも動く）。
 /// </summary>
+[Collection(LanguageSwitching.Name)]
 public sealed partial class TranslationTests
 {
     [Fact]
