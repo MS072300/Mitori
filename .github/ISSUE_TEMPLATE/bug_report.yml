@@ -6,8 +6,8 @@ body:
     attributes:
       value: |
         日本語でも英語でも書けます。You can write in Japanese or English.
-        Mitori の「使い方」タブの「不具合・要望を送る」から開くと、バージョンなどが入った状態になります。
-        Opening this from "Report a bug or request" in Mitori's Guide tab fills in the versions for you.
+        Mitori の「使い方」タブの一番下の「不具合を報告する」から開くと、バージョンなどが入った状態になります。
+        Opening this from "Report a bug" at the bottom of Mitori's Guide tab fills in the versions for you.
 
   - type: dropdown
     id: feature
