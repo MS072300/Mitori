@@ -285,6 +285,7 @@
   "{0} → {1}（ぐるっと回って戻る）": "{0} → {1} (goes around and comes back)",
   "フォルダ {0} 個・線 {1} 本。互いに #include し合うフォルダはありません。": "{0} folders, {1} lines. No folders #include each other.",
   "フォルダ {0} 個・線 {1} 本。互いに #include し合うフォルダが {2} 組あります（橙の枠）。": "{0} folders, {1} lines. {2} pairs of folders #include each other (orange frame).",
+  " {0} の include と src は、同じ名前のフォルダを 1 つにまとめています。": " In {0}, folders with the same name under include and src are shown as one.",
   "外: {0}": "Outside: {0}",
   "（上のフォルダ）": "(parent folder)",
   "{0} の #include グラフ": "#include graph of {0}",

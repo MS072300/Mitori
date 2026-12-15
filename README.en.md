@@ -383,8 +383,11 @@ Files the current file `#include`s (below) and files that `#include` the current
 
 How to use: press "Folder dependencies" in the "#include" tab (the cursor position does not matter; the index must be built).
 
-- Folders are counted from the .sln folder and split down to the number of levels in the box next to it (1 level = `Engine`, `Game`; 2 levels = `Engine/Graphics`, `Engine/Audio`). Files directly in the .sln folder are "(root)".
-- "Outside folders too": also shows folders outside the .sln folder (`External`, an engine, etc.) as "outside: …".
+- Folders are counted from the .sln folder and split down to the number of levels in the box next to it (1 level = `Engine`, `Game`; 2 levels = `Engine/Graphics`, `Engine/Audio`). Files directly in the .sln folder are "(top level)".
+- Folders that split headers into `include` and sources into `src` (`Engine/include/3d` and `Engine/src/3d`) become one group, `Engine/3d` (levels are counted after merging).
+  Otherwise every group appears twice, the thickest lines are just ".cpp reads its own header", and the layering gets buried.
+  They are merged only when the same folder has both `include` (`inc`, `includes`) and `src` (`source`, `sources`). The top line says when this happened.
+- "Outside folders too": also shows folders outside the .sln folder (`External`, an engine, etc.) as "Outside: …".
 - Boxes = folder and number of files (hover over a box for the file names). Numbers on lines = number of `#include` lines from that folder to that folder.
   Hover over a line to see which file and line each `#include` is (up to 6).
 - Folders that `#include` each other (`⇄`) and cycles of three or more folders get an orange frame and are written to "Mitori" in the Output window (`[Folder dependencies]`).

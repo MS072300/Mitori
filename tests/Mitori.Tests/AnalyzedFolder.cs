@@ -1,6 +1,7 @@
 using Mitori.Analyzer;
 using Mitori.Protocol;
 using Mitori.Protocol.Gpu;
+using Mitori.Protocol.Graphs;
 using Mitori.Protocol.Indexing;
 using Mitori.Protocol.Smells;
 
@@ -51,6 +52,10 @@ public abstract class AnalyzedFolder : IAsyncLifetime
     public Task<GpuLayoutResult> CompareGpuLayoutsAsync() =>
         service!.GetGpuLayoutsAsync(new GpuLayoutRequest(), CancellationToken.None);
 
+    /// <summary>「フォルダの依存」（.sln のフォルダ = Fixtures の下のこのフォルダから数えて depth 段）。</summary>
+    public Task<FolderGraphResult> BuildFolderGraphAsync(int depth) =>
+        service!.GetFolderGraphAsync(new FolderGraphRequest { Depth = depth }, CancellationToken.None);
+
     public Task DisposeAsync()
     {
         service?.Dispose();
@@ -62,6 +67,14 @@ public abstract class AnalyzedFolder : IAsyncLifetime
 public sealed class GpuFolder : AnalyzedFolder
 {
     public GpuFolder() : base("Gpu")
+    {
+    }
+}
+
+/// <summary>include と src に分けたエンジンと、src だけのツール（Fixtures/Folders）。</summary>
+public sealed class FoldersFolder : AnalyzedFolder
+{
+    public FoldersFolder() : base("Folders")
     {
     }
 }

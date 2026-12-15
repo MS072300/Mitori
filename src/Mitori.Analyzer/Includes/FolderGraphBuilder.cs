@@ -11,8 +11,17 @@ namespace Mitori.Analyzer.Includes;
 /// 互いに #include し合っているフォルダ（Engine が Game を、Game が Engine を）は橙の枠にして、Cycles に出す。
 /// エンジンとゲームのように「下の層が上の層を知らない」はずの分け方が崩れていないかを見るためのもの。
 /// </summary>
+/// <remarks>
+/// ヘッダとソースを include と src に分けたフォルダ（Engine/include/3d と Engine/src/3d）は、同じまとまり（Engine/3d）にする。
+/// 分けたままだと、まとまりがすべて 2 つずつ出て、いちばん太い線が「.cpp が自分のヘッダを読む」（src/3d → include/3d）になり、
+/// 見たい層の関係（3d → math）が埋もれるため。同じフォルダに include と src の両方があるときだけまとめる
+/// （src しか無いなら、src はふつうのフォルダとして残す。無いフォルダ名を出さないため）。
+/// </remarks>
 internal static class FolderGraphBuilder
 {
+    private static readonly HashSet<string> HeaderFolders = new(StringComparer.OrdinalIgnoreCase) { "include", "includes", "inc" };
+    private static readonly HashSet<string> SourceFolders = new(StringComparer.OrdinalIgnoreCase) { "src", "source", "sources" };
+
     private static string RootFolder => L("（直下）");
 
     public static FolderGraphResult Build(ProjectIndex project, FolderGraphRequest request, CancellationToken cancellationToken)
@@ -40,6 +49,7 @@ internal static class FolderGraphBuilder
             var counts = new Dictionary<(string From, string To), int>();
             var examples = new Dictionary<(string From, string To), List<string>>();
             var seen = new HashSet<(string, string, int)>();
+            var split = new SplitFolders(root);
 
             foreach (var include in project.Includes)
             {
@@ -49,8 +59,8 @@ internal static class FolderGraphBuilder
                     continue;
                 }
 
-                var from = FolderOf(root, include.From, depth, request.ShowOutside);
-                var to = FolderOf(root, include.To, depth, request.ShowOutside);
+                var from = FolderOf(root, include.From, depth, request.ShowOutside, split);
+                var to = FolderOf(root, include.To, depth, request.ShowOutside, split);
                 if (from is null || to is null)
                 {
                     continue;
@@ -130,6 +140,10 @@ internal static class FolderGraphBuilder
             result.Message = result.Cycles.Count == 0
                 ? F($"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダはありません。")
                 : F($"フォルダ {graph.Nodes.Count} 個・線 {graph.Edges.Count} 本。互いに #include し合うフォルダが {result.Cycles.Count} 組あります（橙の枠）。");
+            if (split.Merged.Count > 0)
+            {
+                result.Message += F($" {(string.Join(L("・"), split.Merged.OrderBy(m => m, StringComparer.OrdinalIgnoreCase)))} の include と src は、同じ名前のフォルダを 1 つにまとめています。");
+            }
             result.Succeeded = true;
             return result;
         }
@@ -150,7 +164,7 @@ internal static class FolderGraphBuilder
     }
 
     /// <summary>ファイルのフォルダ（.sln のフォルダから数えて depth 段目まで）。外なら "外: …"（出さないなら null）。</summary>
-    private static string? FolderOf(string root, string path, int depth, bool showOutside)
+    private static string? FolderOf(string root, string path, int depth, bool showOutside, SplitFolders split)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (directory is null)
@@ -176,7 +190,59 @@ internal static class FolderGraphBuilder
             return F($"外: {((outside.Count == 0 ? L("（上のフォルダ）") : string.Join("/", outside)))}");
         }
 
-        return string.Join("/", parts.Take(depth));
+        parts = split.Merge(parts);
+        return parts.Length == 0 ? RootFolder : string.Join("/", parts.Take(depth));
+    }
+
+    /// <summary>include と src に分けたフォルダを見つけて、その段を外す。</summary>
+    private sealed class SplitFolders
+    {
+        private readonly string root;
+        private readonly Dictionary<string, bool> hasBoth = new(StringComparer.OrdinalIgnoreCase);
+
+        public SplitFolders(string root) => this.root = root;
+
+        /// <summary>include と src をまとめたフォルダ（Engine。.sln のフォルダそのものなら「（直下）」）。</summary>
+        public HashSet<string> Merged { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>["Engine", "include", "3d"] → ["Engine", "3d"]（Engine に include と src の両方があるとき）。</summary>
+        public string[] Merge(string[] parts)
+        {
+            for (var i = 0; i < parts.Length; i++)
+            {
+                if (!HeaderFolders.Contains(parts[i]) && !SourceFolders.Contains(parts[i]))
+                {
+                    continue;
+                }
+
+                var parent = string.Join("/", parts.Take(i));
+                if (!hasBoth.TryGetValue(parent, out var both))
+                {
+                    hasBoth[parent] = both = HasBoth(i == 0 ? root : Path.Combine(root, Path.Combine(parts.Take(i).ToArray())));
+                }
+
+                if (both)
+                {
+                    Merged.Add(parent.Length == 0 ? RootFolder : parent);
+                    return parts.Take(i).Concat(parts.Skip(i + 1)).ToArray();
+                }
+            }
+
+            return parts;
+        }
+
+        private static bool HasBoth(string directory)
+        {
+            try
+            {
+                var names = Directory.EnumerateDirectories(directory).Select(Path.GetFileName).ToList();
+                return names.Any(n => n is not null && HeaderFolders.Contains(n)) && names.Any(n => n is not null && SourceFolders.Contains(n));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
     }
 
     /// <summary>強連結成分（互いに行き来できるフォルダのまとまり）に入っているフォルダ。</summary>
