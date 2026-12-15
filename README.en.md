@@ -68,16 +68,27 @@ If a button cannot be pressed, hover over it to see what enables it.
 ### Requirements
 
 - Visual Studio 2022 (17.x) or 2026 (18.x) (Community, Professional or Enterprise) with the "Desktop development with C++" workload.
-- .NET 10 Runtime (x64). The analysis server (`Mitori.Analyzer.exe`) does not include the runtime.
+- .NET 10 Runtime (x64), for the standard version (`Mitori.vsix`) only. The version with the runtime included does not need it (see "Two versions" below).
   Check with `dotnet --list-runtimes`: there should be a `Microsoft.NETCore.App 10.` line.
-  Without it, pressing a button shows "The analysis server needs the .NET 10 runtime" (install ".NET Runtime 10" x64 from the [download page](https://dotnet.microsoft.com/download/dotnet/10.0) and restart Visual Studio).
+  Without it, a bar at the top of the Mitori window says the .NET 10 runtime is not installed.
+  Install ".NET Runtime 10" x64 from the [download page](https://dotnet.microsoft.com/download/dotnet/10.0) and press "I installed it, check again" in the bar.
 
 LLVM is not required (the clang built-in headers are bundled).
+
+### Two versions
+
+| Version | Size | .NET 10 runtime | Available from |
+|---|---|---|---|
+| `Mitori.vsix` (standard) | about 45 MB | Install it yourself | Marketplace, GitHub Releases |
+| `Mitori-dotnet-included.vsix` (runtime included) | about 77 MB | Included; works with nothing else installed | GitHub Releases |
+
+The features are the same. Install one of them (the one installed later replaces the other).
+Choose the standard version if you can install the .NET 10 runtime, and the runtime-included version if you can't (on a school PC, for example) or aren't sure.
 
 ### Install
 
 - From the Visual Studio Marketplace: search for "Mitori" on the Browse tab of Extensions > Manage Extensions and press "Install" ("Download" in older versions); it is installed when you close Visual Studio.
-- From a `.vsix`: close all instances of Visual Studio and double-click `Mitori.vsix` from [GitHub Releases](https://github.com/MS072300/Mitori/releases/latest) (or one you built yourself, see [Development](docs/development.md)).
+- From a `.vsix`: close all instances of Visual Studio and double-click `Mitori.vsix` or `Mitori-dotnet-included.vsix` from [GitHub Releases](https://github.com/MS072300/Mitori/releases/latest) (or one you built yourself, see [Development](docs/development.md)).
   In the VSIX Installer, check the Visual Studio versions to install into and press "Install".
 
 Start Visual Studio and open the tool window with View > Other Windows > Mitori. If Mitori appears under Extensions > Manage Extensions > Installed, it is installed.

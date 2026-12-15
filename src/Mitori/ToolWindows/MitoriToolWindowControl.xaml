@@ -331,6 +331,9 @@
     </UserControl.Resources>
 
     <DockPanel Margin="6">
+        <!-- .NET 10 のランタイムが無いときだけ出す帯。中身は MitoriToolWindowControl.Runtime.cs で作る。 -->
+        <Border x:Name="RuntimeBanner" DockPanel.Dock="Top" Visibility="Collapsed" Padding="8,6" Margin="0,0,0,6"
+                BorderThickness="1" BorderBrush="Orange" CornerRadius="3" />
         <!-- 上のボタン。狭いウィンドウでも切れないよう折り返す。アイコンと余白は MitoriToolWindowControl.Navigation.cs で付ける。 -->
         <WrapPanel x:Name="Toolbar" DockPanel.Dock="Top">
             <Button x:Name="TrackButton" Content="{l:T 'カーソル位置を追跡'}" Padding="8,2" Click="TrackButton_Click"

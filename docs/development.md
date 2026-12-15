@@ -76,6 +76,14 @@ From the command line:
 
 This produces `src\Mitori\bin\Release\net48\Mitori.vsix`, which also contains the analysis server (the `Analyzer\` folder, including the clang headers).
 
+For the version with the runtime included (the analysis server bundled with .NET 10), run the following as well. It produces `Mitori-dotnet-included.vsix` (about 77 MB).
+
+```powershell
+& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" src\Mitori\Mitori.csproj -restore -p:Configuration=Release -p:DeployExtension=false -p:MitoriIncludeRuntime=true
+```
+
+Both are built into the same output folder, and the later build cleans up the earlier `.vsix`. If you need both, copy each one elsewhere after building it.
+
 ## Tests
 
 ```powershell
@@ -205,7 +213,8 @@ The headers are copied to `third_party/clang/<major>/include` and the version is
 2. Commit, push `main`, and make sure CI (`build`) passes.
 3. Push a tag with the same version: `git tag v0.1.0` and `git push origin v0.1.0`.
    `.github/workflows/release.yml` checks that the tag matches the manifest `Version` and that `CHANGELOG.md` has a `## 0.1.0` section,
-   runs the translation check, tests and Release build, and publishes a GitHub Release with `Mitori.vsix` and that changelog section.
+   runs the translation check, tests and Release build, and publishes a GitHub Release with `Mitori.vsix`, `Mitori-dotnet-included.vsix` and that changelog section.
+   Only the standard version (`Mitori.vsix`) goes to the Marketplace (an extension ID can be published only once).
 4. Marketplace: using `docs/marketplace/publishManifest.json` and `docs/marketplace/overview.md`, run
    `VsixPublisher.exe publish -payload Mitori.vsix -publishManifest docs/marketplace/publishManifest.json -personalAccessToken <PAT>`
    (`VsixPublisher.exe` is in `VSSDK\VisualStudioIntegration\Tools\Bin` of Visual Studio. Create the PAT in Azure DevOps with the Marketplace "Manage" scope).

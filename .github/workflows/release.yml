@@ -1,7 +1,9 @@
 name: release
 
 # v0.1.0 のようなタグを push すると、Release でビルドし、テストが通れば
-# GitHub の Releases に Mitori.vsix と変更履歴を載せる（docs/development.md の「公開の手順」）。
+# GitHub の Releases に 2 つの VSIX と変更履歴を載せる（docs/development.md の「公開の手順」）。
+#   Mitori.vsix                 … ふつうの版。使う人が .NET 10 のランタイムを入れておく。
+#   Mitori-dotnet-included.vsix … ランタイム入りの版。約 30 MB 大きいが、何も入れずに動く。
 on:
   push:
     tags: ["v*"]
@@ -56,8 +58,21 @@ jobs:
       - name: test
         run: dotnet test tests/Mitori.Tests -c Release -p:TreatWarningsAsErrors=true
 
+      # 2 つの版は同じ出力フォルダに作り、後から作る方が前の VSIX を片付けてしまうので、作るたびに dist へ写す。
       - name: vsix
-        run: msbuild Mitori.sln -restore -p:Configuration=Release -p:DeployExtension=false -p:TreatWarningsAsErrors=true -m -v:minimal
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          msbuild Mitori.sln -restore -p:Configuration=Release -p:DeployExtension=false -p:TreatWarningsAsErrors=true -m -v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src/Mitori/bin/Release/net48/Mitori.vsix dist/
+
+      - name: vsix with runtime
+        shell: pwsh
+        run: |
+          msbuild src/Mitori/Mitori.csproj -restore -p:Configuration=Release -p:DeployExtension=false -p:TreatWarningsAsErrors=true -p:MitoriIncludeRuntime=true -v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src/Mitori/bin/Release/net48/Mitori-dotnet-included.vsix dist/
 
       - name: publish
         shell: pwsh
@@ -65,5 +80,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          gh release create "${{ github.ref_name }}" src/Mitori/bin/Release/net48/Mitori.vsix `
+          gh release create "${{ github.ref_name }}" dist/Mitori.vsix dist/Mitori-dotnet-included.vsix `
             --title "Mitori $version" --notes-file release-notes.md --verify-tag

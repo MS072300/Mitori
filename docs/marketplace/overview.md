@@ -10,7 +10,7 @@ A Visual Studio extension for C++, especially DirectX 12 games. It turns code in
 
 - Visual Studio 2022 (17.x) / 2026 (18.x), x64, Community, Professional and Enterprise
 - English and Japanese UI (Tools > Options > Mitori > General)
-- No LLVM installation needed (clang's headers are bundled). The analysis server needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+- No LLVM installation needed (clang's headers are bundled). This version needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (Mitori tells you if it is missing). A version with the runtime included, which needs nothing else, is on [GitHub Releases](https://github.com/MS072300/Mitori/releases/latest)
 
 Open it from **View > Other Windows > Mitori**. The first tab, "Guide", lists what to press for each task.
 
@@ -84,7 +84,7 @@ C++（特に DirectX 12 のゲーム）のための Visual Studio 拡張機能�
 
 - Visual Studio 2022 (17.x) / 2026 (18.x)、x64、Community・Professional・Enterprise
 - 画面は日本語と英語（ツール > オプション > Mitori > General で切り替え）
-- LLVM は要りません（clang のヘッダを同梱）。解析サーバーに [.NET 10 ランタイム](https://dotnet.microsoft.com/download/dotnet/10.0) が要ります
+- LLVM は要りません（clang のヘッダを同梱）。この版は [.NET 10 ランタイム](https://dotnet.microsoft.com/download/dotnet/10.0) が要ります（無ければ Mitori が知らせます）。ランタイム入りで何も入れずに動く版は [GitHub の Releases](https://github.com/MS072300/Mitori/releases/latest) にあります
 
 **表示 > その他のウィンドウ > Mitori** で開きます。最初の「使い方」タブに、やりたいこと別にどこを押せばよいかが並んでいます。
 

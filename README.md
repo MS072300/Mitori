@@ -68,16 +68,27 @@ C++ のコード（特に DirectX 12 のゲーム）を図や一覧にし、デ�
 ### 必要なもの
 
 - Visual Studio 2022 (17.x) か 2026 (18.x)（Community・Professional・Enterprise）と、「C++ によるデスクトップ開発」ワークロード。
-- .NET 10 ランタイム（x64）。解析サーバー（`Mitori.Analyzer.exe`）はランタイムを同梱していない。
+- .NET 10 ランタイム（x64）。ふつうの版（`Mitori.vsix`）だけ。ランタイム入りの版なら要らない（下の「2 つの版」）。
   入っているかは `dotnet --list-runtimes` で `Microsoft.NETCore.App 10.` の行があるかで分かる。
-  無いと、ボタンを押したときに「.NET 10 のランタイムが要ります」と出る（[ダウンロード](https://dotnet.microsoft.com/download/dotnet/10.0) の「.NET Runtime 10」x64 を入れて、VS を起動し直す）。
+  無いと、Mitori のウィンドウの一番上に「.NET 10 のランタイムが入っていません」の帯が出る。
+  [ダウンロード](https://dotnet.microsoft.com/download/dotnet/10.0) の「.NET Runtime 10」x64 を入れて、帯の「入れたので、もう一度確かめる」を押す。
 
 LLVM は要らない（clang の組み込みヘッダを同梱している）。
+
+### 2 つの版
+
+| 版 | 大きさ | .NET 10 ランタイム | 入れられる所 |
+|---|---|---|---|
+| `Mitori.vsix`（ふつうの版） | 約 45 MB | 自分で入れておく | Marketplace・GitHub の Releases |
+| `Mitori-dotnet-included.vsix`（ランタイム入り） | 約 77 MB | 中に入っている。何も入れずに動く | GitHub の Releases |
+
+中身の機能は同じ。どちらか一方を入れる（後から入れた方に置き換わる）。
+.NET 10 のランタイムを入れてよいならふつうの版、学校の PC などで入れられない・よく分からないならランタイム入りの版。
 
 ### 入れる
 
 - Visual Studio Marketplace から: 「拡張機能 > 拡張機能の管理」の「参照」で「Mitori」を探して「インストール」（古い VS では「ダウンロード」）→ VS を閉じると入る。
-- `.vsix` から: [GitHub の Releases](https://github.com/MS072300/Mitori/releases/latest) の `Mitori.vsix`（または自分でビルドしたもの。[開発](docs/development.ja.md)）を、VS をすべて閉じてからダブルクリック。
+- `.vsix` から: [GitHub の Releases](https://github.com/MS072300/Mitori/releases/latest) の `Mitori.vsix` か `Mitori-dotnet-included.vsix`（または自分でビルドしたもの。[開発](docs/development.ja.md)）を、VS をすべて閉じてからダブルクリック。
   VSIX インストーラーで入れる VS にチェックを付けて「Install」。
 
 VS を起動し、「表示 > その他のウィンドウ > Mitori」でツールウィンドウを開く。「拡張機能 > 拡張機能の管理 > インストール済み」に Mitori が出ていれば入っている。

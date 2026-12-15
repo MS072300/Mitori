@@ -76,6 +76,14 @@ JSON-RPC のヘッダが壊れる（実際に起きた）。パイプは文字�
 
 `src\Mitori\bin\Release\net48\Mitori.vsix` ができる。解析サーバー（`Analyzer\` フォルダ。clang のヘッダも）も中に入っている。
 
+ランタイム入りの版（解析サーバーを .NET 10 ごと入れたもの）は、続けて次を打つ。`Mitori-dotnet-included.vsix` ができる（約 77 MB）。
+
+```powershell
+& "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" src\Mitori\Mitori.csproj -restore -p:Configuration=Release -p:DeployExtension=false -p:MitoriIncludeRuntime=true
+```
+
+同じ出力フォルダに作るので、後から作った方が前の `.vsix` を片付ける。両方要るなら、作るたびに別の場所へ写す。
+
 ## テスト
 
 ```powershell
@@ -204,7 +212,8 @@ winget install LLVM.LLVM
 2. コミットして `main` を push し、CI（`build`）が通ることを確かめる。
 3. 同じ版のタグを push する: `git tag v0.1.0`・`git push origin v0.1.0`。
    `.github/workflows/release.yml` が、タグとマニフェストの `Version` が同じか・`CHANGELOG.md` に `## 0.1.0` の節があるかを確かめ、
-   翻訳の確認・テスト・Release ビルドをして、`Mitori.vsix` とその版の変更履歴を GitHub の Releases に載せる。
+   翻訳の確認・テスト・Release ビルドをして、`Mitori.vsix`・`Mitori-dotnet-included.vsix` とその版の変更履歴を GitHub の Releases に載せる。
+   Marketplace に上げるのはふつうの版（`Mitori.vsix`）だけ（同じ ID の拡張機能は 1 つしか出せない）。
 4. Marketplace: `docs/marketplace/publishManifest.json` と `docs/marketplace/overview.md` を使い、
    `VsixPublisher.exe publish -payload Mitori.vsix -publishManifest docs/marketplace/publishManifest.json -personalAccessToken <PAT>`
    （`VsixPublisher.exe` は VS の `VSSDK\VisualStudioIntegration\Tools\Bin` にある。PAT は Azure DevOps で Marketplace の Manage を付けて作る）。

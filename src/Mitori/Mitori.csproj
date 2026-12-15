@@ -66,15 +66,35 @@
     <MitoriAnalyzerProject>$(MSBuildThisFileDirectory)..\Mitori.Analyzer\Mitori.Analyzer.csproj</MitoriAnalyzerProject>
   </PropertyGroup>
 
-  <Target Name="BuildMitoriAnalyzer" BeforeTargets="BeforeBuild">
+  <!--
+    ランタイム入りの版（MSBuild に MitoriIncludeRuntime=true を渡す）。
+    ふつうの版の解析サーバーは .NET 10 のランタイムを使う人の PC に頼る（小さいが、入れてもらう必要がある）。
+    こちらは解析サーバーを .NET 10 ごと出力して VSIX に入れる（約 30 MB 大きくなるが、何も入れずに動く）。
+    出力は Mitori-dotnet-included.vsix。拡張機能の ID は同じなので、どちらかを入れると、もう一方は置き換わる。
+
+    dotnet publish を別のプロセスで動かし、obj・bin も artifacts-path の指定で分ける。
+    同じ obj を使うと、ふつうの版の restore の結果（ランタイムを含まない）を上書きしてしまうため。
+  -->
+  <PropertyGroup Condition="'$(MitoriIncludeRuntime)' == 'true'">
+    <TargetVsixContainerName>Mitori-dotnet-included.vsix</TargetVsixContainerName>
+    <_MitoriRuntimeOutputDir>$(MSBuildThisFileDirectory)obj\$(Configuration)\analyzer-with-runtime\</_MitoriRuntimeOutputDir>
+  </PropertyGroup>
+
+  <Target Name="PublishMitoriAnalyzerWithRuntime" BeforeTargets="BeforeBuild" Condition="'$(MitoriIncludeRuntime)' == 'true'">
+    <RemoveDir Directories="$(_MitoriRuntimeOutputDir)publish" />
+    <Exec Command="dotnet publish &quot;$(MitoriAnalyzerProject)&quot; -c $(Configuration) -r win-x64 --self-contained -o &quot;$(_MitoriRuntimeOutputDir)publish&quot; --artifacts-path &quot;$(_MitoriRuntimeOutputDir)artifacts&quot; -nologo -v q" />
+  </Target>
+
+  <Target Name="BuildMitoriAnalyzer" BeforeTargets="BeforeBuild" Condition="'$(MitoriIncludeRuntime)' != 'true'">
     <MSBuild Projects="$(MitoriAnalyzerProject)" Targets="Build" Properties="Configuration=$(Configuration)">
       <Output TaskParameter="TargetOutputs" ItemName="_MitoriAnalyzerAssembly" />
     </MSBuild>
   </Target>
 
-  <Target Name="IncludeMitoriAnalyzerInVsix" BeforeTargets="GetVsixSourceItems" DependsOnTargets="BuildMitoriAnalyzer">
+  <Target Name="IncludeMitoriAnalyzerInVsix" BeforeTargets="GetVsixSourceItems" DependsOnTargets="BuildMitoriAnalyzer;PublishMitoriAnalyzerWithRuntime">
     <PropertyGroup>
-      <_MitoriAnalyzerOutputDir>@(_MitoriAnalyzerAssembly->'%(RootDir)%(Directory)')</_MitoriAnalyzerOutputDir>
+      <_MitoriAnalyzerOutputDir Condition="'$(MitoriIncludeRuntime)' != 'true'">@(_MitoriAnalyzerAssembly->'%(RootDir)%(Directory)')</_MitoriAnalyzerOutputDir>
+      <_MitoriAnalyzerOutputDir Condition="'$(MitoriIncludeRuntime)' == 'true'">$(_MitoriRuntimeOutputDir)publish\</_MitoriAnalyzerOutputDir>
     </PropertyGroup>
     <ItemGroup>
       <_MitoriAnalyzerFile Include="$(_MitoriAnalyzerOutputDir)**\*" Exclude="$(_MitoriAnalyzerOutputDir)**\*.pdb" />

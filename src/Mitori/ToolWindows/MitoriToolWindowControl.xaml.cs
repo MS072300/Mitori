@@ -122,6 +122,9 @@ namespace Mitori.ToolWindows
             // 「使い方」タブはタブのアイコンを使うので、その後に作る。MitoriToolWindowControl.Help.cs。
             InitializeNavigation();
             BuildHelp();
+
+            // .NET 10 のランタイムが無ければ、一番上に帯を出す。MitoriToolWindowControl.Runtime.cs。
+            CheckRuntime();
         }
 
         private void RebuildIndexButton_Click(object sender, RoutedEventArgs e)
