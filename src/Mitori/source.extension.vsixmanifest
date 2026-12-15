@@ -4,7 +4,10 @@
     <Identity Id="Mitori.c8a1ebc3-128a-49f7-896b-8fcc8adce3fd" Version="0.1.0" Language="en-US" Publisher="Mitori" />
     <DisplayName>Mitori</DisplayName>
     <Description xml:space="preserve">See your C++ code as class diagrams, call graphs and flowcharts. Read matrices, vertex buffers and live objects at a breakpoint. Catch DirectX 12 pipeline and shader mismatches, leaks and Release-only bugs, and check that the project builds on another PC before you submit it. Runs locally and never edits your code. English and Japanese.</Description>
+    <MoreInfo>https://github.com/MS072300/Mitori</MoreInfo>
     <License>LICENSE.txt</License>
+    <GettingStartedGuide>https://github.com/MS072300/Mitori#readme</GettingStartedGuide>
+    <ReleaseNotes>https://github.com/MS072300/Mitori/blob/main/CHANGELOG.md</ReleaseNotes>
     <Icon>Resources\Mitori.png</Icon>
     <PreviewImage>Resources\Mitori.png</PreviewImage>
     <Tags>C++, DirectX, D3D12, class diagram, flowchart, call graph, debugger, HLSL, game development</Tags>

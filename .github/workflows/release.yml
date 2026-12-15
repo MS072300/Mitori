@@ -1,0 +1,69 @@
+name: release
+
+# v0.1.0 のようなタグを push すると、Release でビルドし、テストが通れば
+# GitHub の Releases に Mitori.vsix と変更履歴を載せる（docs/development.md の「公開の手順」）。
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: microsoft/setup-msbuild@v2
+
+      # タグ（v0.1.0）と、マニフェストの Version（0.1.0）が同じか。違う番号の VSIX を出さないため。
+      - name: version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          [xml]$manifest = Get-Content src/Mitori/source.extension.vsixmanifest
+          $version = $manifest.PackageManifest.Metadata.Identity.Version
+          if ($tag -ne "v$version") {
+            Write-Error "タグ $tag と source.extension.vsixmanifest の Version $version が違います / Tag $tag does not match manifest version $version"
+            exit 1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      # 変更履歴の、この版の節（「## 0.1.0」から次の「## 」の前まで）。無ければ止める。
+      - name: notes
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($version))( |$)" | Select-Object -First 1).LineNumber
+          if (-not $start) {
+            Write-Error "CHANGELOG.md に「## $version」の節がありません / CHANGELOG.md has no section for $version"
+            exit 1
+          }
+          $end = ($lines | Select-Object -Skip $start | Select-String -Pattern "^## " | Select-Object -First 1).LineNumber
+          $body = if ($end) { $lines[$start..($start + $end - 2)] } else { $lines[$start..($lines.Count - 1)] }
+          $body | Set-Content release-notes.md -Encoding utf8
+
+      - name: translations
+        run: dotnet run --project tools/Localizer -c Release -- check
+
+      - name: test
+        run: dotnet test tests/Mitori.Tests -c Release -p:TreatWarningsAsErrors=true
+
+      - name: vsix
+        run: msbuild Mitori.sln -restore -p:Configuration=Release -p:DeployExtension=false -p:TreatWarningsAsErrors=true -m -v:minimal
+
+      - name: publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          gh release create "${{ github.ref_name }}" src/Mitori/bin/Release/net48/Mitori.vsix `
+            --title "Mitori $version" --notes-file release-notes.md --verify-tag

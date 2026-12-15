@@ -8,6 +8,6 @@
   "priceCategory": "free",
   "publisher": "REPLACE-WITH-PUBLISHER-ID",
   "private": false,
-  "qna": true,
-  "repo": "REPLACE-WITH-GITHUB-REPOSITORY-URL"
+  "qna": false,
+  "repo": "https://github.com/MS072300/Mitori"
 }

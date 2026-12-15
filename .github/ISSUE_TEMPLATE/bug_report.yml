@@ -1,0 +1,96 @@
+name: 不具合の報告 / Bug report
+description: 動かない・おかしな結果が出る / Something doesn't work or gives a wrong result
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語でも英語でも書けます。You can write in Japanese or English.
+        Mitori の「使い方」タブの「不具合・要望を送る」から開くと、バージョンなどが入った状態になります。
+        Opening this from "Report a bug or request" in Mitori's Guide tab fills in the versions for you.
+
+  - type: dropdown
+    id: feature
+    attributes:
+      label: どの機能か / Feature
+      options:
+        - 追跡・宣言 / Track, Declaration
+        - クラス図 / Class diagram
+        - 呼び出し図・構造図・変更の図 / Call graph, structure chart, change diagram
+        - シーケンス図 / Sequence diagram
+        - フローチャート・N-S チャート / Flowchart, N-S chart
+        - "#include・フォルダの依存 / #include, folder dependencies"
+        - 状態遷移図 / State diagram
+        - 仮想関数・配置 / Virtual functions and layout
+        - 一覧 / Lists
+        - デバッグ中の機能（履歴・条件・変化・行列・オブジェクト図・メモリリーク） / While debugging (History, Condition, Changes, Matrix, Object diagram, Memory leaks)
+        - GPU・パイプライン・バッファ・D3D・COM・毎フレーム / GPU, Pipeline, Buffer, D3D, COM, Per frame
+        - 気になる所・提出用 zip / Issues, submission zip
+        - 入れ方・起動・言葉の設定 / Installation, startup, language
+        - そのほか / Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 何が起きたか / What happened
+      description: 出た結果や、エラーの文をそのまま。 / The result or error message as it appeared.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本当はどうなってほしいか / What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 起こし方 / Steps to reproduce
+      description: どのファイルのどこで、何を押したか。 / Which file, where the cursor was, what you pressed.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: 関係するコード（出せる範囲で） / Related code (as much as you can share)
+      description: 問題が起きる最小の C++ / HLSL があると直しやすくなります。 / A minimal C++ / HLSL sample makes it much easier to fix.
+      render: cpp
+
+  - type: textarea
+    id: log
+    attributes:
+      label: 出力ウィンドウの「Mitori」 / "Mitori" in the Output window
+      description: '表示 > 出力 で「出力元: Mitori」を選び、関係しそうな行を貼ってください。 / View > Output, choose "Mitori", and paste the relevant lines.'
+      render: text
+
+  - type: input
+    id: mitori-version
+    attributes:
+      label: Mitori のバージョン / Mitori version
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: vs-version
+    attributes:
+      label: Visual Studio のバージョン / Visual Studio version
+      description: ヘルプ > Microsoft Visual Studio のバージョン情報 / Help > About Microsoft Visual Studio
+      placeholder: Visual Studio 2026 18.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: language
+    attributes:
+      label: 言葉の設定 / Language setting
+      placeholder: Auto / Japanese / English

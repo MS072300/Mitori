@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使い方 / Documentation
+    url: https://github.com/MS072300/Mitori#readme
+    about: 機能ごとの使い方は README に。 / How each feature works is in the README.

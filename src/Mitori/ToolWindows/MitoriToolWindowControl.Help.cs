@@ -145,7 +145,9 @@ namespace Mitori.ToolWindows
             AddHelpTrouble(L("動きがおかしい"), L("「解析サーバー情報」で解析のプロセスが動いているか確かめる。"));
             AddHelpTrouble(L("「バッファ」で読めない"), L("void* なら (VertexData*)ptr のように型を付ける。DEFAULT ヒープ（GPU だけのメモリ）は読めないので、Map した先か CPU 側の vector を読む。"));
             AddHelpTrouble(L("メモリリークの一覧が出ない"), L("main の最初に _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF); を書いて Debug で動かす。"));
-            AddHelpText(L("各機能の細かい決まり（何を見て判定しているか・出ないもの）は、リポジトリの README.md にあります。"));
+            AddHelpTrouble(L("ここに無い問題・おかしな結果"), L("下の「不具合を報告する」から送ってください。"));
+
+            AddHelpFeedback();
         }
 
         private void AddHelpTitle(string text) =>

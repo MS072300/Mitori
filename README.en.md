@@ -4,6 +4,12 @@ English | [日本語](README.md)
 
 A Visual Studio extension that turns C++ code (especially DirectX 12 games) into diagrams and lists, makes values easier to see when the debugger stops, and finds issues before you submit. It never rewrites your code.
 
+<!-- IMAGE: docs/images/demo.en.gif (see the shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Put the cursor on a class, press Class diagram, double-click a box to jump to the code](docs/images/demo.en.gif)
+-->
+
+[Installation](#installation) · [Find a feature by task](#find-a-feature-by-task) · [Bugs and requests](#bugs-and-requests) · [Changelog](CHANGELOG.md)
+
 - Supports Visual Studio 2022 (17.x) / 2026 (18.x), x64, Community, Professional and Enterprise
 - UI, guide and analysis results in English and Japanese (see "Language" below)
 - All analysis runs locally on your PC. Your code is never sent anywhere
@@ -70,8 +76,8 @@ LLVM is not required (the clang built-in headers are bundled).
 
 ### Install
 
-- From the Visual Studio Marketplace: search for "Mitori" in Extensions > Manage Extensions and press "Download"; it is installed when you close Visual Studio.
-- From a `.vsix`: close all instances of Visual Studio and double-click `Mitori.vsix` from GitHub Releases (or one you built yourself, see [Development](docs/development.md)).
+- From the Visual Studio Marketplace: search for "Mitori" on the Browse tab of Extensions > Manage Extensions and press "Install" ("Download" in older versions); it is installed when you close Visual Studio.
+- From a `.vsix`: close all instances of Visual Studio and double-click `Mitori.vsix` from [GitHub Releases](https://github.com/MS072300/Mitori/releases/latest) (or one you built yourself, see [Development](docs/development.md)).
   In the VSIX Installer, check the Visual Studio versions to install into and press "Install".
 
 Start Visual Studio and open the tool window with View > Other Windows > Mitori. If Mitori appears under Extensions > Manage Extensions > Installed, it is installed.
@@ -186,6 +192,10 @@ Lists where and how the variable, member variable, function or type at the curso
 Double-click to go there. Parse errors (in the same format as compile errors) go to "Mitori" in the Output window.
 
 ## Class diagram (Class diagram tab)
+
+<!-- IMAGE: docs/images/class-diagram.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Class diagram of Object3d with the detail pane](docs/images/class-diagram.en.png)
+-->
 
 Draws a diagram centered on the class at the cursor. The cursor can be on the class name, inside a member function, or on a member variable (its type's class).
 If the cursor is on a parameter or variable, its type becomes the center (on `const SpawnSettings& settings` it is `Boss::SpawnSettings`).
@@ -520,6 +530,10 @@ Its state is shown at the very top of the tool window (`Index: building 12 / 40 
 
 ## Execution position on the flowchart (Flow tab)
 
+<!-- IMAGE: docs/images/debug-flowchart.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Flowchart with the current stop highlighted](docs/images/debug-flowchart.en.png)
+-->
+
 When the debugger stops, the box where execution is stopped gets a yellow frame and ▶. At each stop, the circled number at the top left of a box records which stop in this function landed there (the path taken).
 
 - If it stops inside the function of the current flowchart, only the marker moves, without redrawing.
@@ -554,6 +568,10 @@ While stopped, values are visible without typing expressions into the Watch wind
 - Evaluated only at stops, up to 40. Expressions containing function calls are not evaluated. Values disappear when execution resumes.
 
 ## Shader buffers vs. C++ structs (GPU tab)
+
+<!-- IMAGE: docs/images/gpu-layout.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![cbuffer vs. C++ struct layout](docs/images/gpu-layout.en.png)
+-->
 
 How to use: press "Compare with shaders" in the "GPU" tab (the index must be built). The upper list shows the buffers; the lower list compares the selected buffer member by member.
 
@@ -631,6 +649,10 @@ How it works and limitations:
 - It reads only when you press "Read", not at every stop.
 
 ## Pipeline vs. shaders (Pipeline tab)
+
+<!-- IMAGE: docs/images/pipeline.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Cross-check results per PSO](docs/images/pipeline.en.png)
+-->
 
 For each place that calls `CreateGraphicsPipelineState`, cross-checks the settings built in C++ against the shaders used there.
 When these do not match, PSO creation fails (the debug layer reports it, but not which line is wrong), or the image is black, empty or distorted.
@@ -792,6 +814,10 @@ Rules:
 - The index storage format changed, so the index is rebuilt once the next time you open the solution.
 
 ## Issues (Issues tab)
+
+<!-- IMAGE: docs/images/issues.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Results of Check](docs/images/issues.en.png)
+-->
 
 Finds places that work but are not great. It does not declare them wrong; it only shows the place and the reason, and **Mitori changes neither code nor files** (you decide whether and how to fix them).
 Things ReSharper C++ or Visual Studio already cover (naming rules, unused variables, magic numbers, etc.) are not reported. Detailed rules are in `docs/smells-spec.md` (Japanese).
@@ -1100,6 +1126,10 @@ Rules:
 
 ## Matrices and vectors at the stop (Matrix tab)
 
+<!-- IMAGE: docs/images/matrix.en.png (shot list in docs/images/README.md). Remove the comment markers once the file exists.
+![Matrix decoded into translation, rotation and scale](docs/images/matrix.en.png)
+-->
+
 Finds matrices and vectors in local variables, members of `*this` and expressions you specify at the stop, and breaks 4x4 matrices into "translation, rotation (angles), scale".
 VS Watch shows only 16 numbers, so "what this matrix does" or "whether it is transposed" needs your own calculation.
 Here, suspicious values (NaN, all zero, transposition mix-ups, missing normalization, degrees vs. radians, etc.) are marked.
@@ -1323,6 +1353,14 @@ Notes:
 - Tracepoint messages (`[[Mitori:1]]|~|…`) also appear in "Debug" in the Output window. Mitori reads them to build the table.
 - Tracepoints also appear in the VS Breakpoints window. They are removed when recording stops and when VS exits. Ones left behind by a VS crash are removed at the next startup.
 - The range of write sites is the same as Track (this file and the headers it #includes). Changes in other files show up within the "after" values.
+
+## Bugs and requests
+
+Send them as [GitHub issues](https://github.com/MS072300/Mitori/issues/new/choose) (a GitHub account is required). Japanese or English is fine.
+
+- Opening them from "Report a bug" or "Request a feature" at the bottom of the Guide tab fills in the Mitori and Visual Studio versions and the language.
+- For bugs, steps to reproduce, as much code as you can share (a minimal C++ / HLSL sample) and the lines in "Mitori" in the Output window make fixing much easier.
+- Features that Visual Studio or ReSharper C++ already have are generally out of scope.
 
 ## Development
 

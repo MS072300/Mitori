@@ -201,12 +201,14 @@ winget install LLVM.LLVM
 ## 公開の手順
 
 1. `src/Mitori/source.extension.vsixmanifest` の `Version` を上げ、`CHANGELOG.md` に書く。
-2. Release でビルドする（上の「ビルドと実行」）。CI が通っていること。
-3. GitHub の Releases に `Mitori.vsix` を付けて出す。
+2. コミットして `main` を push し、CI（`build`）が通ることを確かめる。
+3. 同じ版のタグを push する: `git tag v0.1.0`・`git push origin v0.1.0`。
+   `.github/workflows/release.yml` が、タグとマニフェストの `Version` が同じか・`CHANGELOG.md` に `## 0.1.0` の節があるかを確かめ、
+   翻訳の確認・テスト・Release ビルドをして、`Mitori.vsix` とその版の変更履歴を GitHub の Releases に載せる。
 4. Marketplace: `docs/marketplace/publishManifest.json` と `docs/marketplace/overview.md` を使い、
    `VsixPublisher.exe publish -payload Mitori.vsix -publishManifest docs/marketplace/publishManifest.json -personalAccessToken <PAT>`
    （`VsixPublisher.exe` は VS の `VSSDK\VisualStudioIntegration\Tools\Bin` にある。PAT は Azure DevOps で Marketplace の Manage を付けて作る）。
-   初めて出す前に、`publishManifest.json` の `publisher` と `repo` を Marketplace の発行者 ID と GitHub の URL に書き換え、
+   初めて出す前に、`publishManifest.json` の `publisher` を Marketplace の発行者 ID に書き換え、
    `source.extension.vsixmanifest` の `Publisher` を発行者の表示名と同じにする。
 
 ## 「気になる所」の仕様

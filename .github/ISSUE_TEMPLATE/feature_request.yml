@@ -1,0 +1,37 @@
+name: 要望 / Feature request
+description: こうしてほしい・こういう機能がほしい / An improvement or a new feature
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語でも英語でも書けます。You can write in Japanese or English.
+        Visual Studio や ReSharper C++ にすでにある機能は、基本的に作りません。
+        Features that Visual Studio or ReSharper C++ already have are generally out of scope.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること / The problem
+      description: 何をしようとして、どこで困ったか。 / What you were trying to do, and where it got hard.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: こうなるとよい / What you'd like
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: 例（コード・画面） / Example (code or screenshot)
+      description: 対象にしたい C++ / HLSL の例や、似た道具の画面があれば。 / Sample C++ / HLSL, or a screenshot of a similar tool.
+
+  - type: input
+    id: mitori-version
+    attributes:
+      label: Mitori のバージョン / Mitori version
+      placeholder: 0.1.0

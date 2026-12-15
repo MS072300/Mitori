@@ -202,12 +202,14 @@ The headers are copied to `third_party/clang/<major>/include` and the version is
 ## Releasing
 
 1. Raise `Version` in `src/Mitori/source.extension.vsixmanifest` and add an entry to `CHANGELOG.md`.
-2. Build Release (see "Build and run"). CI must pass.
-3. Publish a GitHub Release with `Mitori.vsix` attached.
+2. Commit, push `main`, and make sure CI (`build`) passes.
+3. Push a tag with the same version: `git tag v0.1.0` and `git push origin v0.1.0`.
+   `.github/workflows/release.yml` checks that the tag matches the manifest `Version` and that `CHANGELOG.md` has a `## 0.1.0` section,
+   runs the translation check, tests and Release build, and publishes a GitHub Release with `Mitori.vsix` and that changelog section.
 4. Marketplace: using `docs/marketplace/publishManifest.json` and `docs/marketplace/overview.md`, run
    `VsixPublisher.exe publish -payload Mitori.vsix -publishManifest docs/marketplace/publishManifest.json -personalAccessToken <PAT>`
    (`VsixPublisher.exe` is in `VSSDK\VisualStudioIntegration\Tools\Bin` of Visual Studio. Create the PAT in Azure DevOps with the Marketplace "Manage" scope).
-   Before the first publish, replace `publisher` and `repo` in `publishManifest.json` with your Marketplace publisher ID and the GitHub URL,
+   Before the first publish, replace `publisher` in `publishManifest.json` with your Marketplace publisher ID,
    and make `Publisher` in `source.extension.vsixmanifest` the same as the publisher's display name.
 
 ## Rules of the "Issues" checks
